@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تماريني</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d5bff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's logbook — direct, numeric, no fluff
+   IDEA: the chalked whiteboard in a calisthenics gym: today's sets, the program, the 8-week ladder
+   PICTURE: the log box at the top, then the next session with its proposed changes, goal tracks, the week ladder
+   COLOUR and TYPE: steel-white ground, graphite ink, chalk-blue accent, one red goal mark; IBM Plex Sans Arabic
+   LAYOUT: log → next session + goals → week ladder → program editor → volume → learn → history */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0e1115);--card:light-dark(#ffffff,#171b21);--ink:light-dark(#12161b,#eef1f5);--mute:light-dark(#5b6470,#9aa4b1);--line:light-dark(#d7dde4,#2a313a);--acc:light-dark(#1d5bff,#7aa0ff);--acc2:light-dark(#e8eefe,#1c2540);--goal:light-dark(#e2412b,#ff6a52);--ok:light-dark(#0f8a5f,#4fd39d);--warn:light-dark(#fff4e5,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:14px 0 6px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.pill{background:var(--acc2);color:var(--acc);font-weight:700;padding:6px 14px;border-radius:99px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+.log textarea{width:100%;min-height:110px;resize:vertical;font-size:17px;padding:14px;border-radius:12px}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.mic.on{background:var(--goal);border-color:var(--goal);color:#fff}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.hint{color:var(--mute);font-size:14px}
+.status{font-size:15px;margin-top:10px;min-height:1.6em}
+.saved{margin-top:12px;border:1.5px dashed var(--acc);border-radius:12px;padding:12px 14px;display:none}
+.saved.show{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n{white-space:nowrap;font-weight:700}
+td .hint{display:block;font-size:13px}
+.hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hd h2{margin:0}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.box{border-radius:12px;padding:12px 14px;margin-top:12px}
+.box.week{background:var(--acc2)}
+.box.warn{background:var(--warn)}
+.box.prop{border:1.5px solid var(--acc)}
+.prop table td.new{color:var(--acc);font-weight:700}
+.prop ul{margin:6px 0;padding-inline-start:20px}
+.goal{margin-bottom:20px}
+.goal .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.goal .h b{font-size:24px;color:var(--acc)}
+.track{position:relative;height:14px;background:var(--acc2);border-radius:99px;margin:10px 0 22px}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--acc);border-radius:99px}
+.mk{position:absolute;top:-5px;width:3px;height:24px;background:var(--ink);transform:translateX(50%)}
+.mk.g{background:var(--goal)}
+.mk span{position:absolute;top:26px;inset-inline-start:50%;transform:translateX(50%);white-space:nowrap;font-size:12px;color:var(--mute)}
+.mk.g span{color:var(--goal);font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.ladder div{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;line-height:1.35}
+.ladder b{display:block;font-size:18px}
+.ladder .now{background:var(--acc);border-color:var(--acc);color:#fff}
+.ladder .done{opacity:.55}
+@media(max-width:600px){.ladder{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.prow{display:grid;grid-template-columns:minmax(120px,1.4fr) 64px minmax(70px,1fr) 74px minmax(64px,.8fr) minmax(90px,1.4fr) 40px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow input,.prow select{width:100%;min-height:40px;padding:4px 8px}
+.prow.h{font-size:13px;color:var(--mute);border:0}
+.prow .del{min-height:40px;padding:0;color:var(--mute)}
+@media(max-width:700px){.prow{grid-template-columns:1fr 1fr 1fr}.prow.h{display:none}.prow select{grid-column:1/-1}.prow .note{grid-column:1/-2}}
+.vol{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.bar{height:12px;background:var(--acc2);border-radius:99px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--acc);border-radius:99px}
+.bar i.ok{background:var(--ok)}
+.vol .n{white-space:nowrap;color:var(--mute);font-size:14px}
+.coach{white-space:pre-wrap;margin-top:12px;line-height:1.75}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details p,details li{margin:6px 0}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.hist .d{font-weight:700;white-space:nowrap}
+.sec{margin-top:16px}
+.hist details{border:0;padding:0;width:100%}.hist summary{font-weight:400;list-style:none;cursor:pointer}.hist summary::-webkit-details-marker{display:none}
+.hist summary .d{font-weight:700}#hist li{display:block}
+.sdet{margin-top:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.sdet table td,.sdet table th{padding:6px 4px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:13px;margin-inline-end:4px}
+.sum{font-size:17px;font-weight:600;margin:4px 0 10px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;margin-top:12px;padding:4px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.7;font-size:15px}
+.msg.u{align-self:flex-start;background:var(--acc);color:#fff;border-end-start-radius:4px}
+.msg.c{align-self:flex-end;background:var(--acc2);border-end-end-radius:4px}
+#chatRow textarea{flex:1;min-width:200px;padding:10px 12px;resize:vertical}
+ol{padding-inline-start:22px}
+.ex{border-bottom:1px solid var(--line);padding:12px 0}
+.exh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.sets input{width:68px;min-height:46px;text-align:center;font-size:18px;font-weight:700}
+.sets input.extra{border-color:var(--acc);border-style:solid}
+.sets input:placeholder-shown{border-style:dashed;background:transparent}.sets input::placeholder{color:var(--mute);opacity:.45;font-weight:400}
+.kg{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:15px}.kg input{width:80px;min-height:40px;text-align:center}
+.rir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.chip{min-height:36px;min-width:44px;padding:0 10px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lv{text-align:center;padding:8px 0}
+.lv .nm{font-size:clamp(24px,5vw,34px);font-weight:700;line-height:1.2;margin:6px 0}
+.lv .clock{font-size:clamp(64px,16vw,112px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin:12px 0}
+.lv .clock.over{color:var(--goal)}
+.step{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0}
+.step button{min-width:64px;min-height:64px;font-size:28px;border-radius:16px}
+.step input{width:120px;min-height:72px;text-align:center;font-size:40px;font-weight:700}
+.lv .big{min-height:64px;font-size:20px;padding:0 28px}
+.lv .huge{width:100%;min-height:42vh;font-size:32px;border-radius:20px;background:var(--goal);border-color:var(--goal);color:#fff}
+.lv .rir{justify-content:center}
+.lv .row{justify-content:center}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.dots span{border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.dots .chip{min-height:34px}
+.dots .d{background:var(--acc2);color:var(--acc);border-color:transparent}
+.dots .c{border-color:var(--acc);color:var(--ink);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+@media(max-width:600px){.meta .rir{flex-basis:100%}.meta .rir>.hint{flex-basis:100%}}
+.meta input[type=date]{min-height:44px;padding:0 10px}
+#note{width:100%;min-height:70px;resize:vertical;padding:10px 12px;margin-top:10px}
+.empty{color:var(--mute)}
+</style>
+</head>
+<body>
+<script>
+// Phone version: everything is stored on this device (localStorage), no internet or Claude needed.
+window.__TM_STANDALONE=true;
+(function(){
+  const K='tm_db';let S={},ok=true;
+  try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){ok=false;S={}}
+  const subs=new Set(),fire=()=>setTimeout(()=>subs.forEach(f=>{try{f()}catch(e){console.error(e)}}),0);
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  function persist(path,prev,had){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){if(had)S[path]=prev;else delete S[path];throw{code:'quota_exceeded',message:'ذاكرة المتصفح ممتلئة أو غير متاحة'}}}
+  const snap=k=>({id:k.split('/').pop(),exists:k in S,data:()=>S[k],metadata:{fromCache:false,hasPendingWrites:false}});
+  const docsOf=c=>{const n=c.split('/').length+1;return Object.keys(S).filter(k=>k.startsWith(c+'/')&&k.split('/').length===n).sort().map(snap)};
+  function Q(c,ord,lim){const run=()=>{let d=docsOf(c);if(ord)d.sort((a,b)=>{const x=a.data()[ord[0]],y=b.data()[ord[0]];return(x>y?1:x<y?-1:0)*(ord[1]==='desc'?-1:1)});if(lim)d=d.slice(0,lim);return{docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]}};
+    return{path:c,orderBy:(f,dir)=>Q(c,[f,dir||'asc'],lim),limit:n=>Q(c,ord,n),where(){return this},doc:id=>D.doc(c+'/'+(id||('x'+Date.now()+Math.random().toString(36).slice(2,8)))),
+      async add(d){const r=this.doc();await r.set(d);return r},async get(){return run()},
+      onSnapshot(n){const f=()=>n(run());subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}}}
+  const D={collection:c=>Q(c),doc(p){return{id:p.split('/').pop(),path:p,
+    async get(){return snap(p)},
+    async set(d){if(!d||typeof d!=='object'||Array.isArray(d))throw{code:'invalid_argument',message:'bad body'};const had=p in S,prev=S[p];S[p]=clone(d);persist(p,prev,had);fire()},
+    async update(d){if(!(p in S))throw{code:'invalid_argument',message:'missing document'};const prev=S[p];S[p]=Object.assign(clone(prev),clone(d));persist(p,prev,true);fire()},
+    async delete(){if(!(p in S))return;const prev=S[p];delete S[p];try{localStorage.setItem(K,JSON.stringify(S))}catch(e){S[p]=prev;throw{code:'quota_exceeded',message:'تعذر الحفظ'}}fire()},
+    onSnapshot(n){const f=()=>n(snap(p));subs.add(f);setTimeout(f,0);return()=>subs.delete(f)},
+    collection:c=>Q(p+'/'+c)}}};
+  window.addEventListener('storage',e=>{if(e.key===K){try{S=JSON.parse(e.newValue||'{}')||{}}catch(x){S={}}fire()}});
+  let storageOk=ok;try{localStorage.setItem('tm_probe','1');localStorage.removeItem('tm_probe')}catch(e){storageOk=false}
+  window.__TM_STORAGE_OK=storageOk;
+  window.claude={use:async n=>n==='db'?(storageOk?D:null):null};
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+})();
+</script>
+<div class="wrap">
+  <div class="top">
+    <h1>سجل تماريني</h1>
+    <span class="pill" id="weekPill">الأسبوع …</span>
+  </div>
+  <div class="box warn" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير الآن</button></div>
+
+  <section class="card log" aria-label="تسجيل الحصة">
+    <div class="hd"><h2 id="logH">تسجيل الحصة</h2>
+      <div class="seg" id="modeSeg"><button data-m="after">بعد الحصة</button><button data-m="live">أثناء الحصة</button></div></div>
+    <div class="box warn" id="staleBar" hidden><span id="staleTxt"></span><div class="row"><button class="p sm" id="staleNew">ابدأ الحصة القادمة</button><button class="sm" id="staleKeep">احتفظ بالمسودة</button></div></div>
+    <div class="box warn" id="editBar" hidden>تعدّل حصة محفوظة: <b id="editWhat"></b>. عدّل الأرقام ثم اضغط «حفظ التعديل». <button class="sm" id="editCancel">إلغاء التعديل</button></div>
+    <div id="logBody"></div>
+    <div id="finish">
+      <div class="row" id="addEx"><select id="exSel" aria-label="تمرين إضافي"></select><input id="exName" placeholder="اسم التمرين" hidden style="min-height:44px;padding:0 10px"><button class="sm" id="exAdd">+ تمرين لهذه الحصة فقط</button></div>
+      <div class="meta">
+        <label class="hint">وزن الجسم <input type="number" id="sBw" step="0.1" min="30" max="200" inputmode="decimal" placeholder="كغ" style="width:90px;min-height:44px;padding:0 8px;text-align:center"> كغ</label>
+        <div class="rir" style="margin:0"><span class="hint">الجاهزية قبل الحصة (نوم وطاقة):</span><button class="chip" data-ready="1" aria-pressed="false">1</button><button class="chip" data-ready="2" aria-pressed="false">2</button><button class="chip" data-ready="3" aria-pressed="false">3</button><button class="chip" data-ready="4" aria-pressed="false">4</button><button class="chip" data-ready="5" aria-pressed="false">5</button></div>
+        <div class="rir" style="margin:0"><span class="hint">صعوبة الحصة:</span><button class="chip" data-hard="1" aria-pressed="false">1</button><button class="chip" data-hard="2" aria-pressed="false">2</button><button class="chip" data-hard="3" aria-pressed="false">3</button><button class="chip" data-hard="4" aria-pressed="false">4</button><button class="chip" data-hard="5" aria-pressed="false">5</button></div>
+      </div>
+      <p class="hint" style="margin:4px 0 0">1 = سيئة جدًا / سهلة جدًا، 5 = ممتازة / صعبة جدًا. كلها اختيارية.</p>
+      <textarea id="note" placeholder="ملاحظة اختيارية: توازن، تعب، ألم، أي شيء مختلف عن المعتاد"></textarea>
+      <div class="meta">
+        <button class="p" id="saveS">حفظ الحصة</button>
+        <button class="mic" id="mic" hidden>🎙 ملاحظة صوتية</button>
+        <label class="hint">التاريخ <input type="date" id="sDate"></label>
+        <label class="hint" id="sDayL" hidden>النوع <select id="sDay" style="min-height:44px"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="test">اختبار</option><option value="free">حرة</option></select></label>
+        <button class="sm" id="clearS">مسح المسودة</button>
+      </div>
+    </div>
+    <div class="status" id="st" role="status"></div>
+    <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="hd"><h2 id="nextH">الحصة القادمة</h2>
+        <div class="seg" id="daySeg"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
+      <table><thead><tr><th>التمرين</th><th>المطلوب</th><th>الراحة</th></tr></thead><tbody id="plan"></tbody></table>
+      <div class="box week" id="weekBox"></div>
+      <div id="painBox"></div>
+      <div id="propBox"></div>
+    </section>
+    <section class="card">
+      <h2>الطريق إلى الأهداف</h2>
+      <div id="goals"></div>
+    </section>
+  </div>
+
+  <section class="card sec" aria-label="تطور المستوى">
+    <div class="hd"><h2>تطور مستواك</h2>
+      <div class="seg" id="pSeg"><button data-x="hspu_floor">HSPU</button><button data-x="pullup">عقلة</button><button data-x="hold">ثبات</button><button data-x="pullup_w">بالأوزان</button><button data-x="bw">الوزن</button></div></div>
+    <p class="sum" id="pSum"></p>
+    <div class="fig"><svg id="pSvg" role="img" aria-label="رسم تطور المستوى عبر الحصص"></svg></div>
+    <p class="hint">● أفضل مجموعة في كل حصة تدريب (ليست أقصى ما تستطيع، لأننا نترك احتياطًا). ■ اختبار حد أقصى: هذا هو القياس الحقيقي لمستواك.</p>
+    <div class="row"><b>سجّل اختبارًا:</b>
+      <select id="tEx" aria-label="تمرين الاختبار"><option value="hspu_floor">HSPU أرضي</option><option value="pullup">عقلة</option><option value="hold">ثبات (ثوانٍ)</option><option value="hspu_par">HSPU متوازي</option><option value="pullup_w">عقلة بالأوزان</option></select>
+      <input id="tVal" type="number" inputmode="decimal" step="0.5" placeholder="العدد" aria-label="النتيجة" style="width:96px;min-height:44px;padding:0 10px">
+      <input id="tKg" type="number" inputmode="decimal" step="0.5" placeholder="كغ" aria-label="الوزن الإضافي" hidden style="width:80px;min-height:44px;padding:0 10px">
+      <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div>
+  </section>
+
+  <section class="card sec" id="coachCard" aria-label="المدرب">
+    <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل حصصي وقرر الحصة القادمة</button></div>
+    <div id="aiProp"></div>
+    <div class="chat" id="chatT" aria-live="polite"></div>
+    <div class="row" id="chatRow"><textarea id="chatIn" rows="2" placeholder="ناقش المدرب: لماذا رفعت العدات؟ أشعر بتعب، هل أخفف؟ أريد التراجع عن تعديل…"></textarea><button class="p" id="chatSend">إرسال</button></div>
+    <div class="row"><span class="hint" id="coachSt"></span><button class="sm" id="chatClr">مسح المحادثة</button></div>
+    <details><summary>على ماذا يعتمد المدرب؟</summary>
+      <p>المدرب لا يرتجل. التطبيق يحسب له الأرقام أولًا: مجموع العدات، ووزن جسمك وتغيره، والجاهزية والصعوبة، وأفضل مجموعة، والاحتياط، والمجموعات الإضافية، ومتوسط الراحة الفعلية، والفرق عن آخر حصة من النوع نفسه، والحجم الأسبوعي مقابل المستهدف، وأيام الانقطاع، وملاحظات الألم. ثم يقرر بهذا الترتيب:</p>
+      <ol><li><b>السلامة:</b> أي ألم يمنع الزيادة على التمرين المرتبط.</li><li><b>الإرهاق:</b> عدات ناقصة، احتياط صفر خارج حصة C، انخفاض 10% أو أكثر، أو جاهزية منخفضة متكررة يعني التثبيت أو التخفيف.</li><li><b>الفشل:</b> مسموح فقط في مجموعات القياس في C.</li><li><b>الراحة حسب اليوم:</b> اختصارها في A يستحق تنبيهًا، وفي C دليل تحسن تحمل.</li><li><b>أسبوع المرحلة:</b> تأقلم، ثم تدرج، ثم تخفيف، ثم اختبار.</li><li><b>التدرج المزدوج:</b> +1 عدة، أو +2.5 كغ بعد 3×6 باحتياط 2.</li><li><b>الجاهزية والصعوبة ووزن الجسم:</b> اليوم السيئ لا يغيّر البرنامج إلا إذا تكرر، وتغير الوزن يُحسب عند تفسير تحسن العقلة وHSPU.</li><li><b>الحجم الأسبوعي</b> مقابل المستهدف.</li></ol>
+      <p><b>حدود يفرضها التطبيق نفسه:</b> قبل عرض أي اقتراح، يرفض التطبيق أي تغيير يتجاوز: في العقلة 3 مجموعات أو 3 عدات، وفي HSPU والمتوازي مجموعة واحدة أو عدتين، و2.5 كغ، و10 ثوانٍ ثبات، أو يرفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
+      <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
+  </section>
+
+  <section class="card sec">
+    <h2>أين نحن في المرحلة الأولى</h2>
+    <div class="ladder" id="ladder"></div>
+    <p class="hint" id="ladderNote"></p>
+  </section>
+
+  <section class="card sec">
+    <div class="hd"><h2>جدول البرنامج</h2>
+      <div class="seg" id="progSeg"><button data-d="A">A قوة</button><button data-d="B">B حجم</button><button data-d="C">C تحمل</button><button data-d="D">D ثبات</button></div></div>
+    <div class="prow h"><span>التمرين</span><span>مجموعات</span><span>العدات / المدة</span><span>وزن كغ</span><span>الراحة</span><span>ملاحظة</span><span></span></div>
+    <div id="prog"></div>
+    <div class="row"><button class="sm" id="addRow">+ إضافة تمرين</button><button class="sm" id="resetDay">استرجاع الأصل لهذا اليوم</button><span class="hint" id="progSt">التعديلات تُحفظ تلقائيًا.</span></div>
+    <details><summary>الإحماء قبل كل حصة (10–15 دقيقة)</summary>
+      <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
+      <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details>
+    <details open><summary>سجل تعديلات البرنامج</summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details>
+  </section>
+
+  <section class="card sec">
+    <h2>حجم هذا الأسبوع <span class="hint">(من السبت، والمستهدف معدّل حسب أسبوع المرحلة)</span></h2>
+    <div class="vol" id="vol"></div>
+  </section>
+
+  <section class="card sec">
+    <h2>افهم برنامجك</h2>
+    <details open><summary>المراحل: ماذا نفعل بالضبط؟</summary>
+      <p><b>المرحلة 1 — الاستعادة (8 أسابيع، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الأسبوع 7، ونختبر في الأسبوع 8.</p>
+      <p><b>المرحلة 2 — تجاوز المستوى السابق:</b> بعد الاختبار نعيد تصميم البرنامج من الأرقام الجديدة. الهدف هنا 20 و40 و90، وهي أرقام لم تصل إليها من قبل، لذلك سيزيد التدريب الخاص بالتحمل: مجموعات أطول، وراحات أقصر، وحجم أعلى للحركات المستهدفة نفسها. تفاصيلها تُحدد بعد نتائج الاختبار، لا قبلها.</p>
+      <p><b>المرحلة 3 — الذروة والاختبار:</b> عندما تقترب من الأهداف، نخفف الحجم قبل محاولة الرقم المستهدف حتى تدخل الاختبار مرتاحًا.</p></details>
+    <details><summary>لماذا ثلاثة أيام مختلفة؟</summary>
+      <p><b>A القوة:</b> المتوازي بنزول كامل والعقلة بالأوزان يرفعان سقف قوتك، فتصبح العدة الأرضية أو العقلة بوزن الجسم جزءًا أصغر من أقصى قوتك، وتتكرر بسهولة أكبر.</p>
+      <p><b>B الحجم:</b> عدات كثيرة موزعة على مجموعات دون فشل. هنا يُبنى معظم العمل المتراكم.</p>
+      <p><b>C التحمل والقياس:</b> ثبات أقصى، ومجموعة عقلة حتى الفشل أو قريبًا منه، ومجموعة HSPU باحتياط 1، ثم حجم. هذه المجموعات تقيس مستواك الحقيقي كل أسبوع، ومنها تُحسب أرقام الأسبوع التالي.</p><p><b>D ثبات (اختياري):</b> ثبات خفيف فقط في يوم راحة، للجودة والتوازن، وليس للتعب. التمرين الأساسي ثلاثة أيام، والعقلة موجودة في الأيام الثلاثة، وهذا ضمن ما توصي به برامج العقلة العسكرية (3–5 أيام أسبوعيًا).</p><p><b>لماذا التبديل بين الدفع والسحب؟</b> الدراسات وجدت أن التبديل بين تمرين سحب وتمرين دفع يختصر الوقت دون أن يضعف الأداء. التداخل الحقيقي بين الثبات وHSPU لأنهما يتعبان الكتف نفسه.</p></details>
+    <details><summary>الاحتياط (RIR) ولماذا لا نصل إلى الفشل</summary>
+      <p>الاحتياط هو عدد العدات التي كنت تستطيع تنفيذها بعد آخر عدة. نترك عادة عدتين، والفشل مسموح فقط في مجموعات القياس في حصة C مرة أسبوعيًا. تحليل جمع عشرات الدراسات وجد أن تحسن القوة متشابه سواء توقفت بعيدًا عن الفشل أو قريبًا منه. في دراسة على العقلة (Sánchez-Moreno 2020)، المجموعة التي أوقفت كل مجموعة عند فقدان 25% من السرعة تحسنت في كل المؤشرات، بينما المجموعة التي استمرت حتى فقدان 50% لم تتحسن بشكل يُعتد به. الاستمرار حتى الانهيار يزيد التعب أكثر مما يزيد النتيجة.</p></details>
+    <details><summary>كيف ترتفع الأرقام (التدرج المزدوج)</summary>
+      <p>نثبت الوزن ونرفع العدات حتى سقف معين (مثل 3 × 6). عندما تكمله باحتياط عدتين، نزيد الوزن 2.5 كغ ونعود إلى 4 عدات. في تمارين وزن الجسم نرفع عدة واحدة عندما تكمل المطلوب دون عدات ناقصة. التطبيق يقترح ذلك تلقائيًا بعد كل حصة، ولا يغيّر الجدول إلا بموافقتك.</p></details>
+    <details><summary>الثبات: توازن أم تعب؟</summary>
+      <p>إذا كنت تسقط والكتف ما زال قويًا، فالمشكلة مهارة: ركز على الاستقامة والتصحيح بالأصابع والرسغ. وإذا بدأ الكتف أو المرفق يرتخي، فالمشكلة تحمل: زد الثبات التراكمي تدريجيًا. اكتب السبب في ملاحظة الحصة ليأخذه المدرب في الحسبان.</p></details>
+    <details><summary>متى تتوقف</summary>
+      <p>ألم حاد أو متزايد في الرسغ أو المرفق أو الكتف ليس تعبًا عاديًا. أوقف التمرين المسبب، وخفف في الحصة التالية، وإذا استمر الألم فراجع مختصًا. لا تختبر أي حد أقصى وأنت تشعر بألم.</p></details>
+  </section>
+
+  <section class="card sec">
+    <div class="hd"><h2>السجل</h2><div class="seg" id="hFilter"><button data-f="all">الكل</button><button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button><button data-f="D">D</button><button data-f="test">اختبار</button></div></div>
+    <p class="hint">اضغط أي حصة لعرض تفاصيلها، أو لتعديلها أو حذفها.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section class="card sec" id="xCard" aria-label="نقل البيانات">
+    <h2>نقل البيانات بين الهاتف والحاسوب</h2>
+    <p class="hint" id="xInfo"></p>
+    <div class="row"><button class="p sm" id="xFile">تصدير ملف</button><button class="sm" id="xCopy">نسخ كنص</button></div>
+    <h3>استيراد</h3>
+    <div class="row"><label class="sm">اختر ملف التصدير <input type="file" id="xIn" accept=".json,application/json,text/plain"></label></div>
+    <textarea id="xTxt" rows="3" placeholder="أو الصق نص التصدير هنا" style="width:100%;padding:10px 12px;margin-top:8px"></textarea>
+    <div class="row"><button class="sm" id="xCheck">معاينة الاستيراد</button></div>
+    <div id="xPrev"></div>
+    <p class="status" id="xSt" role="status"></p>
+  </section>
+</div>
+<script>
+{
+const EX={hspu_floor:'HSPU أرضي',hspu_par:'HSPU متوازي (نزول كامل)',pullup:'عقلة',pullup_w:'عقلة بالأوزان',hold:'ثبات على اليدين',other:'تمرين آخر'};
+const GOALS=[{ex:'hspu_floor',start:8,prev:15,goal:20,u:'عدة'},{ex:'pullup',start:20,prev:30,goal:40,u:'عدة'},{ex:'hold',start:40,prev:60,goal:90,u:'ث'}];
+const WEEK={hspu_floor:[40,55],hspu_par:[6,12],pullup:[120,160],pullup_w:[12,18],hold:[250,350]};
+const GROW={hspu_floor:5,hspu_par:0,pullup:20,pullup_w:0,hold:20},CAP={hspu_floor:[70,90],hspu_par:[6,12],pullup:[300,360],pullup_w:[12,18],hold:[450,600]};
+function weekTarget(k,w){w=w||weekNo();const ph=PHASE[Math.min(w,9)-1],gw=Math.min(w,6)-1,lo=Math.min(CAP[k][0],WEEK[k][0]+GROW[k]*gw),hi=Math.min(CAP[k][1],WEEK[k][1]+GROW[k]*gw);return[Math.round(lo*ph[3]),Math.round(hi*ph[3])]}
+const DAYN={A:'Day A — القوة',B:'Day B — الحجم',C:'Day C — التحمل',D:'Day D — ثبات',test:'اختبار',free:'حرة'};
+const DEF={
+ A:[{ex:'hold',sets:3,reps:'15–20 ث',rest:'90 ث',note:'قصير، قبل القوة'},{ex:'hspu_par',sets:3,reps:'2',rest:'2 د',note:'بالتبديل مع العقلة بالأوزان؛ نزول كامل، احتياط 2'},{ex:'pullup_w',sets:3,reps:'6',kg:20,rest:'2 د',note:'بالتبديل مع المتوازي؛ احتياط 2'},{ex:'hspu_floor',sets:2,reps:'5',rest:'90 ث',note:'بالتبديل مع العقلة'},{ex:'pullup',sets:3,reps:'8',rest:'90 ث',note:'بالتبديل مع HSPU، والثالثة وحدها'}],
+ B:[{ex:'hspu_floor',sets:5,reps:'4',rest:'75 ث',note:'بالتبديل مع العقلة؛ دون فشل'},{ex:'pullup',sets:10,reps:'6',rest:'75 ث',note:'أول 5 بالتبديل مع HSPU، ثم 5 وحدها؛ نحو ثلث أقصاك'},{ex:'hold',sets:4,reps:'20–25 ث',rest:'2 د',note:'بعد الدفع والسحب'}],
+ C:[{ex:'hold',sets:1,reps:'أقصى',rest:'4 د',note:'أول الحصة وأنت مرتاح؛ قياس للثبات'},{ex:'pullup',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 0–1؛ قياس حقيقي للعقلة'},{ex:'hspu_floor',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 1؛ بعد الثبات فقد يكون أقل قليلًا من أقصاك'},{ex:'pullup',sets:5,reps:'6',rest:'90 ث',note:''},{ex:'hspu_floor',sets:2,reps:'4',rest:'2 د',note:''}],
+ D:[{ex:'hold',sets:5,reps:'15–20 ث',rest:'90 ث',note:'اختياري في يوم راحة؛ جودة وتوازن، بعيد عن التعب؛ لا تفعله قبل C مباشرة'}]};
+const PHASE=[[1,'بداية','الجدول كما هو. حصة C فيها قياس حقيقي لمستواك.',1],[2,'بناء','العقلة في 3–4 أيام، ويرتفع الحجم تدريجيًا.',1],[3,'بناء','تدرّج حسب الأداء.',1],[4,'تدرج','تدرّج حسب الأداء.',1],[5,'تدرج','تدرّج حسب الأداء.',1],[6,'تدرج','تدرّج حسب الأداء.',1],[7,'تخفيف','خفف الحجم 40–50% مع الحفاظ على الشدة.',.55],[8,'اختبار','اختبر الحد الأقصى في أيام منفصلة وبعد استشفاء.',.4],[9,'مرحلة 2','نعيد تصميم البرنامج بناءً على نتائج الاختبار.',1]];
+let sessions=[],prog=JSON.parse(JSON.stringify(DEF)),db=null,sample=null,lastId=null,dayOverride=null,progDay='A',aiProp=null,saveT=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const byDate=(a,b)=>String(a.date).localeCompare(String(b.date))||((a.ts||0)-(b.ts||0));
+const val=(ex,s)=>ex==='hold'?(+s.sec||0):(+s.reps||0);
+const ent=(s,ex)=>s&&(s.entries||[]).find(e=>e.ex===ex);
+const setsTxt=e=>(e.sets||[]).map(s=>e.ex==='hold'?(s.sec||0)+'ث':(s.reps||0)).join('، ')+(e.ex==='pullup_w'&&e.sets?.[0]?.kg?` (+${e.sets[0].kg} كغ)`:'');
+const rowName=r=>r.ex==='other'?(r.name||'تمرين آخر'):EX[r.ex]||r.ex;
+const rowTxt=r=>`${r.sets} × ${r.reps}${r.kg?` بوزن +${r.kg} كغ`:''}`;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d}
+function weekNo(){if(!sessions.length)return 1;const s=pd([...sessions].sort(byDate)[0].date),t=pd(today());return Math.max(1,Math.floor((t-s)/864e5/7)+1)}
+const phase=()=>PHASE[Math.min(weekNo(),9)-1];
+function best(ex,days){const lim=new Date();lim.setDate(lim.getDate()-(days||9999));let b=0;for(const s of sessions){if(pd(s.date)<lim)continue;const e=ent(s,ex);if(e)for(const x of e.sets||[])b=Math.max(b,val(ex,x))}return b}
+function cur(g){return Math.max(best(g.ex,56),g.start)}
+function lastOf(day){return sessions.filter(s=>s.day===day).sort(byDate).at(-1)}
+function autoDay(){const l=sessions.filter(s=>['A','B','C'].includes(s.day)).sort(byDate).at(-1);return l?{A:'B',B:'C',C:'A'}[l.day]:'A'}
+const nextDay=()=>dayOverride||autoDay();
+function planSets(e){const all=e.sets||[],pl=all.filter(x=>!x.extra);return{pl:pl.length?pl:all,extra:pl.length&&pl.length<all.length,rir:(all.at(-1)||{}).rir}}
+function nextReps(L,ex,def,lo,hi){const e=ent(L,ex);if(!e||!e.sets?.length)return def;const P=planSets(e);const r=P.pl.map(x=>+x.reps||0);const mn=Math.min(...r);const partial=r.some(x=>x%1);const rir=P.extra?Math.max(2,P.rir??2):P.rir;const up=!partial&&(rir==null||rir>=2),up2=!partial&&((rir!=null&&rir>=4)||P.extra);return Math.min(hi,Math.max(lo,Math.floor(mn)+(up2?2:up?1:0)))}
+function nextW(L,kg0){const e=ent(L,'pullup_w');if(!e||!e.sets?.length)return null;const P=planSets(e);const kg=Math.max(...P.pl.map(x=>+x.kg||0))||kg0||20;const r=Math.min(...P.pl.map(x=>+x.reps||0));const rir=P.extra?Math.max(2,P.rir??2):P.rir;
+  if(r>=6&&rir!=null&&rir>=2)return{kg:kg+2.5,reps:4,why:`العقلة بالأوزان: أكملت 3 × 6 باحتياط ${rir}، فنزيد 2.5 كغ ونعود إلى 4 عدات.`};
+  if(r>=6)return{kg,reps:6,why:''};
+  const n=Math.min(6,Math.max(4,Math.floor(r)+((rir==null||rir>=2)?1:0)));return{kg,reps:n,why:`العقلة بالأوزان: أقل مجموعة كانت ${r}، فالمطلوب ${n}.`}}
+
+function ruleSuggest(d){
+  const rows=(prog[d]||[]).map(r=>({...r})),why=[],L=lastOf(d);
+  const H=cur(GOALS[2]),F=cur(GOALS[0]),P=cur(GOALS[1]),r5=x=>Math.max(5,Math.round(x/5)*5),pct={A:[.4,.5],B:[.5,.6],C:[.6,.7],D:[.4,.5]}[d];
+  for(const r of rows){
+    const multi=+r.sets>1,maxRow=/أقصى/.test(r.reps);if(maxRow)continue;
+    if(r.ex==='hold'&&pct&&multi){const t=`${r5(H*pct[0])}–${r5(H*pct[1])} ث`;if(r.reps!==t){why.push(`الثبات: ${t} (${Math.round(pct[0]*100)}–${Math.round(pct[1]*100)}% من أفضل ثبات ${H} ث).`);r.reps=t}}
+    if(r.ex==='pullup'&&(d==='B'||d==='C')&&multi){const n=String(Math.max(4,Math.round(P*.3)));if(r.reps!==n){why.push(`العقلة: ${n} عدات في المجموعة (نحو ثلث أقصاك ${P}، كما في برامج العقلة العسكرية).`);r.reps=n}}
+    if(r.ex==='hspu_floor'&&d==='B'&&multi){const n=String(Math.max(4,Math.round(F*.45)));if(r.reps!==n){why.push(`HSPU: ${n} عدات في المجموعة (نحو 45% من أقصاك ${F}).`);r.reps=n}}
+    if(!L)continue;
+    if(d==='A'&&r.ex==='hspu_par'){const n=String(nextReps(L,'hspu_par',+r.reps||2,1,4));if(r.reps!==n){why.push(`المتوازي: ${n} عدات بناءً على آخر حصة A.`);r.reps=n}}
+    if(d==='A'&&r.ex==='pullup_w'){const w=nextW(L,r.kg);if(w&&(String(w.reps)!==r.reps||w.kg!==+r.kg)){why.push(w.why||`العقلة بالأوزان: ${w.reps} عدات بوزن +${w.kg} كغ.`);r.reps=String(w.reps);r.kg=w.kg}}
+  }
+  return{rows,why}}
+
+function propHTML(d,rows,why,src){
+  const old=prog[d]||[],pair=pairRows(old,rows),usedOld=new Set(pair.filter(i=>i>=0));let tr='';
+  rows.forEach((r,i)=>{const o=pair[i]>=0?old[pair[i]]:null,a=o?rowTxt(o):'جديد',b=rowTxt(r);tr+=`<tr><td>${esc(rowName(r))}</td><td>${esc(a)}</td><td class="${a!==b?'new':''}">${esc(b)}</td></tr>`});
+  old.forEach((o,i)=>{if(!usedOld.has(i))tr+=`<tr><td>${esc(rowName(o))}</td><td>${esc(rowTxt(o))}</td><td class="new">حذف</td></tr>`});
+  return `<div class="box prop"><b>${src==='rule'?'اقتراح تلقائي':'اقتراح المدرب'} لتعديل ${esc(DAYN[d])}</b><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+  <table><thead><tr><th>التمرين</th><th>الحالي</th><th>المقترح</th></tr></thead><tbody>${tr}</tbody></table>
+  <div class="row"><button class="p sm" data-ok="${src}">موافق، عدّل الجدول</button><button class="sm" data-no="${src}">لا، اتركه</button></div></div>`}
+
+function hasPain(t){const s=' '+String(t).replace(/[،,.!؟?:;\n]/g,' ')+' ';const re=/\s(?:و|ف)?(?:بال|لل|ب|ل|ال)?(ألم|الم|آلام|ألام|وجع|pain|hurts?|يؤلم\S*|تؤلم\S*|يوجع\S*|توجع\S*|آلمني|ألمني)\s/gi;let m;while((m=re.exec(s))){const before=s.slice(Math.max(0,m.index-20),m.index);if(!/(بدون|بلا|لا|ما في|مافي|من غير|ما فيه|لا يوجد|ما يوجد|ما عندي|ماعندي|ليس هناك|لا أشعر|لم أشعر|ما حسيت|no|without)\s*(أي\s*|اي\s*|any\s*)?$/i.test(before))return true;re.lastIndex=m.index+1}return false}
+function render(){
+  sessions.sort(byDate);
+  const d=nextDay(),ph=phase(),wk=weekNo();
+  $('#weekPill').textContent=`الأسبوع ${wk} — ${ph[1]}`;
+  $('#nextH').textContent='القادمة: '+DAYN[d];
+  for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
+  for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
+  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<tr><td>${esc(rowName(r))}${r.note?`<span class="hint">${esc(r.note)}</span>`:''}</td><td class="n">${esc(rowTxt(r))}</td><td class="n">${esc(r.rest)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">لا تمارين في هذا اليوم.</td></tr>';
+  $('#weekBox').textContent=`هذا الأسبوع (${wk}): ${ph[2]}`;
+  const last=sessions.at(-1);
+  $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
+  const rs=ruleSuggest(d),key=d+'|'+(last?.id||'')+'|'+JSON.stringify(rs.rows);
+  let ph2='';
+  if(rs.why.length&&ls.get('dismiss')!==key)ph2=propHTML(d,rs.rows,rs.why,'rule');
+  $('#propBox').innerHTML=ph2;$('#propBox').dataset.key=key;
+  $('#goals').innerHTML=GOALS.map(g=>{const c=cur(g),max=g.goal*1.05,pc=x=>Math.min(100,x/max*100);
+    return `<div class="goal"><div class="h"><span>${esc(EX[g.ex])}</span><span><b>${c}</b> / ${g.goal} ${g.u}</span></div>
+    <div class="track"><div class="fill" style="width:${pc(c)}%"></div><div class="mk" style="inset-inline-start:${pc(g.prev)}%"><span>سابقًا ${g.prev}</span></div><div class="mk g" style="inset-inline-start:${pc(g.goal)}%"><span>الهدف ${g.goal}</span></div></div></div>`}).join('')+'<p class="hint">الرقم الحالي هو أفضل مجموعة مسجلة خلال 8 أسابيع، أو مستوى البداية إن كان أعلى.</p>';
+  $('#ladder').innerHTML=PHASE.map(p=>`<div class="${p[0]===Math.min(wk,9)?'now':p[0]<wk?'done':''}"><b>${p[0]===9?'9+':p[0]}</b>${esc(p[1])}</div>`).join('');
+  $('#ladderNote').textContent='يبدأ العد من أول حصة مسجلة. '+ph[2];
+  renderProg();
+  renderLog();
+  $('#aiProp').innerHTML=aiProp?propHTML(aiProp.d,aiProp.rows,[...aiProp.why,...(aiProp.notes||[])],aiProp.src):'';
+  renderChanges();renderChat();renderProgress();renderTransfer();
+  const ws=weekStart(),tot={};
+  for(const s of sessions){if(pd(s.date)<ws)continue;for(const e of s.entries||[])tot[e.ex]=(tot[e.ex]||0)+(e.sets||[]).reduce((a,x)=>a+val(e.ex,x),0)}
+  $('#vol').innerHTML=Object.keys(WEEK).map(k=>{const[lo,hi]=weekTarget(k),v=Math.round((tot[k]||0)*10)/10,w=Math.min(100,v/Math.max(hi,1)*100);
+    return `<span>${esc(EX[k])}</span><div class="bar"><i class="${v>=lo?'ok':''}" style="width:${w}%"></i></div><span class="n">${v} / ${lo}–${hi}${k==='hold'?' ث':''}</span>`}).join('');
+  const h=[...sessions].reverse();
+  renderHist();
+}
+
+let hFilter='all';
+function planRests(e){const out=[],pl=e.plan||[];for(const p of pl)for(let i=0;i<(+p.sets||1);i++)out.push(p.rest?restSec(p.rest):null);const last=out.at(-1)??null;return(e.sets||[]).map((_,j)=>j<out.length?out[j]:last)}
+function renderHist(){for(const b of document.querySelectorAll('#hFilter button'))b.setAttribute('aria-pressed',b.dataset.f===hFilter);
+  const open=new Set([...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.id));
+  const h=[...sessions].reverse().filter(s=>hFilter==='all'||s.day===hFilter);
+  $('#hist').innerHTML=h.length?h.map(s=>{const ent=s.entries||[];
+    const short=ent.map(e=>{const x=(e.sets||[]).filter(z=>z.extra).length;return `${esc(e.name||EX[e.ex]||e.ex)}: ${esc(setsTxt(e))}${x?` (+${x})`:''}`}).join(' — ');
+    const rows=ent.map(e=>{const st=e.sets||[];return `<tr><td>${esc(e.name||EX[e.ex]||e.ex)}${(e.plan||[]).length?`<span class="hint">المطلوب: ${esc(e.plan.map(p=>`${p.sets} × ${p.target}${p.kg?` +${p.kg} كغ`:''}`).join(' / '))}</span>`:''}</td>
+      <td class="n">${st.map(x=>esc(e.ex==='hold'?(x.sec??0)+'ث':(x.reps??0))+(x.extra?'*':'')).join('، ')}${st[0]?.kg!=null?`<span class="hint">+${esc(st[0].kg)} كغ</span>`:''}</td>
+      <td>${(st.at(-1)||{}).rir!=null?esc(st.at(-1).rir):'—'}</td><td>${st.some(x=>x.rest!=null)?(()=>{const pr=planRests(e);return st.map((x,j)=>x.rest==null?'':esc(mmss(x.rest))+(pr[j]?`<span class="hint" style="display:inline">/${esc(mmss(pr[j]))}</span>`:'')).filter(Boolean).join('، ')})():'—'}</td></tr>`}).join('');
+    const tags=[s.bw?`وزن ${esc(s.bw)} كغ`:'',s.ready?`جاهزية ${esc(s.ready)}/5`:'',s.hard?`صعوبة ${esc(s.hard)}/5`:'',s.mode==='live'?'سُجلت أثناء الحصة':'',s.edited?'معدّلة':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
+    return `<li><details data-id="${esc(s.id)}"${open.has(s.id)?' open':''}><summary><span class="d">${esc(s.date)}</span> · ${esc(DAYN[s.day]||'حرة')}${hasPain(s.note||'')?' <span class="tag" style="color:var(--goal)">ألم</span>':''}<br><span class="hint" style="display:block">${short}</span></summary>
+      <div class="sdet">${tags?`<div>${tags}</div>`:''}<table><thead><tr><th>التمرين</th><th>المجموعات</th><th>احتياط</th><th>الراحة</th></tr></thead><tbody>${rows}</tbody></table>
+      ${(s.entries||[]).some(e=>(e.sets||[]).some(x=>x.extra))?'<p class="hint">* مجموعة إضافية</p>':''}${s.note?`<p>${esc(s.note)}</p>`:''}
+      <div class="row"><button class="sm" data-edit="${esc(s.id)}">تعديل</button><button class="sm" data-del="${esc(s.id)}">حذف</button></div></div></details></li>`}).join(''):'<li class="empty">لا توجد حصص هنا بعد.</li>'}
+function renderProg(){
+  if(document.activeElement&&$('#prog').contains(document.activeElement))return;
+  const opts=k=>Object.keys(EX).map(x=>`<option value="${x}"${x===k?' selected':''}>${esc(EX[x])}</option>`).join('');
+  $('#prog').innerHTML=(prog[progDay]||[]).map((r,i)=>`<div class="prow" data-i="${i}">
+   <select data-f="ex" aria-label="التمرين">${opts(r.ex)}</select>
+   <input data-f="sets" type="number" min="1" max="20" inputmode="numeric" value="${esc(r.sets)}" aria-label="مجموعات">
+   <input data-f="reps" value="${esc(r.reps)}" aria-label="العدات أو المدة">
+   <input data-f="kg" type="number" step="0.5" inputmode="decimal" value="${esc(r.kg??'')}" placeholder="—" aria-label="وزن إضافي">
+   <input data-f="rest" value="${esc(r.rest)}" aria-label="الراحة">
+   <input class="note" data-f="${r.ex==='other'?'name':'note'}" value="${esc(r.ex==='other'?(r.name||''):(r.note||''))}" placeholder="${r.ex==='other'?'اسم التمرين':'ملاحظة'}" aria-label="ملاحظة">
+   <button class="del" data-rm="${i}" aria-label="حذف التمرين">✕</button></div>`).join('')||'<p class="empty">لا تمارين. أضف تمرينًا.</p>'}
+
+let deferredProg=null;
+function applyRemoteProg(){const p=deferredProg;if(!p)return;if(saveT||$('#prog').contains(document.activeElement))return;deferredProg=null;progUpdated=+p.updated||0;for(const k of['A','B','C','D'])if(Array.isArray(p[k]))prog[k]=cleanRows(p[k]);render()}
+async function saveProg(){
+  clearTimeout(saveT);$('#progSt').textContent='يحفظ…';
+  const u=Date.now();progUpdated=u;
+  saveT=null;let ok=true;
+  try{if(db)await db.doc('program/main').set({...prog,updated:u});$('#progSt').textContent=db?'حُفظ ✓':'محفوظ مؤقتًا في هذه الصفحة فقط.'}
+  catch(e){ok=false;$('#progSt').textContent='تعذر حفظ الجدول: '+(e?.message||'تحقق من الاتصال')}
+  render();setTimeout(applyRemoteProg,0);return ok}
+const saveSoon=()=>{clearTimeout(saveT);$('#progSt').textContent='…';saveT=setTimeout(saveProg,900)};
+
+function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.ex]).map(r=>{const o={ex:r.ex,sets:Math.min(20,Math.max(1,Math.round(+r.sets||1))),reps:String(r.reps??'').slice(0,30),rest:String(r.rest??'').slice(0,20),note:String(r.note??'').slice(0,80)};if(r.kg!=null&&r.kg!==''&&isFinite(+r.kg))o.kg=+r.kg;if(r.ex==='other')o.name=String(r.name||'').slice(0,40);return o})}
+
+// ---------- logging: one draft, two views ----------
+let lastEdit=null,lastDraft=null,draft=null,mode=ls.get('mode')==='live'?'live':'after',lv={ph:'set',t0:0,dur:0,from:null},tick=null,ac=null,wake=null;
+const isHold=r=>r.ex==='hold';
+const tgtNum=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/g);return m?Math.max(...m.map(Number)):''};
+const restSec=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/);if(!m)return 120;return /د/.test(t)?Math.round(+m[0]*60):Math.round(+m[0])};
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+const filled=v=>v!==''&&v!=null&&isFinite(+v);
+const hasVals=()=>!!draft&&draft.rows.some(r=>r.vals.some(filled));
+function newDraft(d){return{d,date:today(),note:'',cur:0,created:Date.now(),rows:(prog[d]||[]).map(r=>({ex:r.ex,name:r.name||'',target:r.reps,rest:r.rest,kg:r.kg??'',vals:Array(Math.max(1,Math.min(20,+r.sets||1))).fill(''),base:Math.max(1,Math.min(20,+r.sets||1)),rests:[],rir:null}))}}
+function keepDraft(){ls.set('draft',JSON.stringify(draft))}
+try{const s=JSON.parse(ls.get('draft')||'null');if(s&&Array.isArray(s.rows))draft=s}catch(e){}
+function staleDraft(){if(!draft||draft.editId||draft.keep)return null;const c=draft.created||0;return[...sessions].sort(byDate).reverse().find(s=>s.day===draft.d&&(s.ts||0)>c)||null}
+function syncDraft(){const st=staleDraft();if(st&&!hasVals()){draft=newDraft(nextDay());keepDraft()}
+  if(!hasVals()&&!draft?.touched&&(!draft||draft.d!==nextDay()||JSON.stringify(draft.rows.map(r=>[r.ex,r.target,r.vals.length,r.kg]))!==JSON.stringify((prog[nextDay()]||[]).map(r=>[r.ex,r.reps,Math.max(1,+r.sets||1),r.kg??'']))))draft=newDraft(nextDay())}
+const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
+const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
+const firstOpen=()=>nextOpen(-1);
+function addSet(i){const r=draft.rows[i];if(!r||r.vals.length>=25)return false;r.vals.push('');if(r.xf)r.xf.push(true);draft.touched=true;keepDraft();return true}
+const flat=()=>{const f=[];draft.rows.forEach((r,i)=>r.vals.forEach((v,j)=>f.push([i,j])));return f};
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.18))}catch(e){}}
+async function keepAwake(){try{if(!wake&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+
+function renderLog(){
+  syncDraft();if(!draft.dateSet&&!hasVals()&&draft.date!==today())draft.date=today();
+  for(const b of document.querySelectorAll('#modeSeg button'))b.setAttribute('aria-pressed',b.dataset.m===mode);
+  $('#logH').textContent='تسجيل '+DAYN[draft.d];
+  if(document.activeElement!==$('#note'))$('#note').value=draft.note||'';
+  $('#sDate').value=draft.date||today();
+  const sd=staleDraft();$('#staleBar').hidden=!sd;if(sd)$('#staleTxt').textContent=`هذه مسودة على هذا الجهاز لـ ${DAYN[draft.d]}، لكن ${DAYN[sd.day]} سُجّلت بالفعل بتاريخ ${sd.date} (ربما من جهاز آخر). الحصة القادمة الآن: ${DAYN[nextDay()]}.`;
+  const ed=!!draft.editId;$('#editBar').hidden=!ed;$('#modeSeg').hidden=ed;$('#sDayL').hidden=!ed;$('#saveS').textContent=ed?'حفظ التعديل':'حفظ الحصة';$('#clearS').hidden=ed;
+  if(ed){$('#editWhat').textContent=`${draft.date} · ${DAYN[draft.d]||draft.d}`;$('#sDay').value=draft.d;$('#logH').textContent='تعديل حصة'}
+  const bwi=$('#sBw');if(document.activeElement!==bwi)bwi.value=draft.bw??'';const lb=lastBw();bwi.placeholder=lb?String(lb):'كغ';
+  for(const k of['ready','hard'])for(const c of document.querySelectorAll(`[data-${k}]`))c.setAttribute('aria-pressed',+c.dataset[k]===draft[k]);
+  if(mode==='after'||ed)renderAfter();else renderLive()}
+function lastBw(){const s=[...sessions].sort(byDate).filter(x=>+x.bw>0);return s.length?+s.at(-1).bw:null}
+function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
+  rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rir:(st.at(-1)||{}).rir??null,plan:e.plan||null}})}}
+let stash=null;try{stash=JSON.parse(ls.get('stash')||'null')}catch(e){}
+function startEdit(id){const s=sessions.find(x=>x.id===id);if(!s)return;if(!draft?.editId){stash=draft;ls.set('stash',JSON.stringify(stash))}
+  clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();render();$('.log').scrollIntoView({behavior:'smooth'})}
+function endEdit(){draft=stash&&!stash.editId?stash:null;stash=null;ls.set('stash','null');keepDraft();render()}
+
+function renderAfter(){
+  const b=$('#logBody');if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  b.innerHTML=(draft.editId?'':`<div class="row"><button class="sm" id="fillAll">كما هو مطلوب ✓</button><span class="hint">يملأ الخانات الفارغة بالمطلوب. اترك فارغًا ما لم تنفذه.</span></div>`)+
+  draft.rows.map((r,i)=>`<div class="ex"><div class="exh"><b>${esc(r.name||EX[r.ex])}</b><span class="hint">${r.xf?(r.target?`المطلوب كان: ${esc(r.target)}`:'كما سُجِّل'):r.base===0?'إضافي لهذه الحصة فقط':`المطلوب: ${r.base??r.vals.length} × ${esc(r.target)}${r.kg!==''?` بوزن +${esc(r.kg)} كغ`:''}`}${r.xf?(r.xf.filter(Boolean).length?` · ${r.xf.filter(Boolean).length} إضافية`:''):r.base>0&&r.vals.length>r.base?` · +${r.vals.length-r.base} إضافية`:''}</span></div>
+   ${r.base===0&&!r.xf?`<div class="row" style="margin-top:6px">${r.ex==='other'?`<input data-nm="${i}" value="${esc(r.name)}" placeholder="اسم التمرين" style="min-height:40px;padding:0 10px">`:''}<button class="sm" data-rmx="${i}">حذف هذا التمرين</button></div>`:''}
+   ${r.ex==='pullup_w'?`<label class="kg">الوزن الإضافي <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
+   <div class="sets">${r.vals.map((v,j)=>`<input type="number" inputmode="decimal" step="${isHold(r)?1:.5}" class="${isExtra(r,j)&&(r.base>0||r.xf)?'extra':''}" data-i="${i}" data-j="${j}" value="${esc(v)}" placeholder="${isExtra(r,j)?'':esc(tgtNum(r.target))}" aria-label="${esc(r.name||EX[r.ex])} مجموعة ${j+1}${isExtra(r,j)?' إضافية':''}">`).join('')}
+   <button class="sm" data-add="${i}" aria-label="إضافة مجموعة">+ مجموعة</button>${r.vals.length>1?`<button class="sm" data-sub="${i}" aria-label="حذف آخر مجموعة">−</button>`:''}<span class="hint">${isHold(r)?'ثوانٍ':'عدات'}</span></div>
+   ${isHold(r)?'':`<div class="rir"><span class="hint">احتياط آخر مجموعة:</span>${[0,1,2,3].map(n=>`<button class="chip" data-rir="${i}" data-n="${n}" aria-pressed="${r.rir===n}">${n===3?'3+':n}</button>`).join('')}</div>`}</div>`).join('')}
+
+function renderLive(){
+  const b=$('#logBody'),F=flat();
+  const ci=F[draft.cur]?.[0];
+  const dots=`<div class="dots">${draft.rows.map((x,k)=>`<button class="chip ${k===ci?'c':x.vals.every(filled)?'d':''}" data-jump="${k}">${esc(x.name||EX[x.ex])} ${x.vals.filter(filled).length}/${x.vals.length}</button>`).join('')}</div><p class="hint" style="text-align:center">اضغط أي تمرين للانتقال إليه.</p>`;
+  const hs=draft.hist||[],lp=hs.at(-1),lr=lp&&draft.rows[lp[0]];
+  const back=(lr||draft.cur>0)?`<button class="sm" data-lv="back">↶ رجوع${lr?` (${esc(lr.name||EX[lr.ex])} — المجموعة ${lp[1]+1})`:''}</button>`:'';
+  if(draft.cur>=F.length){b.innerHTML=`<div class="lv"><div class="nm">انتهت الحصة 💪</div><p class="hint">طاقتك ما زالت عالية؟ أضف مجموعة لأي تمرين، أو أضف تمرينًا من الأسفل. ثم احفظ.</p><div class="row">${draft.rows.map((x,k)=>`<button class="sm" data-lvx="${k}">+ ${esc(x.name||EX[x.ex])}</button>`).join('')}</div><div class="row">${back}</div>${dots}</div>`;return}
+  const [i,j]=F[draft.cur],r=draft.rows[i],last=j===r.vals.length-1;
+  if(lv.ph==='rest'){const nx=F[draft.cur]?draft.rows[F[draft.cur][0]]:null;
+    const pr=lv.from?draft.rows[lv.from[0]]:null,prLast=pr&&nx!==pr;
+    b.innerHTML=`<div class="lv"><div class="hint">راحة</div><div class="clock" id="clk">${mmss(lv.dur)}</div><div class="hint">التالي: ${esc(nx?(nx.name||EX[nx.ex]):'')} — المجموعة ${F[draft.cur][1]+1}</div>
+    <div class="row"><button class="sm" data-lv="plus">+30 ث</button>${prLast?`<button class="sm" data-lv="extraPrev">+ مجموعة إضافية من ${esc(pr.name||EX[pr.ex])}</button>`:''}<button class="p big" data-lv="endrest">ابدأ المجموعة</button></div><div class="row">${back}</div>${dots}</div>`;return}
+  if(lv.ph==='hold'||lv.ph==='count'){const c=lv.ph==='count';b.innerHTML=`<div class="lv"><div class="hint">${c?'اصعد عند الصفر':'اضغط في أي مكان عند النزول'} — ${esc(EX[r.ex])}، المجموعة ${j+1}</div><div class="clock" id="clk">${c?5:0}</div><button class="huge" data-lv="down">${c?'إلغاء':'نزلت'}</button></div>`;return}
+  if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const v=lv.pre!=null&&lv.at===draft.cur?lv.pre:filled(r.vals[j])?r.vals[j]:tgtNum(r.target);
+  b.innerHTML=`<div class="lv"><div class="hint">تمرين ${i+1} من ${draft.rows.length} · المجموعة ${j+1} من ${r.vals.length}${isExtra(r,j)?' · إضافية':''}</div>
+  <div class="nm">${esc(r.name||EX[r.ex])}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن +${esc(r.kg)} كغ`:''}`} · راحة ${esc(r.rest||'')}</div>
+  ${r.ex==='pullup_w'?`<label class="kg">الوزن الإضافي <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
+  <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
+  ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:`<div class="row"><button class="sm" data-lv="half">نصف عدة −½</button></div>`}
+  ${last&&!isHold(r)?`<div class="rir"><span class="hint">الاحتياط:</span>${[0,1,2,3].map(n=>`<button class="chip" data-rir="${i}" data-n="${n}" aria-pressed="${r.rir===n}">${n===3?'3+':n}</button>`).join('')}</div>`:''}
+  <div class="row"><button class="p big" data-lv="done">تم ✓</button><button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}</div>`}
+
+function closeRest(){if(lv.ph==='rest'&&lv.from){const[fi,fj]=lv.from;if(draft?.rows[fi])draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000)}}
+function startTick(){clearInterval(tick);let lastBeep=null;tick=setInterval(()=>{const el=$('#clk');const t=(Date.now()-lv.t0)/1000;
+  if(lv.ph==='rest'){const left=lv.dur-t;if(el){el.textContent=left>=0?mmss(left):'+'+mmss(-left);el.classList.toggle('over',left<0)}
+    const s=Math.ceil(left);if(s<=3&&s>=0&&s!==lastBeep){lastBeep=s;beep(s===0?1320:880,s===0?.5:.15);if(s===0)try{navigator.vibrate?.([300,100,300])}catch(e){}}}
+  else if(lv.ph==='count'){const left=5-t;const s=Math.ceil(left);if(s!==lastBeep&&s>=0){lastBeep=s;beep(s===0?1320:660,s===0?.35:.12)}if(el)el.textContent=s>0?s:'0';if(left<=0){lv.ph='hold';lv.t0=Date.now();renderLive()}}
+  else if(lv.ph==='hold'){if(el)el.textContent=Math.floor(t)}},200)}
+
+$('#logBody').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.kg!=null){draft.rows[+t.dataset.kg].kg=t.value;draft.touched=true;keepDraft();return}
+  if(t.id==='lvVal'){lv.pre=t.value;lv.at=draft.cur;return}
+  if(t.dataset.nm!=null){draft.rows[+t.dataset.nm].name=t.value.slice(0,40);keepDraft();return}
+  if(t.dataset.i!=null){draft.rows[+t.dataset.i].vals[+t.dataset.j]=t.value;keepDraft()}});
+$('#logBody').addEventListener('focusout',()=>setTimeout(()=>{if(mode==='after'&&!$('#logBody').contains(document.activeElement))renderAfter()},0));
+$('#logBody').addEventListener('click',e=>{
+  const c=e.target.closest('button');if(!c)return;audio();
+  if(c.id==='fillAll'){for(const r of draft.rows)r.vals=r.vals.map(v=>filled(v)?v:String(tgtNum(r.target)));keepDraft();return renderAfter()}
+  if(c.dataset.add!=null){addSet(+c.dataset.add);return renderLog()}
+  if(c.dataset.sub!=null){const r=draft.rows[+c.dataset.sub];r.vals.pop();r.xf?.pop();r.rests?.splice(r.vals.length);draft.touched=true;draft.cur=Math.min(draft.cur,flat().length);keepDraft();return renderLog()}
+  if(c.dataset.rmx!=null){const x=+c.dataset.rmx;draft.hist=(draft.hist||[]).filter(p=>p[0]!==x).map(p=>p[0]>x?[p[0]-1,p[1]]:p);draft.rows.splice(x,1);draft.touched=true;draft.cur=Math.min(draft.cur,flat().length);keepDraft();return renderLog()}
+  if(c.dataset.lvx!=null){addSet(+c.dataset.lvx);lv={ph:'set'};draft.cur=firstOpen();keepDraft();return renderLive()}
+  if(c.dataset.rir!=null){const r=draft.rows[+c.dataset.rir],n=+c.dataset.n;r.rir=r.rir===n?null:n;keepDraft();
+    for(const x of c.parentNode.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x===c&&r.rir===n);return}
+  const a=c.dataset.lv;if(!a)return;const F=flat(),[i,j]=F[draft.cur]||[],r=draft.rows[i],inp=$('#lvVal');
+  if(a==='extra'){addSet(i);return renderLive()}
+  if(a==='extraPrev'){closeRest();const fi=lv.from[0];addSet(fi);const k=flat().findIndex(([x,y])=>x===fi&&y===draft.rows[fi].vals.length-1);if(k>=0)draft.cur=k;keepDraft();return renderLive()}
+  if(a==='inc'||a==='dec'){inp.value=Math.max(0,(+inp.value||0)+(a==='inc'?1:-1));lv.pre=inp.value;lv.at=draft.cur;return}
+  if(a==='half'){inp.value=Math.max(0,(+inp.value||0)-.5);lv.pre=inp.value;lv.at=draft.cur;return}
+  if(a==='hold'){keepAwake();lv={ph:'count',t0:Date.now()};renderLive();startTick();return}
+  if(a==='down'&&lv.ph==='count'){clearInterval(tick);lv={ph:'set'};return renderLive()}
+  if(a==='down'){const t=Math.round((Date.now()-lv.t0)/1000);clearInterval(tick);beep(520,.2);lv={ph:'set'};r.vals[j]=String(t);keepDraft();return renderLive()}
+  if(a==='done'&&!filled(inp?.value)){inp?.focus();$('#st').textContent='أدخل الرقم أولًا، أو اضغط «تخطّ».';return}
+  if(a==='done'||a==='skip'){$('#st').textContent='';keepAwake();(draft.hist=draft.hist||[]).push([i,j]);if(draft.hist.length>60)draft.hist.shift();if(a==='done'){const v=inp?.value;r.vals[j]=filled(v)?String(+v):''}
+    const restAfter=restSec(r.rest);draft.cur=nextOpen(draft.cur);lv.pre=null;keepDraft();
+    if(a==='done'&&draft.cur<flat().length){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j]};startTick()}else{lv={ph:'set'};clearInterval(tick)}
+    return renderLive()}
+  if(a==='plus'){lv.dur+=30;return}
+  if(a==='endrest'){const[fi,fj]=lv.from||[];if(fi!=null)draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000);clearInterval(tick);lv={ph:'set'};keepDraft();return renderLive()}
+  if(a==='back'){clearInterval(tick);const hs=draft.hist||[];let p=hs.pop();while(p&&!(draft.rows[p[0]]&&p[1]<draft.rows[p[0]].vals.length))p=hs.pop();
+    if(p){const rr=draft.rows[p[0]],old=rr.vals[p[1]];rr.vals[p[1]]='';rr.rests[p[1]]=null;draft.cur=flat().findIndex(([x,y])=>x===p[0]&&y===p[1]);lv={ph:'set',pre:filled(old)?old:null,at:draft.cur}}
+    else{draft.cur=Math.max(0,Math.min(draft.cur,flat().length)-1);lv={ph:'set'}}
+    keepDraft();return renderLive()}
+  });
+$('#logBody').addEventListener('click',e=>{const c=e.target.closest('[data-jump]');if(!c||mode!=='live')return;closeRest();clearInterval(tick);const k=+c.dataset.jump,F=flat();
+  let n=F.findIndex(([x,y])=>x===k&&!filled(draft.rows[x].vals[y]));if(n<0)n=F.findIndex(([x,y])=>x===k&&y===draft.rows[k].vals.length-1);if(n>=0)draft.cur=n;lv={ph:'set'};keepDraft();renderLive()});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;audio();if(mode==='live'&&lv.ph!=='set'){closeRest();clearInterval(tick);lv={ph:'set'};keepDraft()}
+  mode=b.dataset.m;ls.set('mode',mode);if(mode==='live')draft.cur=firstOpen();renderLog()});
+$('#exSel').innerHTML=Object.keys(EX).map(k=>`<option value="${k}">${esc(EX[k])}</option>`).join('');
+$('#exSel').addEventListener('change',e=>{$('#exName').hidden=e.target.value!=='other'});
+$('#exAdd').addEventListener('click',()=>{const ex=$('#exSel').value,nm=$('#exName').value.trim();if(ex==='other'&&!nm){$('#exName').focus();return}
+  const wasDone=draft.cur>=flat().length;draft.rows.push({ex,name:ex==='other'?nm.slice(0,40):'',target:'',rest:'2 د',kg:ex==='pullup_w'?20:'',vals:[''],base:0,rests:[],rir:null});draft.touched=true;$('#exName').value='';
+  if(mode==='live'&&wasDone){lv={ph:'set'};draft.cur=firstOpen()}keepDraft();renderLog()});
+$('#note').addEventListener('input',e=>{draft.note=e.target.value;keepDraft()});
+$('#sBw').addEventListener('input',e=>{draft.bw=e.target.value;keepDraft()});
+$('#sDay').addEventListener('change',e=>{draft.d=e.target.value;keepDraft();render()});
+$('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-ready],[data-hard]');if(!c)return;const k=c.dataset.ready!=null?'ready':'hard',n=+c.dataset[k];draft[k]=draft[k]===n?null:n;keepDraft();renderLog()});
+$('#editCancel').addEventListener('click',endEdit);
+$('#staleNew').addEventListener('click',()=>{clearInterval(tick);lv={ph:'set'};draft=newDraft(nextDay());keepDraft();render()});
+$('#staleKeep').addEventListener('click',()=>{draft.keep=true;keepDraft();render()});
+$('#sDate').addEventListener('change',e=>{draft.date=e.target.value||today();draft.dateSet=true;keepDraft()});
+$('#clearS').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد المسح';return}delete b.dataset.c;b.textContent='مسح المسودة';clearInterval(tick);lv={ph:'set'};draft=newDraft(nextDay());keepDraft();renderLog()});
+
+function buildEntries(){const map={},order=[];
+  for(const r of draft.rows){const sets=[];r.vals.forEach((v,j)=>{if(!filled(v))return;const s=isHold(r)?{sec:+v}:{reps:+v};if(r.ex==='pullup_w'&&filled(r.kg))s.kg=+r.kg;if(r.rests[j]!=null)s.rest=r.rests[j];if(isExtra(r,j)&&(r.base>0||r.xf))s.extra=true;sets.push(s)});
+    if(!sets.length)continue;if(r.rir!=null&&!isHold(r))sets.at(-1).rir=r.rir;
+    const k=r.ex==='other'?'other:'+(r.name||''):r.ex;if(!map[k]){map[k]={ex:r.ex,sets:[]};if(r.ex==='other')map[k].name=r.name||'تمرين آخر';order.push(k)}map[k].sets.push(...sets);if(r.plan)map[k].plan=(map[k].plan||[]).concat(r.plan);else if(r.base>0)(map[k].plan=map[k].plan||[]).push({sets:r.base,target:r.target,...(filled(r.kg)?{kg:+r.kg}:{}),...(r.rest?{rest:r.rest}:{})})}
+  return order.map(k=>map[k])}
+
+$('#saveS').addEventListener('click',async()=>{
+  const entries=buildEntries();if(!entries.length){$('#st').textContent='لم تسجل أي مجموعة بعد.';return}
+  const b=$('#saveS');b.disabled=true;
+  const ed=draft.editId,bw=+draft.bw;
+  const s={date:/^\d{4}-\d{2}-\d{2}$/.test(draft.date)?draft.date:today(),day:draft.d,entries,note:String($('#note').value||'').slice(0,600),mode:ed?draft.editMode:mode,ts:ed?draft.editTs:Date.now()};
+  if(bw>=30&&bw<=200)s.bw=Math.round(bw*10)/10;if(draft.ready)s.ready=draft.ready;if(draft.hard)s.hard=draft.hard;if(ed)s.edited=Date.now();
+  const id=ed||'s'+s.ts,prev=ed?sessions.find(x=>x.id===ed):null;
+  try{if(db)await db.collection('sessions').doc(id).set(s);else{if(ed)sessions=sessions.filter(x=>x.id!==ed);sessions.push({...s,id})}
+    if(ed){lastEdit=prev?{id,doc:Object.fromEntries(Object.entries(prev).filter(([k])=>k!=='id'))}:null;lastId=null;
+      $('#savedBody').textContent=`✓ عُدّلت حصة ${s.date}.`;$('#saved').classList.add('show');$('#st').textContent='';endEdit();return}
+    lastEdit=null;
+    lastId=id;dayOverride=null;aiProp=null;clearInterval(tick);lv={ph:'set'};try{wake?.release();wake=null}catch(e){}
+    $('#st').textContent='';$('#savedBody').textContent=`✓ حُفظت ${DAYN[s.day]} بتاريخ ${s.date}: `+entries.map(e=>(e.name||EX[e.ex])+' '+setsTxt(e)).join(' — ');
+    $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');render()}
+  catch(e){$('#st').textContent=e?.code==='quota_exceeded'?'امتلأت مساحة الحفظ.':'تعذر الحفظ: '+(e?.message||'حاول مرة أخرى')}
+  finally{b.disabled=false}});
+
+async function del(id){if(draft?.editId===id){draft=null;endEdit()}if(db)await db.collection('sessions').doc(id).delete();else{sessions=sessions.filter(s=>s.id!==id);render()}}
+
+// ---------- coach: framework, metrics, guardrails, chat, change log ----------
+const COACH=`أنت مدرب كاليسثنكس محترف ودقيق، تكتب بالعربية الواضحة بلا Markdown. تعمل بإطار قرار ثابت، لا بالحدس.
+سياق اللاعب: رياضي متقدم سابقًا (Full Planche، 90° Push-up، عقلة 30، HSPU 15، ثبات 60 ث، عقلة +40 كغ × 10). لم ينقطع كليًا: كان يتمرن يومًا أو يومين أسبوعيًا بشكل غير منتظم، فالذاكرة العضلية تجعل عودته أسرع من المبتدئ؛ توقّع تحسنًا سريعًا في الأسابيع الأولى وارفع الأرقام بسرعة حين تظهر البيانات ذلك.
+البرنامج: A قوة (متوازي نزول كامل وعقلة بالأوزان بالتبديل، ثم HSPU وعقلة بالتبديل)، B حجم (HSPU وعقلة بالتبديل بمجموعات قصيرة كثيرة)، C تحمل وقياس (ثبات أقصى، عقلة أقصى باحتياط 0–1، HSPU أقصى باحتياط 1، ثم حجم)، D ثبات فقط، اختياري في يوم راحة، خفيف. التمرين ثلاثة أيام أسبوعيًا فقط، وحجم العقلة موزع على A وB وC.
+ترتيب أولويات القرار:
+1) السلامة: أي ألم في ملاحظات الحصص الأخيرة يعني لا زيادة للتمرين المرتبط؛ خفف أو استبدل، ولا قياس أقصى. عند ألم حاد أو مستمر انصح بمختص.
+2) الإرهاق والاستشفاء: عدم إكمال المطلوب، نصف عدة، احتياط 0 خارج حصة C، انخفاض 10% أو أكثر عن آخر حصة من النوع نفسه، أو جاهزية 1–2 متكررة حصتين: ثبّت أو خفف. يوما راحة على الأقل أسبوعيًا، ولا A وB متتاليتين، ويوم راحة بعد C.
+3) الفشل جرعة مقصودة: مسموح في المجموعات القصوى في C فقط (مرة أسبوعيًا). باقي المجموعات تتوقف قبل الفشل.
+4) التدرج: وزن الجسم +1 عدة عند إكمال المطلوب باحتياط 2، و+2 عند احتياط 4 أو أكثر أو وجود مجموعات إضافية. العقلة بالأوزان: بعد 3×6 باحتياط 2 تُزاد 2.5 كغ ويُعاد إلى 4. مجموعات العقلة في B وC نحو ثلث أقصى العقلة، ويرتفع الحجم بزيادة المجموعات. HSPU يرتفع أبطأ من العقلة.
+5) الحجم الأسبوعي: قارن done بـ target. العقلة هدفها حجم كبير متكرر (يرتفع نحو 250–300 أسبوعيًا تدريجيًا)؛ HSPU والثبات أبطأ.
+6) الراحة حسب اليوم (restActualSecPerSet مقابل restPlannedSecPerSet): في A الراحة الطويلة مقصودة، واختصارها أقل من 75% يستحق تنبيهًا؛ في C وD اختصارها مع الحفاظ على العدات دليل تحسن تحمل؛ انخفاض العدات بعد راحة مختصرة ليس تراجعًا في القوة.
+7) التداخل: تبديل الدفع والسحب لا يضر الأداء؛ التداخل الحقيقي بين الثبات وHSPU (الكتف والترايسبس)، وبين العقلة بالأوزان وحجم العقلة.
+8) الجاهزية والصعوبة ووزن الجسم: يوم سيئ واحد لا يغيّر البرنامج. صعوبة 5 مع إكمال المطلوب = لا زيادة بعد. إذا ناقضت الصعوبة ملاحظة اللاعب (مثلًا صعوبة 5 وملاحظة "سهلة") فاسأله بدل البناء عليها. تغير الوزن يغيّر صعوبة العقلة وHSPU: فسّر التحسن في ضوئه.
+المستويات: levelUsedByProgram هو المستوى الذي يبني عليه التطبيق الأرقام (أفضل مجموعة في 8 أسابيع أو مستوى البداية المقدّر، أيهما أعلى). bestTrainingSet8Weeks أفضل مجموعة في التمرين العادي، وهي أقل من الأقصى لأن اللاعب يترك احتياطًا، فلا تعاملها كأنها أقصاه. latestMaxMeasures من الاختبارات ومجموعات القياس في C، وهي الأدق؛ إن وُجدت فاعتمد عليها.
+حدود لا تتجاوزها في المرة: العقلة حتى 3 مجموعات و3 عدات (ومجموع مجموعات التمرين في اليوم أيضًا)؛ HSPU والمتوازي مجموعة واحدة وعدتان؛ التمرين الجديد في يوم ما: حتى 3 مجموعات وبنصف المستوى؛ لا تحوّل مجموعات «أقصى» إلى أرقام؛ 2.5 كغ؛ 10 ثوانٍ ثبات؛ لا ترفع الوزن والحجم معًا.
+المصادر: دليل تدريب العقلة لمشاة البحرية الأمريكية (لأقصى 17–20: مجموعات ~5 عدات، 225–360 أسبوعيًا، 3–5 أيام، فشل نادر)؛ برنامج Armstrong؛ تحليل Robinson وآخرين 2023 (القوة متشابهة عبر مدى واسع من الاحتياط)؛ Sánchez-Moreno 2020 (العقلة: التوقف المبكر حسّن كل المؤشرات)؛ مراجعة de Salles 2009 (راحة 3–5 د أفضل للقوة)؛ ACSM 2009 (التحمل: راحة أقل من 90 ث) وACSM 2026؛ دراسات Robbins 2009–2010 (تبديل الدفع والسحب لا يضر)؛ دراسة Halonen 2024 عن الذاكرة العضلية. أدلة HSPU والثبات للمتقدمين ضعيفة: قل ذلك عند الحاجة.
+الأمانة: لا تخترع أرقامًا؛ استشهد بالأرقام التي بنيت عليها القرار. إذا كانت البيانات أقل من حصتين من النوع نفسه فقل إن الحكم مبدئي. لا تدّعي أن تعديلًا طُبّق؛ اللاعب يوافق بنفسه.`;
+let changes=[],chat=[],busy=false;
+const SRC={rule:'اقتراح تلقائي',ai:'تحليل المدرب',chat:'نقاش مع المدرب',revert:'تراجع',reset:'استرجاع الأصل',import:'استيراد'};
+function sessSummary(s){const o={date:s.date,day:s.day,note:s.note||'',pain:hasPain(s.note||''),bodyweightKg:s.bw??null,readiness1to5:s.ready??null,difficulty1to5:s.hard??null,exercises:{}};
+  for(const e of s.entries||[]){const sets=e.sets||[],v=sets.map(x=>val(e.ex,x)),rests=sets.map(x=>x.rest).filter(x=>x!=null);
+    o.exercises[e.name||e.ex]={sets:v,addedKg:sets[0]?.kg??null,plan:e.plan||null,extraSets:sets.filter(x=>x.extra).length,rirLastSet:(sets.at(-1)||{}).rir??null,restPlannedSecPerSet:planRests(e),restActualSecPerSet:sets.map(x=>x.rest??null),partialReps:v.some(x=>x%1),total:Math.round(v.reduce((a,b)=>a+b,0)*10)/10,avgRestSec:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null}}
+  return o}
+function metrics(){const s=[...sessions].sort(byDate),last=s.at(-1),ws=weekStart(),f=phase()[3],vol={};
+  for(const x of s){if(pd(x.date)<ws)continue;for(const e of x.entries||[])vol[e.ex]=(vol[e.ex]||0)+(e.sets||[]).reduce((a,y)=>a+val(e.ex,y),0)}
+  const trend={};for(const d of['A','B','C']){const ss=s.filter(x=>x.day===d).slice(-2);if(ss.length<2)continue;trend[d]={};
+    for(const e of ss[1].entries||[]){const p=ent(ss[0],e.ex);if(!p)continue;const tot=z=>(z.sets||[]).filter(q=>!q.extra).reduce((a,y)=>a+val(e.ex,y),0),t1=tot(p),t2=tot(e);trend[d][e.ex]={previous:t1,latest:t2,changePct:t1?Math.round((t2-t1)/t1*100):null}}}
+  return{today:today(),weekOfPhase1:weekNo(),thisWeekInstruction:phase()[2],daysSinceLastSession:last?Math.round((pd(today())-pd(last.date))/864e5):null,sessionsThisWeek:s.filter(x=>pd(x.date)>=ws&&x.day!=='test').length,
+    bodyweight:(()=>{const b=s.filter(x=>+x.bw>0);if(!b.length)return null;const l=b.at(-1),old=b.find(x=>pd(l.date)-pd(x.date)<=28*864e5);return{latestKg:+l.bw,date:l.date,change28dKg:old&&old!==l?Math.round((l.bw-old.bw)*10)/10:null}})(),
+    levelUsedByProgram:{hspu_floor:cur(GOALS[0]),pullup:cur(GOALS[1]),hold:cur(GOALS[2])},
+    bestTrainingSet8Weeks:{hspu_floor:best('hspu_floor',56),pullup:best('pullup',56),hold:best('hold',56),hspu_par:best('hspu_par',56)},
+    latestMaxMeasures:(()=>{const o={};for(const x of s.filter(q=>q.day==='test'||q.day==='C'))for(const e of x.entries||[]){const v=Math.max(...(e.sets||[]).map(z=>val(e.ex,z)));if(isFinite(v))o[e.ex]={value:v,date:x.date,from:x.day==='test'?'اختبار':'حصة C'}}return o})(),
+    weeklyVolume:Object.fromEntries(Object.keys(WEEK).map(k=>[k,{done:Math.round((vol[k]||0)*10)/10,target:weekTarget(k)}])),
+    sameDayTrend:trend,painInLast3Sessions:s.slice(-3).some(x=>hasPain(x.note||'')),recentSessions:s.slice(-9).map(sessSummary)}}
+function context(){return JSON.stringify({athlete:{goals:GOALS.map(g=>({exercise:g.ex,start:g.start,previousBest:g.prev,goal:g.goal})),note:'يثبت حاليًا أكثر من 40 ثانية؛ أفضل عقلة بالأوزان قديمًا +40 كغ × 10؛ كان يتمرن يومًا أو يومين أسبوعيًا بشكل غير منتظم قبل البرنامج'},
+  program:{A:prog.A,B:prog.B,C:prog.C,D:prog.D},nextSession:nextDay(),automaticRuleSuggestion:ruleSuggest(nextDay()),metrics:metrics(),
+  recentProgramChanges:changes.slice(0,8).map(c=>({date:ymd(new Date(c.ts)),day:c.day,by:SRC[c.src]||c.src,why:c.why,before:c.before,after:c.after,reverted:!!c.reverted}))})}
+const ROWS_SPEC='{"ex":"hold|hspu_floor|hspu_par|pullup|pullup_w|other","name":"فقط مع other","sets":3,"reps":"نص قصير مثل 4 أو 20–25 ث","kg":20,"rest":"3 د","note":"ملاحظة قصيرة"}';
+function pairRows(old,rows){const used=new Set(),seen={};return rows.map(r=>{const k=r.ex+'|'+(r.ex==='other'?r.name||'':'');seen[k]=(seen[k]||0)+1;let n=0;
+  for(let i=0;i<old.length;i++){const o=old[i];if(o.ex+'|'+(o.ex==='other'?o.name||'':'')!==k)continue;n++;if(n===seen[k]&&!used.has(i)){used.add(i);return i}}return -1})}
+function levelOf(ex){return ex==='hspu_floor'||ex==='hspu_par'?cur(GOALS[0]):ex==='pullup'?cur(GOALS[1]):ex==='hold'?cur(GOALS[2]):null}
+function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),limS=ex=>ex==='pullup'?3:1,limR=ex=>ex==='pullup'?3:2;
+  let out=rows.map((r,i)=>{const sec=/ث/.test(r.reps),b=tgtNum(r.reps),bad=[];
+    if(pair[i]<0){// a row that does not exist today: allow only modest new work
+      const lv=levelOf(r.ex),maxKg=Math.max(0,...cur0.filter(x=>x.ex==='pullup_w').map(x=>+x.kg||0));
+      if(r.sets>3)bad.push('أكثر من 3 مجموعات لتمرين جديد');
+      if(b!==''&&lv&&!sec&&b>Math.ceil(lv*.5))bad.push(`عدات أكثر من نصف مستواك (${lv})`);
+      if(b!==''&&lv&&sec&&b>Math.ceil(lv*.6))bad.push(`ثبات أطول من 60% من أفضل ثبات (${lv} ث)`);
+      if(r.kg!=null&&r.kg>maxKg)bad.push('وزن أعلى من الوزن الحالي');
+      if(bad.length){notes.push(`${rowName(r)} (جديد): رفض التطبيق إضافته لأنه ${bad.join('، ')}.`);return null}return r}
+    const o=cur0[pair[i]],a=tgtNum(o.reps);
+    if(r.kg!=null&&o.kg!=null&&r.kg-o.kg>2.5)bad.push('الوزن أكثر من 2.5 كغ');
+    if(r.kg!=null&&o.kg==null&&r.ex!=='pullup_w')bad.push('إضافة وزن');
+    if(r.sets-o.sets>limS(r.ex))bad.push(`زيادة المجموعات بأكثر من ${limS(r.ex)}`);
+    if(a!==''&&b!==''&&!sec&&b-a>limR(r.ex))bad.push(`زيادة العدات بأكثر من ${limR(r.ex)}`);
+    if(a!==''&&b!==''&&sec&&b-a>10)bad.push('الثبات بأكثر من 10 ثوانٍ');
+    if(a===''&&b!==''&&/أقصى/.test(o.reps))bad.push('تحويل مجموعة القياس إلى رقم');
+    const loadUp=r.kg!=null&&o.kg!=null&&r.kg>o.kg,volUp=r.sets>o.sets||(a!==''&&b!==''&&!sec&&b>a);
+    if(loadUp&&volUp)bad.push('الوزن والحجم معًا');
+    if(bad.length){notes.push(`${rowName(r)}: رفض التطبيق تغيير ${bad.join('، ')} لأنه يتجاوز حدود التدرج الآمن، وأبقى القيمة الحالية.`);return o}return r}).filter(Boolean);
+  // whole-exercise check: splitting volume across extra rows must not exceed the per-change limit
+  for(const ex of new Set(out.map(r=>r.ex))){const sum=a=>a.filter(r=>r.ex===ex).reduce((t,r)=>t+(+r.sets||0),0),s0=sum(cur0),s1=sum(out);
+    const cap=s0?s0+limS(ex):3;if(s1>cap){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(s0?`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات من ${s0} إلى ${s1} (الحد ${limS(ex)} في المرة)، وأبقى هذا التمرين كما هو.`:`${EX[ex]}: رفض التطبيق إضافته بـ${s1} مجموعات (الحد 3 لتمرين جديد).`)}}
+  return{rows:out,notes}}
+function setProp(d,rows,why,src){if(!['A','B','C','D'].includes(d))d=nextDay();const g=guard(d,cleanRows(rows));
+  if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d])){aiProp=null;return false}
+  aiProp={d,rows:g.rows,why:(Array.isArray(why)?why:[]).map(String).slice(0,8),notes:g.notes,src};return true}
+const errTxt=e=>e?.code==='rate_limited'?'الطلبات كثيرة الآن، حاول بعد دقيقة.':e?.code==='not_granted'?'لم يُسمح للتطبيق باستخدام Claude.':'تعذر الوصول إلى المدرب الآن.';
+async function saveChat(){chat=chat.slice(-40);if(db)try{await db.doc('chat/main').set({msgs:chat})}catch(e){}}
+async function analyze(){
+  if(!sample||busy)return;busy=true;const d=nextDay();$('#coachSt').textContent='المدرب يراجع بياناتك…';renderChatBtns();
+  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل الحصص الأخيرة بإطار القرار أعلاه بالترتيب، ثم قرر هل تحتاج الحصة القادمة (${d}) إلى تعديل. التعديل التلقائي المقترح في automaticRuleSuggestion: وافق عليه أو عدّله أو ارفضه مع السبب.
+أعد JSON فقط: {"analysis":"120–200 كلمة: ما يسير جيدًا (بالأرقام)، ما يقلقك (بالأرقام)، القرار وسببه","propose":true,"day":"${d}","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}
+rows = جدول اليوم كاملًا بعد التعديل وبالترتيب نفسه. إذا لم يلزم تعديل: "propose":false و"rows":[] و"why":[].`;
+  try{const r=await sample.json(prompt,{modelTier:'complex'});let t=String(r?.analysis||'لم يصل تحليل.');
+    if(r?.propose&&Array.isArray(r.rows)&&setProp(r.day||d,r.rows,r.why,'ai'))t+='\n\n(اقترحت تعديلًا على '+DAYN[aiProp.d]+'، تجده أعلى المحادثة.)';
+    chat.push({role:'coach',text:t,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
+  catch(e){$('#coachSt').textContent=errTxt(e)}
+  finally{busy=false;render()}}
+async function sendChat(){
+  const inp=$('#chatIn'),q=inp.value.trim();if(!q||!sample||busy)return;busy=true;inp.value='';chat.push({role:'user',text:q.slice(0,1000),ts:Date.now()});$('#coachSt').textContent='المدرب يكتب…';render();
+  const conv=chat.slice(-14).map(m=>(m.role==='user'?'اللاعب: ':'المدرب: ')+m.text).join('\n');
+  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\n${aiProp?`اقتراح معروض حاليًا ولم يوافق عليه اللاعب بعد: ${JSON.stringify(aiProp)}\n\n`:''}المحادثة حتى الآن:\n${conv}\n\nأجب على رسالة اللاعب الأخيرة بإيجاز (حتى 150 كلمة)، كمدرب يناقش ويشرح ويستمع لرأي اللاعب، ويتمسك بالإطار إذا كان طلب اللاعب يخالفه مع شرح السبب. إذا طلب تعديلًا أو تراجعًا يمكن قبوله، أو استنتجت أن تعديلًا لازم، ضع اقتراحًا؛ وإلا اجعل proposal = null.
+أعد JSON فقط: {"reply":"...","proposal":null أو {"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["..."]}}  (rows = جدول اليوم كاملًا بعد التعديل)`;
+  try{const r=await sample.json(prompt,{modelTier:'default'});let t=String(r?.reply||'لم يصل رد.');
+    const p=r?.proposal;if(p&&Array.isArray(p.rows)&&setProp(p.day,p.rows,p.why,'chat'))t+='\n\n(اقترحت تعديلًا على '+DAYN[aiProp.d]+'، تجده أعلى المحادثة.)';
+    chat.push({role:'coach',text:t,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
+  catch(e){$('#coachSt').textContent=errTxt(e);chat.pop();inp.value=q}
+  finally{busy=false;render()}}
+function renderChatBtns(){$('#anaBtn').disabled=busy;$('#chatSend').disabled=busy}
+function renderChat(){renderChatBtns();const t=$('#chatT');const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<60;
+  t.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'u':'c'}">${esc(m.text)}</div>`).join(''):'<p class="empty">اضغط «حلّل» ليراجع المدرب حصصك، أو اكتب له سؤالًا. يمكنك مناقشة أي اقتراح قبل الموافقة أو بعدها.</p>';
+  if(nearEnd||busy)t.scrollTop=t.scrollHeight}
+async function applyChange(d,rows,src,why){const before=JSON.parse(JSON.stringify(prog[d]||[]));prog[d]=rows;
+  if(!(await saveProg())){prog[d]=before;render();return false}
+  const c={ts:Date.now(),day:d,src,before,after:rows,why:why||[]};
+  if(db){try{await db.collection('changes').doc('c'+c.ts).set(c)}catch(e){}}else{changes.unshift({...c,id:'c'+c.ts});render()}
+  return true}
+async function revertChange(id){const c=changes.find(x=>x.id===id);if(!c)return;
+  if(!(await applyChange(c.day,cleanRows(c.before),'revert',[`تراجع عن تعديل ${ymd(new Date(c.ts))} (${SRC[c.src]||c.src})`])))return;
+  if(db){try{await db.collection('changes').doc(id).update({reverted:true})}catch(e){}}else{c.reverted=true;render()}}
+function diffTxt(c){const a=c.before||[],b=c.after||[],n=Math.max(a.length,b.length),out=[];
+  for(let i=0;i<n;i++){const x=a[i]?rowTxt(a[i]):'—',y=b[i]?rowTxt(b[i]):'حذف';if(x!==y)out.push(`${rowName(b[i]||a[i])}: ${x} ← ${y}`)}return out.join(' · ')||'لا فرق'}
+function renderChanges(){const l=$('#chg');
+  l.innerHTML=changes.length?changes.slice(0,15).map(c=>`<li><div><span class="d">${esc(ymd(new Date(c.ts)))}</span> · ${esc(DAYN[c.day]||c.day)} · ${esc(SRC[c.src]||c.src)}${c.reverted?' <span class="hint" style="display:inline">(تم التراجع عنه)</span>':''}<br><span class="hint" style="display:block">${esc(diffTxt(c))}</span>${(c.why||[]).length?`<span class="hint" style="display:block">${esc((c.why||[]).join(' / '))}</span>`:''}</div>
+   <div class="row" style="margin:0;flex-direction:column;align-items:stretch">${c.reverted||c.src==='revert'?'':`<button class="sm" data-rev="${esc(c.id)}">↶ تراجع</button>`}${sample?`<button class="sm" data-disc="${esc(c.id)}">ناقش</button>`:''}</div></li>`).join(''):'<li class="empty">لا تعديلات بعد. كل تعديل توافق عليه يُسجَّل هنا ويمكنك التراجع عنه.</li>'}
+
+// ---------- progress chart ----------
+let progEx='hspu_floor';
+const PEX={hspu_floor:'HSPU أرضي',pullup:'عقلة',hold:'ثبات',pullup_w:'عقلة بالأوزان'};
+function series(ex){if(ex==='bw')return[...sessions].sort(byDate).filter(s=>+s.bw>0).map(s=>({d:s.date,v:+s.bw,lab:String(s.bw),test:false}));return[...sessions].sort(byDate).map(s=>{const e=ent(s,ex);if(!e||!e.sets?.length)return null;
+  if(ex==='pullup_w'){let k=-1,r=0;for(const x of e.sets){const a=+x.kg||0,b=+x.reps||0;if(a>k||(a===k&&b>r)){k=a;r=b}}return{d:s.date,v:k,lab:`+${k}×${r}`,test:s.day==='test'}}
+  const v=Math.max(...e.sets.map(x=>val(ex,x)));return{d:s.date,v,lab:String(v),test:s.day==='test'}}).filter(Boolean)}
+function niceStep(m){for(const s of[1,2,5,10,20,25,50,100])if(m/s<=5)return s;return 200}
+function drawChart(){const svg=$('#pSvg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ex=progEx,pts=series(ex),g=GOALS.find(x=>x.ex===ex),nar=W<520;
+  const refs=ex==='bw'?[]:g?[[g.start,`البداية ${g.start} (تقدير)`,'var(--mute)'],[g.prev,`سابقًا ${g.prev}`,'var(--ink)'],[g.goal,`الهدف ${g.goal}`,'var(--goal)']]:[[40,'سابقًا +40 كغ × 10','var(--ink)']];
+  const vmin=ex==='bw'&&pts.length?Math.floor(Math.min(...pts.map(p=>p.v))-3):0,vmax=ex==='bw'&&pts.length?Math.ceil(Math.max(...pts.map(p=>p.v))+3):Math.max(...refs.map(r=>r[0]),...pts.map(p=>p.v),1)*1.12,L=34,R=nar?12:96,T=14,B=28,y=v=>T+(H-T-B)*(1-(v-vmin)/(vmax-vmin));
+  const ts=pts.map(p=>pd(p.d).getTime()),t0=Math.min(...ts),t1=Math.max(...ts),x=t=>pts.length<2||t1===t0?L+(W-L-R)/2:L+(W-L-R)*(t-t0)/(t1-t0);
+  let s='';const st=niceStep(vmax-vmin);
+  for(let v=Math.ceil(vmin/st)*st;v<=vmax;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  for(const[v,lab,c]of refs){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+    s+=nar?`<text x="${L+4}" y="${y(v)-5}" font-size="11" fill="${c}" font-weight="700">${esc(lab)}</text>`:`<text x="${W-R+6}" y="${y(v)+4}" font-size="12" fill="${c}" font-weight="700">${esc(lab)}</text>`}
+  if(pts.length){const P=pts.map((p,i)=>[x(ts[i]),y(p.v)]);
+    if(P.length>1)s+=`<polyline points="${P.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    pts.forEach((p,i)=>{const[a,b]=P[i];s+=p.test?`<rect x="${a-6}" y="${b-6}" width="12" height="12" fill="var(--goal)"/>`:`<circle cx="${a}" cy="${b}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`});
+    const[la,lb]=P.at(-1);s+=`<text x="${la}" y="${lb-12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(pts.at(-1).lab)}</text>`;
+    const md=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()};s+=`<text x="${x(t0)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${md(t0)}</text>`;if(t1!==t0)s+=`<text x="${x(t1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${md(t1)}</text>`}
+  else s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">لا بيانات بعد</text>`;
+  svg.innerHTML=s}
+function renderProgress(){for(const b of document.querySelectorAll('#pSeg button'))b.setAttribute('aria-pressed',b.dataset.x===progEx);
+  const g=GOALS.find(x=>x.ex===progEx);let t;
+  if(g){const now=cur(g),pct=Math.max(0,Math.min(100,Math.round((now-g.start)/(g.goal-g.start)*100)));
+    t=`بدأت من ${g.start} ← الآن ${now} ← الهدف ${g.goal} ${g.u}. قطعت ${pct}% من الطريق${now>=g.prev?'، وتجاوزت مستواك السابق.':`، وباقي ${g.prev-now} للعودة إلى مستواك السابق (${g.prev}).`}`}
+  else if(progEx==='bw'){const p=series('bw');t=p.length?`آخر وزن مسجل: ${p.at(-1).v} كغ${p.length>1?` (${(p.at(-1).v-p[0].v>=0?'+':'')}${Math.round((p.at(-1).v-p[0].v)*10)/10} كغ منذ ${p[0].d})`:''}. سجّل وزنك مع الحصة ليظهر هنا.`:'لم تسجل وزن جسمك بعد. أضفه أسفل الحصة عند الحفظ.'}
+  else{const p=series('pullup_w'),bst=p.reduce((a,q)=>!a||q.v>a.v?q:a,null);t=bst?`أفضل مجموعة مسجلة: ${bst.lab.replace('×',' كغ × ')} عدات. أفضل مستوى قديم: +40 كغ × 10.`:'لا بيانات بعد.'}
+  $('#pSum').textContent=t;drawChart()}
+
+
+$('#undo').addEventListener('click',async()=>{if(lastEdit){const le=lastEdit;lastEdit=null;try{if(db)await db.collection('sessions').doc(le.id).set(le.doc);else{sessions=sessions.filter(x=>x.id!==le.id);sessions.push({...le.doc,id:le.id})}}catch(e){$('#st').textContent='تعذر التراجع.';return}$('#saved').classList.remove('show');$('#st').textContent='أُعيدت الحصة كما كانت قبل التعديل.';render();return}
+  if(lastId){try{await del(lastId)}catch(e){$('#st').textContent='تعذر التراجع: '+(e?.message||'');return}lastId=null;if(lastDraft){draft=lastDraft;lastDraft=null;keepDraft()}}$('#saved').classList.remove('show');$('#st').textContent='أُلغي الحفظ، والأرقام عادت إلى المسودة.';render()});
+$('#hFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;hFilter=b.dataset.f;renderHist()});
+$('#hist').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c)del(b.dataset.del);else{b.dataset.c='1';b.textContent='تأكيد الحذف'}});
+$('#daySeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dayOverride=b.dataset.d===autoDay()?null:b.dataset.d;render()});
+$('#progSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;progDay=b.dataset.d;document.activeElement?.blur();render()});
+$('#anaBtn').addEventListener('click',analyze);
+$('#chatSend').addEventListener('click',sendChat);
+$('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
+$('#chatClr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد المسح';return}delete b.dataset.c;b.textContent='مسح المحادثة';chat=[];saveChat();render()});
+$('#aiProp').addEventListener('click',async e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!aiProp||(!ok&&!no))return;
+  const p=aiProp;aiProp=null;if(ok){if(!(await applyChange(p.d,p.rows,p.src,[...p.why,...(p.notes||[])]))){aiProp=p;render();return}chat.push({role:'coach',text:`طُبّق التعديل على ${DAYN[p.d]}. إن أردت التراجع أو النقاش فهو في «سجل تعديلات البرنامج»، أو اكتب لي هنا.`,ts:Date.now()});saveChat()}
+  else{chat.push({role:'user',text:'لم أوافق على الاقتراح.',ts:Date.now()});saveChat()}render()});
+$('#chg').addEventListener('click',e=>{const r=e.target.closest('[data-rev]'),d=e.target.closest('[data-disc]');
+  if(r){if(!r.dataset.c){r.dataset.c='1';r.textContent='تأكيد التراجع';return}revertChange(r.dataset.rev)}
+  if(d){const c=changes.find(x=>x.id===d.dataset.disc);if(!c)return;$('#chatIn').value=`بخصوص تعديل ${ymd(new Date(c.ts))} على ${DAYN[c.day]} (${diffTxt(c)}): `;$('#coachCard').scrollIntoView({behavior:'smooth'});$('#chatIn').focus()}});
+$('#pSeg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;progEx=b.dataset.x;renderProgress()});
+const pro=new ResizeObserver(drawChart);pro.observe($('#pSvg'));
+$('#tEx').addEventListener('change',e=>{$('#tKg').hidden=e.target.value!=='pullup_w';$('#tVal').placeholder=e.target.value==='hold'?'الثواني':'العدد'});
+$('#tSave').addEventListener('click',async()=>{const ex=$('#tEx').value,v=+$('#tVal').value,kg=$('#tKg').value;if(!($('#tVal').value!==''&&v>0)){$('#tSt').textContent='أدخل النتيجة.';return}
+  const set=ex==='hold'?{sec:v}:{reps:v};if(ex==='pullup_w'&&kg!=='')set.kg=+kg;
+  const s={date:today(),day:'test',entries:[{ex,sets:[set]}],note:'اختبار حد أقصى',ts:Date.now()},id='s'+s.ts;
+  try{if(db)await db.collection('sessions').doc(id).set(s);else{sessions.push({...s,id});render()}$('#tVal').value='';$('#tSt').textContent='✓ حُفظ الاختبار';if(GOALS.some(g=>g.ex===ex)){progEx=ex;renderProgress()}}catch(e){$('#tSt').textContent='تعذر الحفظ.'}});
+$('#propBox').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');const d=nextDay();
+  if(ok){const rs=ruleSuggest(d);applyChange(d,rs.rows,'rule',rs.why)}
+  if(no){ls.set('dismiss',$('#propBox').dataset.key);render()}});
+$('#prog').addEventListener('input',e=>{const el=e.target,row=el.closest('.prow');if(!row||!el.dataset.f)return;const r=prog[progDay][+row.dataset.i],f=el.dataset.f;
+  if(f==='sets')r.sets=Math.min(20,Math.max(1,Math.round(+el.value||1)));else if(f==='kg'){if(el.value==='')delete r.kg;else r.kg=+el.value}else r[f]=el.value;saveSoon()});
+$('#prog').addEventListener('change',e=>{if(e.target.dataset.f==='ex'){e.target.blur();render()}});
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;prog[progDay].splice(+b.dataset.rm,1);document.activeElement?.blur();saveProg()});
+$('#addRow').addEventListener('click',()=>{(prog[progDay]=prog[progDay]||[]).push({ex:'pullup',sets:3,reps:'8',rest:'3 د',note:''});saveProg()});
+$('#resetDay').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد الاسترجاع';return}delete b.dataset.c;b.textContent='استرجاع الأصل لهذا اليوم';applyChange(progDay,JSON.parse(JSON.stringify(DEF[progDay])),'reset',['استرجاع الجدول الأصلي'])});
+$('#prog').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#prog').contains(document.activeElement)){renderProg();applyRemoteProg()}},0));
+
+// ---------- data transfer: export / import (shared by the Claude and phone versions) ----------
+const STANDALONE=!!window.__TM_STANDALONE;let dl=null,impData=null,progUpdated=0;
+const xst=t=>{$('#xSt').textContent=t};
+const lastExport=()=>+(ls.get('lastExport')||0);
+const changedAt=s=>Math.max(+s.ts||0,+s.edited||0);
+function syncMap(){try{return JSON.parse(ls.get('synced')||'{}')||{}}catch(e){return{}}}
+function markSynced(list){const m=syncMap();for(const s of list)m[s.id]=changedAt(s);ls.set('synced',JSON.stringify(m))}
+const unexported=()=>{const m=syncMap();return sessions.filter(s=>!(s.id in m)||changedAt(s)>m[s.id]).length};
+function exportObj(){return{app:'tamarini',format:1,exportedAt:Date.now(),from:STANDALONE?'phone':'claude',
+  sessions:[...sessions].sort(byDate).map(s=>JSON.parse(JSON.stringify(s))),
+  program:{A:prog.A,B:prog.B,C:prog.C,D:prog.D,updated:progUpdated||0},
+  changes:changes.map(c=>JSON.parse(JSON.stringify(c)))}}
+function markExported(t){ls.set('lastExport',String(t));markSynced(sessions);renderTransfer()}
+async function exportFile(){const o=exportObj(),txt=JSON.stringify(o),d=new Date(),name=`tamarini-${today()}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  try{if(dl)await dl.save({filename:name,data:txt});
+    else if(STANDALONE){const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+    else{await exportCopy();return}
+    markExported(o.exportedAt);xst(`✓ صُدّرت ${o.sessions.length} حصة في الملف ${name}`)}
+  catch(e){xst(e?.code==='declined'?'أُلغي حفظ الملف.':'تعذر حفظ الملف هنا. استخدم «نسخ كنص».')}}
+async function exportCopy(){const o=exportObj(),txt=JSON.stringify(o);
+  try{await navigator.clipboard.writeText(txt);markExported(o.exportedAt);xst(`✓ نُسخت ${o.sessions.length} حصة كنص. الصقه في خانة الاستيراد على الجهاز الآخر، أو أرسله لـClaude.`)}
+  catch(e){$('#xTxt').value=txt;xst('لم يُسمح بالنسخ التلقائي. النص في الخانة أدناه: حدده كله وانسخه يدويًا.')}}
+const numIn=(v,a,b)=>v!=null&&v!==''&&isFinite(+v)&&+v>=a&&+v<=b?+v:undefined;
+function cleanSess(s){if(!s||typeof s!=='object')return null;const id=String(s.id||'');
+  if(!/^[A-Za-z0-9_.:-]{1,64}$/.test(id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(s.date))||!DAYN[s.day])return null;
+  const entries=(Array.isArray(s.entries)?s.entries:[]).filter(e=>e&&EX[e.ex]&&Array.isArray(e.sets)).slice(0,30).map(e=>{
+    const o={ex:e.ex,sets:e.sets.slice(0,40).map(x=>{const r={};for(const[k,a,b]of[['reps',0,500],['sec',0,3600],['kg',-100,300],['rir',0,20],['rest',0,7200]]){const v=numIn(x?.[k],a,b);if(v!==undefined)r[k]=v}if(x?.extra===true)r.extra=true;return r}).filter(x=>x.reps!=null||x.sec!=null)};
+    if(e.ex==='other')o.name=String(e.name||'تمرين آخر').slice(0,40);
+    if(Array.isArray(e.plan))o.plan=e.plan.slice(0,10).map(p=>{const q={sets:Math.max(1,Math.min(20,Math.round(+p?.sets||1))),target:String(p?.target??'').slice(0,30)};const k=numIn(p?.kg,-100,300);if(k!==undefined)q.kg=k;if(p?.rest)q.rest=String(p.rest).slice(0,20);return q});
+    return o}).filter(e=>e.sets.length);
+  if(!entries.length)return null;
+  const o={id,date:s.date,day:s.day,entries,note:String(s.note||'').slice(0,600),ts:numIn(s.ts,0,9e15)??Date.now()};
+  if(s.mode==='live'||s.mode==='after')o.mode=s.mode;
+  for(const[k,a,b]of[['bw',30,200],['ready',1,5],['hard',1,5],['edited',0,9e15]]){const v=numIn(s[k],a,b);if(v!==undefined)o[k]=v}
+  if(s.raw)o.raw=String(s.raw).slice(0,1000);return o}
+function cleanChange(c){if(!c||!/^c\d{1,16}$/.test(String(c.id||''))||!['A','B','C','D'].includes(c.day))return null;
+  return{id:c.id,ts:numIn(c.ts,0,9e15)??0,day:c.day,src:SRC[c.src]?c.src:'import',before:cleanRows(c.before),after:cleanRows(c.after),why:(Array.isArray(c.why)?c.why:[]).slice(0,8).map(w=>String(w).slice(0,300)),...(c.reverted===true?{reverted:true}:{})}}
+function planDiffDays(p){return['A','B','C','D'].filter(k=>Array.isArray(p?.[k])&&JSON.stringify(cleanRows(p[k]))!==JSON.stringify(cleanRows(prog[k]||[])))}
+function previewImport(txt){impData=null;$('#xPrev').innerHTML='';
+  let o;try{o=JSON.parse(String(txt).trim())}catch(e){xst('النص ليس ملف تصدير صحيحًا (JSON غير صالح).');return}
+  if(!o||o.app!=='tamarini'||!Array.isArray(o.sessions)){xst('هذا ليس ملف تصدير من «سجل تماريني».');return}
+  const have=new Map(sessions.map(s=>[s.id,s])),add=[],upd=[];let skip=0,bad=0;
+  for(const raw of o.sessions){const s=cleanSess(raw);if(!s){bad++;continue}const h=have.get(s.id);
+    if(!h)add.push(s);else if((s.edited||0)>(h.edited||0))upd.push(s);else skip++}
+  const chIds=new Set(changes.map(c=>c.id)),chg=(Array.isArray(o.changes)?o.changes:[]).map(cleanChange).filter(c=>c&&!chIds.has(c.id));
+  const days=o.program?planDiffDays(o.program):[],newer=(+o.program?.updated||0)>progUpdated;
+  impData={add,upd,chg,days,program:o.program||null};
+  $('#xPrev').innerHTML=`<div class="box prop"><b>ملف من ${o.from==='phone'?'الهاتف':'Claude'}${o.exportedAt?` بتاريخ ${esc(ymd(new Date(+o.exportedAt)))}`:''}</b><ul>
+   <li>حصص جديدة ستُضاف: ${add.length}</li><li>حصص معدّلة أحدث ستُحدَّث: ${upd.length}</li><li>موجودة مسبقًا (تُتجاهل): ${skip}</li>${bad?`<li>غير صالحة (تُتجاهل): ${bad}</li>`:''}<li>تعديلات برنامج جديدة في السجل: ${chg.length}</li></ul>
+   ${days.length?`<label class="row" style="margin-top:6px"><input type="checkbox" id="xProg"${newer?' checked':''}> استبدل جدول ${days.map(k=>esc(k)).join('، ')} بجدول الملف ${newer?'(جدول الملف أحدث)':'(تنبيه: جدولك هنا أحدث من جدول الملف)'}</label>`:'<p class="hint">الجدول في الملف مطابق لجدولك.</p>'}
+   <div class="row"><button class="p sm" id="xDo"${add.length+upd.length+chg.length+days.length?'':' disabled'}>استيراد</button><button class="sm" id="xCancel">إلغاء</button></div></div>`;
+  xst('')}
+async function writeDoc(path,data){if(db)return db.doc(path).set(data);const id=path.split('/').pop();
+  if(path.startsWith('sessions/')){sessions=sessions.filter(s=>s.id!==id);sessions.push({...data,id})}else if(path.startsWith('changes/')){changes=changes.filter(c=>c.id!==id);changes.unshift({...data,id})}}
+async function doImport(){const I=impData;if(!I)return;const b=$('#xDo');b.disabled=true;let n=0;
+  try{for(const s of[...I.add,...I.upd]){const{id,...d}=s;await writeDoc('sessions/'+id,d);markSynced([s]);n++}
+    for(const c of I.chg){const{id,...d}=c;await writeDoc('changes/'+id,d)}
+    let pmsg='';if(I.days.length&&$('#xProg')?.checked){const before={};for(const k of I.days){before[k]=JSON.parse(JSON.stringify(prog[k]||[]));prog[k]=cleanRows(I.program[k])}
+      if(!(await saveProg())){for(const k of I.days)prog[k]=before[k];render();throw{message:'تعذر حفظ الجدول'}}for(const k of I.days){const t=Date.now()+I.days.indexOf(k);await writeDoc('changes/c'+t,{ts:t,day:k,src:'import',before:before[k],after:prog[k],why:['استيراد الجدول من ملف تصدير']})}pmsg=` واستُبدل جدول ${I.days.join('، ')}`}
+    impData=null;$('#xPrev').innerHTML='';$('#xTxt').value='';xst(`✓ استُورد ${n} حصة و${I.chg.length} تعديل${pmsg}.`);render()}
+  catch(e){xst(`توقف الاستيراد بعد ${n} حصة: ${e?.code==='quota_exceeded'?'الذاكرة ممتلئة':e?.message||'خطأ غير معروف'}. أعد الاستيراد: الحصص التي دخلت لن تتكرر.`);b.disabled=false}}
+function renderTransfer(){const le=lastExport(),u=unexported();
+  $('#xInfo').textContent=(STANDALONE?'نسخة الهاتف: بياناتك محفوظة على هذا الهاتف فقط. صدّرها بعد التمرين، واستوردها في Claude للتحليل. ':'استورد هنا ملف الهاتف، أو صدّر من هنا لنقل جدولك وسجلك إلى الهاتف. ')+
+    (le?`آخر تصدير من هذا الجهاز: ${ymd(new Date(le))}. `:'لم تصدّر من هذا الجهاز بعد. ')+(u?`حصص لم تُصدَّر بعد: ${u}.`:'');
+  const bar=$('#xBar');bar.hidden=!(STANDALONE&&u>0);if(STANDALONE&&u>0)$('#xBarTxt').textContent=`لديك ${u} حصة لم تُصدَّر بعد${le?'':''}. صدّرها قبل أن تمسح بيانات المتصفح.`}
+$('#xFile').addEventListener('click',exportFile);
+$('#xBarBtn').addEventListener('click',exportFile);
+$('#xCopy').addEventListener('click',exportCopy);
+$('#xIn').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>20e6){xst('الملف كبير جدًا.');return}const r=new FileReader();r.onload=()=>previewImport(r.result);r.onerror=()=>xst('تعذرت قراءة الملف.');r.readAsText(f);e.target.value=''});
+$('#xCheck').addEventListener('click',()=>{const t=$('#xTxt').value.trim();if(!t){xst('الصق نص التصدير أولًا، أو اختر ملفًا.');return}previewImport(t)});
+$('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.target.id==='xCancel'){impData=null;$('#xPrev').innerHTML='';xst('')}});
+
+render();
+
+(async()=>{
+  const [d,s,dict,dw]=await Promise.all([claude.use('db'),claude.use('sample'),claude.use('dictation'),claude.use('downloads')]);dl=dw;
+  sample=s;if(!s){$('#anaBtn').hidden=true;$('#chatRow').hidden=true;$('#chatClr').hidden=true;$('#coachSt').textContent=STANDALONE?'المدرب المحادث متاح في نسخة Claude فقط. الاقتراحات التلقائية تعمل هنا. للتحليل المفصل صدّر بياناتك واستوردها في Claude.':'المدرب يعمل داخل Claude فقط.'}
+  if(dict){const m=$('#mic');m.hidden=false;let on=false;
+    dict.onFinal(({text})=>{const t=$('#note');t.value=(t.value?t.value+' ':'')+text;if(draft){draft.note=t.value;keepDraft()}});
+    dict.onState(({state})=>{on=state==='listening';m.classList.toggle('on',on);m.textContent=on?'■ إيقاف':'🎙 ملاحظة صوتية'});
+    m.addEventListener('click',()=>{if(on)dict.stop().catch(()=>{});else dict.start().catch(e=>{if(e?.code==='not_granted')m.hidden=true})})}
+  db=d;if(!d){$('#st').textContent='الحفظ الدائم غير متاح في هذا العرض؛ سيبقى ما تسجله حتى تغلق الصفحة فقط.';return}
+  const timer=setTimeout(()=>{$('#st').textContent='لم يصل السجل بعد… تحقق من الاتصال.'},10000);
+  d.collection('sessions').onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);if($('#st').textContent.startsWith('لم يصل'))$('#st').textContent=''}
+    sessions=snap.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{clearTimeout(timer);$('#st').textContent='تعذر الوصول إلى السجل المحفوظ.'});
+  d.collection('changes').orderBy('ts','desc').onSnapshot(sn=>{changes=sn.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{});
+  d.doc('chat/main').onSnapshot(sn=>{if(sn.exists&&Array.isArray(sn.data().msgs)&&!busy){chat=sn.data().msgs.slice(-40);render()}},()=>{});
+  d.doc('program/main').onSnapshot(snap=>{if(snap.exists){deferredProg=snap.data();applyRemoteProg()}},()=>{});
+})();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+else{const b=document.createElement('div');b.className='box warn';b.style.margin='0 0 14px';b.textContent=(location.protocol==='https:'||location.hostname==='localhost')?'متصفحك لا يدعم العمل دون إنترنت. التطبيق يعمل ويحفظ، لكن افتحه وأنت متصل.':'افتح التطبيق من رابطه على الإنترنت (https) حتى يعمل لاحقًا دون إنترنت.';document.querySelector('.wrap').prepend(b)}
+if(!window.__TM_STORAGE_OK){const b=document.createElement('div');b.className='box warn';b.style.margin='0 0 14px';b.textContent='تنبيه: هذا المتصفح لا يسمح بحفظ البيانات (ربما وضع التصفح الخاص). لن يُحفظ شيء.';document.querySelector('.wrap').prepend(b)}
+</script>
+</body>
+</html>
