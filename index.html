@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تماريني</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0f12">
@@ -95,6 +95,15 @@ details p,details li{margin:6px 0}
 .hist li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .hist .d{font-weight:700;white-space:nowrap}
 .sec{margin-top:16px}
+.view{display:none}.view.on{display:block}
+.view>section{margin-top:16px}.view>section:first-child{margin-top:0}
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mute);border-radius:12px;padding:0}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--acc);background:var(--acc2)}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.focus .nav{display:none}body.focus{padding-bottom:0}
+@media(min-width:900px){.nav{position:sticky;top:0;inset-inline:auto;max-width:1100px;margin:0 auto;border:0;border-bottom:1px solid var(--line);padding:8px max(4vw,14px);grid-template-columns:repeat(3,max-content);justify-content:center;gap:10px}.nav button{flex-direction:row;gap:8px;min-height:44px;padding:0 20px;font-size:15px}body{padding-bottom:0}}
 .hist details{border:0;padding:0;width:100%}.hist summary{font-weight:400;list-style:none;cursor:pointer}.hist summary::-webkit-details-marker{display:none}
 .hist summary .d{font-weight:700}#hist li{display:block}
 .sdet{margin-top:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
@@ -171,6 +180,11 @@ window.__TM_STANDALONE=true;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
+<nav class="nav" id="nav" aria-label="أقسام التطبيق">
+  <button data-v="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 6v12M3 9.5v5M21 9.5v5M6 12h12"/></svg><span>التمرين</span></button>
+  <button data-v="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5 15.5l4.5-4.5 3.5 3.5 6.5-7.5"/></svg><span>التقدم</span></button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg><span>البرنامج</span></button>
+</nav>
 <div class="wrap">
   <div class="top">
     <h1>سجل تماريني</h1>
@@ -178,6 +192,15 @@ window.__TM_STANDALONE=true;
   </div>
   <div class="box warn" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير الآن</button></div>
 
+  <div class="view" id="v-train">
+  <section class="card" aria-label="الحصة القادمة">
+      <div class="hd"><h2 id="nextH">الحصة القادمة</h2>
+        <div class="seg" id="daySeg"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
+      <table><thead><tr><th>التمرين</th><th>المطلوب</th><th>الراحة</th></tr></thead><tbody id="plan"></tbody></table>
+      <div class="box week" id="weekBox"></div>
+      <div id="painBox"></div>
+      <div id="propBox"></div>
+  </section>
   <section class="card log" aria-label="تسجيل الحصة">
     <div class="hd"><h2 id="logH">تسجيل الحصة</h2>
       <div class="seg" id="modeSeg"><button data-m="after">بعد الحصة</button><button data-m="live">أثناء الحصة</button></div></div>
@@ -204,22 +227,12 @@ window.__TM_STANDALONE=true;
     <div class="status" id="st" role="status"></div>
     <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
   </section>
-
-  <div class="grid">
-    <section class="card">
-      <div class="hd"><h2 id="nextH">الحصة القادمة</h2>
-        <div class="seg" id="daySeg"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
-      <table><thead><tr><th>التمرين</th><th>المطلوب</th><th>الراحة</th></tr></thead><tbody id="plan"></tbody></table>
-      <div class="box week" id="weekBox"></div>
-      <div id="painBox"></div>
-      <div id="propBox"></div>
-    </section>
-    <section class="card">
+  </div>
+  <div class="view" id="v-progress">
+  <section class="card" aria-label="الأهداف">
       <h2>الطريق إلى الأهداف</h2>
       <div id="goals"></div>
-    </section>
-  </div>
-
+  </section>
   <section class="card sec" aria-label="تطور المستوى">
     <div class="hd"><h2>تطور مستواك</h2>
       <div class="seg" id="pSeg"><button data-x="hspu_floor">HSPU</button><button data-x="pullup">عقلة</button><button data-x="hold">ثبات</button><button data-x="pullup_w">بالأوزان</button><button data-x="bw">الوزن</button></div></div>
@@ -232,7 +245,33 @@ window.__TM_STANDALONE=true;
       <input id="tKg" type="number" inputmode="decimal" step="0.5" placeholder="كغ" aria-label="الوزن الإضافي" hidden style="width:80px;min-height:44px;padding:0 10px">
       <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div>
   </section>
-
+  <section class="card sec">
+    <h2>حجم هذا الأسبوع <span class="hint">(من السبت، والمستهدف معدّل حسب أسبوع المرحلة)</span></h2>
+    <div class="vol" id="vol"></div>
+  </section>
+  <section class="card sec">
+    <h2>أين نحن في المرحلة الأولى</h2>
+    <div class="ladder" id="ladder"></div>
+    <p class="hint" id="ladderNote"></p>
+  </section>
+  <section class="card sec">
+    <div class="hd"><h2>السجل</h2><div class="seg" id="hFilter"><button data-f="all">الكل</button><button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button><button data-f="D">D</button><button data-f="test">اختبار</button></div></div>
+    <p class="hint">اضغط أي حصة لعرض تفاصيلها، أو لتعديلها أو حذفها.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+  </div>
+  <div class="view" id="v-plan">
+  <section class="card sec">
+    <div class="hd"><h2>جدول البرنامج</h2>
+      <div class="seg" id="progSeg"><button data-d="A">A قوة</button><button data-d="B">B حجم</button><button data-d="C">C تحمل</button><button data-d="D">D ثبات</button></div></div>
+    <div class="prow h"><span>التمرين</span><span>مجموعات</span><span>العدات / المدة</span><span>وزن كغ</span><span>الراحة</span><span>ملاحظة</span><span></span></div>
+    <div id="prog"></div>
+    <div class="row"><button class="sm" id="addRow">+ إضافة تمرين</button><button class="sm" id="resetDay">استرجاع الأصل لهذا اليوم</button><span class="hint" id="progSt">التعديلات تُحفظ تلقائيًا.</span></div>
+    <details><summary>الإحماء قبل كل حصة (10–15 دقيقة)</summary>
+      <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
+      <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details>
+    <details open><summary>سجل تعديلات البرنامج</summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details>
+  </section>
   <section class="card sec" id="coachCard" aria-label="المدرب">
     <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل حصصي وقرر الحصة القادمة</button></div>
     <div id="aiProp"></div>
@@ -245,30 +284,6 @@ window.__TM_STANDALONE=true;
       <p><b>حدود يفرضها التطبيق نفسه:</b> قبل عرض أي اقتراح، يرفض التطبيق أي تغيير يتجاوز: في العقلة 3 مجموعات أو 3 عدات، وفي HSPU والمتوازي مجموعة واحدة أو عدتين، و2.5 كغ، و10 ثوانٍ ثبات، أو يرفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
       <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
   </section>
-
-  <section class="card sec">
-    <h2>أين نحن في المرحلة الأولى</h2>
-    <div class="ladder" id="ladder"></div>
-    <p class="hint" id="ladderNote"></p>
-  </section>
-
-  <section class="card sec">
-    <div class="hd"><h2>جدول البرنامج</h2>
-      <div class="seg" id="progSeg"><button data-d="A">A قوة</button><button data-d="B">B حجم</button><button data-d="C">C تحمل</button><button data-d="D">D ثبات</button></div></div>
-    <div class="prow h"><span>التمرين</span><span>مجموعات</span><span>العدات / المدة</span><span>وزن كغ</span><span>الراحة</span><span>ملاحظة</span><span></span></div>
-    <div id="prog"></div>
-    <div class="row"><button class="sm" id="addRow">+ إضافة تمرين</button><button class="sm" id="resetDay">استرجاع الأصل لهذا اليوم</button><span class="hint" id="progSt">التعديلات تُحفظ تلقائيًا.</span></div>
-    <details><summary>الإحماء قبل كل حصة (10–15 دقيقة)</summary>
-      <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
-      <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details>
-    <details open><summary>سجل تعديلات البرنامج</summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details>
-  </section>
-
-  <section class="card sec">
-    <h2>حجم هذا الأسبوع <span class="hint">(من السبت، والمستهدف معدّل حسب أسبوع المرحلة)</span></h2>
-    <div class="vol" id="vol"></div>
-  </section>
-
   <section class="card sec">
     <h2>افهم برنامجك</h2>
     <details open><summary>المراحل: ماذا نفعل بالضبط؟</summary>
@@ -288,13 +303,6 @@ window.__TM_STANDALONE=true;
     <details><summary>متى تتوقف</summary>
       <p>ألم حاد أو متزايد في الرسغ أو المرفق أو الكتف ليس تعبًا عاديًا. أوقف التمرين المسبب، وخفف في الحصة التالية، وإذا استمر الألم فراجع مختصًا. لا تختبر أي حد أقصى وأنت تشعر بألم.</p></details>
   </section>
-
-  <section class="card sec">
-    <div class="hd"><h2>السجل</h2><div class="seg" id="hFilter"><button data-f="all">الكل</button><button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button><button data-f="D">D</button><button data-f="test">اختبار</button></div></div>
-    <p class="hint">اضغط أي حصة لعرض تفاصيلها، أو لتعديلها أو حذفها.</p>
-    <ul class="hist" id="hist"></ul>
-  </section>
-
   <section class="card sec" id="xCard" aria-label="نقل البيانات">
     <h2>نقل البيانات بين الهاتف والحاسوب</h2>
     <p class="hint" id="xInfo"></p>
@@ -306,6 +314,7 @@ window.__TM_STANDALONE=true;
     <div id="xPrev"></div>
     <p class="status" id="xSt" role="status"></p>
   </section>
+  </div>
 </div>
 <script>
 {
@@ -480,13 +489,13 @@ function renderLog(){
   if(ed){$('#editWhat').textContent=`${draft.date} · ${DAYN[draft.d]||draft.d}`;$('#sDay').value=draft.d;$('#logH').textContent='تعديل حصة'}
   const bwi=$('#sBw');if(document.activeElement!==bwi)bwi.value=draft.bw??'';const lb=lastBw();bwi.placeholder=lb?String(lb):'كغ';
   for(const k of['ready','hard'])for(const c of document.querySelectorAll(`[data-${k}]`))c.setAttribute('aria-pressed',+c.dataset[k]===draft[k]);
-  if(mode==='after'||ed)renderAfter();else renderLive()}
+  if(mode==='after'||ed)renderAfter();else renderLive();setFocus()}
 function lastBw(){const s=[...sessions].sort(byDate).filter(x=>+x.bw>0);return s.length?+s.at(-1).bw:null}
 function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
   rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rir:(st.at(-1)||{}).rir??null,plan:e.plan||null}})}}
 let stash=null;try{stash=JSON.parse(ls.get('stash')||'null')}catch(e){}
 function startEdit(id){const s=sessions.find(x=>x.id===id);if(!s)return;if(!draft?.editId){stash=draft;ls.set('stash',JSON.stringify(stash))}
-  clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();render();$('.log').scrollIntoView({behavior:'smooth'})}
+  clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();go('train');render();setTimeout(()=>$('.log').scrollIntoView({behavior:'smooth'}),60)}
 function endEdit(){draft=stash&&!stash.editId?stash:null;stash=null;ls.set('stash','null');keepDraft();render()}
 
 function renderAfter(){
@@ -852,6 +861,17 @@ $('#xIn').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return
 $('#xCheck').addEventListener('click',()=>{const t=$('#xTxt').value.trim();if(!t){xst('الصق نص التصدير أولًا، أو اختر ملفًا.');return}previewImport(t)});
 $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.target.id==='xCancel'){impData=null;$('#xPrev').innerHTML='';xst('')}});
 
+// ---------- navigation: three views ----------
+const VIEWS=['train','progress','plan'];let view='train';
+function setFocus(){document.body.classList.toggle('focus',view==='train'&&mode==='live'&&!draft?.editId)}
+function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
+  for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
+  for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
+  setFocus();if(ch)window.scrollTo(0,0)}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else showView(v)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
+showView(location.hash.slice(1));
 render();
 
 (async()=>{
