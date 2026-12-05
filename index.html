@@ -182,7 +182,8 @@ ol{padding-inline-start:22px}
 .resume{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:var(--acc2);color:var(--ink);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px;min-height:64px;margin-bottom:14px;text-align:start;font-weight:600}
 .resume .hint{display:block;font-weight:400;font-size:13px}.resume .go{color:var(--acc);font-weight:700;white-space:nowrap}
 .hero .hd{align-items:flex-start}.hero .hd .hint{font-size:13px}
-#painBox>.box,#propBox>.box{margin-top:14px}
+#painBox>.box,#propBox>.box,#alertBox>.box{margin-top:14px}#coachBanner{margin-top:14px}
+.msg details.why{margin-top:8px;font-size:14px}.msg details.why summary{min-height:auto;color:var(--acc)}
 .sheet{position:fixed;inset:0;z-index:40;background:var(--card);overflow-y:auto;overscroll-behavior:contain}
 .sheetbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--card);border-bottom:1px solid var(--line)}
 .sheetbar h2{flex:1;margin:0;font-size:17px;min-width:120px}
@@ -232,7 +233,7 @@ window.__TM_STANDALONE=true;
   <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg><span>البرنامج</span></button>
 </nav>
 <div class="wrap">
-  <div class="top"><h1>تماريني</h1><span class="pill" id="weekPill">الأسبوع …</span></div>
+  <div class="top"><h1>تماريني</h1><span class="pill" id="weekPill">الدورة …</span></div>
   <div class="box warn xbar" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير</button></div>
 
   <div class="view" id="v-train">
@@ -245,12 +246,14 @@ window.__TM_STANDALONE=true;
       <div class="cta" id="cta"><button class="p" id="goLive">ابدأ الحصة</button><button id="goAfter">سجّل بعد الحصة</button></div>
   </section>
   <div id="painBox"></div>
+  <div id="alertBox"></div>
+  <button class="resume" id="coachBanner" hidden><span><b>اقتراحات المدرب</b><span class="hint" id="coachBannerT"></span></span><span class="go">راجع ‹</span></button>
   <div id="propBox"></div>
   </div>
 
   <div class="view" id="v-progress">
   <section class="stats" id="goals" aria-label="الأهداف"></section>
-  <div class="seg wide tabs" data-tabs="progress" role="tablist"><button data-sub="level" role="tab">المستوى</button><button data-sub="week" role="tab">الأسبوع</button><button data-sub="hist" role="tab">السجل</button></div>
+  <div class="seg wide tabs" data-tabs="progress" role="tablist"><button data-sub="level" role="tab">المستوى</button><button data-sub="week" role="tab">الدورة</button><button data-sub="hist" role="tab">السجل</button></div>
   <div class="sub" data-group="progress" data-sub="level"><section class="card sec" aria-label="تطور المستوى">
     <div class="hd"><h2>تطور مستواك</h2>
       <div class="seg" id="pSeg"><button data-x="hspu_floor">HSPU</button><button data-x="pullup">عقلة</button><button data-x="hold">ثبات</button><button data-x="pullup_w">بالأوزان</button><button data-x="bw">الوزن</button></div></div>
@@ -264,7 +267,7 @@ window.__TM_STANDALONE=true;
       <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div></details>
   </section></div>
   <div class="sub" data-group="progress" data-sub="week"><div class="box week" id="weekBox"></div><section class="card sec">
-    <h2>حجم آخر 7 أيام <span class="hint">(المستهدف معدّل حسب أسبوع المرحلة)</span></h2>
+    <h2>حجم الدورة الحالية</h2><p class="hint" id="cycTxt" style="margin:-6px 0 12px"></p>
     <div class="vol" id="vol"></div>
   </section><section class="card sec">
     <h2>أين نحن في المرحلة الأولى</h2>
@@ -293,7 +296,7 @@ window.__TM_STANDALONE=true;
       <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
       <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details><details><summary>سجل تعديلات البرنامج <span class="hint" id="chgN"></span></summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details></section></div>
   <div class="sub" data-group="plan" data-sub="coach"><section class="card sec" id="coachCard" aria-label="المدرب">
-    <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل حصصي وقرر الحصة القادمة</button></div>
+    <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل وخطط للدورة القادمة</button></div>
     <div id="aiProp"></div>
     <div class="chat" id="chatT" aria-live="polite"></div>
     <div class="row" id="chatRow"><textarea id="chatIn" rows="2" placeholder="ناقش المدرب: لماذا رفعت العدات؟ أشعر بتعب، هل أخفف؟ أريد التراجع عن تعديل…"></textarea><button class="p" id="chatSend">إرسال</button></div>
@@ -309,13 +312,13 @@ window.__TM_STANDALONE=true;
   <section class="card sec">
     <h2>افهم برنامجك</h2>
     <details><summary>المراحل: ماذا نفعل بالضبط؟</summary>
-      <p><b>المرحلة 1 — الاستعادة (8 أسابيع، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الأسبوع 7، ونختبر في الأسبوع 8.</p>
+      <p><b>المرحلة 1 — الاستعادة (8 دورات، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الدورة 7، ونختبر في الدورة 8.</p>
       <p><b>المرحلة 2 — تجاوز المستوى السابق:</b> بعد الاختبار نعيد تصميم البرنامج من الأرقام الجديدة. الهدف هنا 20 و40 و90، وهي أرقام لم تصل إليها من قبل، لذلك سيزيد التدريب الخاص بالتحمل: مجموعات أطول، وراحات أقصر، وحجم أعلى للحركات المستهدفة نفسها. تفاصيلها تُحدد بعد نتائج الاختبار، لا قبلها.</p>
       <p><b>المرحلة 3 — الذروة والاختبار:</b> عندما تقترب من الأهداف، نخفف الحجم قبل محاولة الرقم المستهدف حتى تدخل الاختبار مرتاحًا.</p></details>
     <details><summary>لماذا ثلاثة أيام مختلفة؟</summary>
       <p><b>A القوة:</b> المتوازي بنزول كامل والعقلة بالأوزان يرفعان سقف قوتك، فتصبح العدة الأرضية أو العقلة بوزن الجسم جزءًا أصغر من أقصى قوتك، وتتكرر بسهولة أكبر.</p>
       <p><b>B الحجم:</b> عدات كثيرة موزعة على مجموعات دون فشل. هنا يُبنى معظم العمل المتراكم.</p>
-      <p><b>C التحمل والقياس:</b> عند الحاجة: ثبات أقصى، ثم HSPU، ثم العقلة، ثم حجم. القياس لا يلزم كل أسبوع، ويمكن أن تكون C حصة تحمل في الأسابيع الأخرى.</p><p><b>D ثبات (اختياري):</b> ثبات خفيف فقط في يوم راحة، للجودة والتوازن، وليس للتعب. التمرين الأساسي ثلاثة أيام، والعقلة موجودة في الأيام الثلاثة، وهذا ضمن ما توصي به برامج العقلة العسكرية (3–5 أيام أسبوعيًا).</p><p><b>لماذا التبديل بين الدفع والسحب؟</b> الدراسات وجدت أن التبديل بين تمرين سحب وتمرين دفع يختصر الوقت دون أن يضعف الأداء. التداخل الحقيقي بين الثبات وHSPU لأنهما يتعبان الكتف نفسه.</p></details>
+      <p><b>C التحمل والقياس:</b> عند الحاجة: ثبات أقصى، ثم HSPU، ثم العقلة، ثم حجم. القياس لا يلزم كل دورة، ويمكن أن تكون C حصة تحمل في الدورات الأخرى.</p><p><b>D ثبات (اختياري):</b> ثبات خفيف فقط في يوم راحة، للجودة والتوازن، وليس للتعب. التمرين الأساسي ثلاثة أيام، والعقلة موجودة في الأيام الثلاثة، وهذا ضمن ما توصي به برامج العقلة العسكرية (3–5 أيام أسبوعيًا).</p><p><b>لماذا التبديل بين الدفع والسحب؟</b> الدراسات وجدت أن التبديل بين تمرين سحب وتمرين دفع يختصر الوقت دون أن يضعف الأداء. التداخل الحقيقي بين الثبات وHSPU لأنهما يتعبان الكتف نفسه.</p></details>
     <details><summary>الاحتياط (RIR) ومتى نصل إلى الفشل</summary>
       <p>الاحتياط هو عدد العدات التي كنت تستطيع تنفيذها بعد آخر عدة، ويُسجَّل لكل مجموعة. الفشل أو القرب منه مسموح في مجموعات القياس، وفي أسلوبك (3 مجموعات قريبة من الفشل براحة نحو 5 دقائق)، وفي مجموعات الرقم الثابت. الدراسات تجد تحسن القوة متشابهًا مع الفشل ودونه، وفي دراسة على العقلة لم يختلف تحسن أقصى العدات بين التوقف المبكر والتوقف قرب الفشل. لذلك أسلوبك صالح، ولا يتكرر الفشل للعضلة نفسها في يومين متتاليين.</p></details>
     <details><summary>كيف ترتفع الأرقام</summary>
@@ -381,7 +384,7 @@ const DEF={
  C:[{ex:'hold',sets:1,reps:'أقصى',rest:'4 د',note:'أول الحصة؛ يسخّن الكتف قبل HSPU'},{ex:'hspu_floor',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 1؛ قبل العقلة لأنه أصعب ويحتاج توازنًا'},{ex:'pullup',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 0–1؛ قياس حقيقي للعقلة'},{ex:'pullup',sets:5,reps:'6',rest:'90 ث',note:''},{ex:'hspu_floor',sets:2,reps:'4',rest:'2 د',note:''}],
  D:[{ex:'hold',sets:5,reps:'15–20 ث',rest:'90 ث',note:'اختياري في يوم راحة؛ جودة وتوازن، بعيد عن التعب؛ لا تفعله قبل C مباشرة'}]};
 const PHASE=[[1,'بداية','الجدول كما هو. حصة C فيها قياس حقيقي لمستواك.',1],[2,'بناء','العقلة في 3–4 أيام، ويرتفع الحجم تدريجيًا.',1],[3,'بناء','تدرّج حسب الأداء.',1],[4,'تدرج','تدرّج حسب الأداء.',1],[5,'تدرج','تدرّج حسب الأداء.',1],[6,'تدرج','تدرّج حسب الأداء.',1],[7,'تخفيف','خفف الحجم 40–50% مع الحفاظ على الشدة.',.55],[8,'اختبار','اختبر الحد الأقصى في أيام منفصلة وبعد استشفاء.',.4],[9,'مرحلة 2','نعيد تصميم البرنامج بناءً على نتائج الاختبار.',1]];
-let sessions=[],prog=JSON.parse(JSON.stringify(DEF)),db=null,sample=null,lastId=null,dayOverride=null,progDay='A',aiProp=null,saveT=null;
+let sessions=[],prog=JSON.parse(JSON.stringify(DEF)),db=null,sample=null,lastId=null,dayOverride=null,progDay='A',aiProps=[],saveT=null,coachState={},stateLoaded=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -397,7 +400,11 @@ const rowTxt=r=>`${r.sets} × ${r.reps}${r.kg?` بوزن +${r.kg} كغ`:''}`;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6);return d}// rolling 7 days: training weeks do not start on a fixed weekday
-function weekNo(){if(!sessions.length)return 1;const s=pd([...sessions].sort(byDate)[0].date),t=pd(today());return Math.max(1,Math.floor((t-s)/864e5/7)+1)}
+function cycleInfo(){const s=[...sessions].sort(byDate),done=[];let cur=[],seen=new Set();
+  for(const x of s){cur.push(x);if(['A','B','C'].includes(x.day))seen.add(x.day);if(seen.size===3){done.push(cur);cur=[];seen=new Set()}}
+  return{done,cur,curSeen:['A','B','C'].filter(d=>seen.has(d)),left:['A','B','C'].filter(d=>!seen.has(d))}}
+function weekNo(){return cycleInfo().done.length+1}// phase counter = training cycles (A+B+C), not calendar weeks
+const volOf=ss=>{const t={};for(const s of ss)for(const e of s.entries||[])t[e.ex]=Math.round(((t[e.ex]||0)+(e.sets||[]).reduce((a,x)=>a+val(e.ex,x),0))*10)/10;return t};
 const phase=()=>PHASE[Math.min(weekNo(),9)-1];
 function best(ex,days){const lim=new Date();lim.setDate(lim.getDate()-(days||9999));let b=0;for(const s of sessions){if(pd(s.date)<lim)continue;const e=ent(s,ex);if(e)for(const x of e.sets||[])b=Math.max(b,val(ex,x))}return b}
 function cur(g){return Math.max(best(g.ex,56),g.start)}
@@ -427,26 +434,32 @@ function ruleSuggest(d){
   if(mi.length>1){const sorted=mi.map(i=>rows[i]).sort((a,b)=>ORD[a.ex]-ORD[b.ex]);if(sorted.some((r,k)=>r!==rows[mi[k]])){mi.forEach((i,k)=>rows[i]=sorted[k]);why.push('ترتيب القياس: الثبات أولًا لأنه يسخّن الكتف، ثم HSPU لأنه أصعب ويحتاج توازنًا وطاقة كاملة، ثم العقلة.')}}
   return{rows,why}}
 
-function propHTML(d,rows,why,src){
+function propHTML(d,rows,why,src,idx){
   const old=prog[d]||[],pair=pairRows(old,rows),usedOld=new Set(pair.filter(i=>i>=0));let tr='';
   rows.forEach((r,i)=>{const o=pair[i]>=0?old[pair[i]]:null,a=o?rowTxt(o):'جديد',b=rowTxt(r);tr+=`<tr><td>${esc(rowName(r))}</td><td>${esc(a)}</td><td class="${a!==b?'new':''}">${esc(b)}</td></tr>`});
   old.forEach((o,i)=>{if(!usedOld.has(i))tr+=`<tr><td>${esc(rowName(o))}</td><td>${esc(rowTxt(o))}</td><td class="new">حذف</td></tr>`});
   return `<div class="box prop"><b>${src==='rule'?'اقتراح تلقائي':'اقتراح المدرب'} لتعديل ${esc(DAYN[d])}</b><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
   <table><thead><tr><th>التمرين</th><th>الحالي</th><th>المقترح</th></tr></thead><tbody>${tr}</tbody></table>
-  <div class="row"><button class="p sm" data-ok="${src}">موافق، عدّل الجدول</button><button class="sm" data-no="${src}">لا، اتركه</button></div></div>`}
+  <div class="row"><button class="p sm" data-ok="${src}"${idx!=null?` data-i="${idx}"`:''}>موافق، عدّل ${esc(d)}</button><button class="sm" data-no="${src}"${idx!=null?` data-i="${idx}"`:''}>لا، اتركه</button></div></div>`}
 
 function hasPain(t){const s=' '+String(t).replace(/[،,.!؟?:;\n]/g,' ')+' ';const re=/\s(?:و|ف)?(?:بال|لل|ب|ل|ال)?(ألم|الم|آلام|ألام|وجع|pain|hurts?|يؤلم\S*|تؤلم\S*|يوجع\S*|توجع\S*|آلمني|ألمني)\s/gi;let m;while((m=re.exec(s))){const before=s.slice(Math.max(0,m.index-20),m.index);if(!/(بدون|بلا|لا|ما في|مافي|من غير|ما فيه|لا يوجد|ما يوجد|ما عندي|ماعندي|ليس هناك|لا أشعر|لم أشعر|ما حسيت|no|without)\s*(أي\s*|اي\s*|any\s*)?$/i.test(before))return true;re.lastIndex=m.index+1}return false}
 function render(){
   sessions.sort(byDate);
   const d=nextDay(),ph=phase(),wk=weekNo();
-  $('#weekPill').textContent=`الأسبوع ${wk} — ${ph[1]}`;
+  $('#weekPill').textContent=`الدورة ${wk} — ${ph[1]}`;
   $('#nextH').textContent=DAYN[d];$('#nextK').textContent=dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
   for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
   $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
-  $('#weekBox').textContent=`هذا الأسبوع (${wk}): ${ph[2]}`;
+  $('#weekBox').textContent=`الدورة ${wk}: ${ph[2]}`;
   const last=sessions.at(-1);
   $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
+  {const al=[],ss=[...sessions].sort(byDate),L=ss.at(-1),P=ss.at(-2);
+   if(L){const maxDay=(L.entries||[]).some(e=>(e.plan||[]).some(q=>/أقصى/.test(q.target||'')));
+     for(const e of L.entries||[])if((e.sets||[]).some(x=>x.extra&&x.rir===0)&&!maxDay)al.push(`${e.name||EX[e.ex]}: مجموعة إضافية حتى الفشل في آخر حصة. في أيام الحجم يفضّل التوقف قبل الفشل.`);
+     if(P&&Math.round((pd(L.date)-pd(P.date))/864e5)===1){const f=x=>new Set((x.entries||[]).filter(e=>(e.sets||[]).some(z=>z.rir===0)).map(e=>e.ex));const a=f(L),b=f(P),both=[...a].filter(x=>b.has(x));
+       if(both.length)al.push(`فشل في ${both.map(x=>EX[x]).join(' و')} في يومين متتاليين. أعطِ هذه العضلات راحة قبل حصة فشل جديدة.`)}}
+   $('#alertBox').innerHTML=al.length?`<div class="box warn">${al.map(esc).join('<br>')}</div>`:'';}
   const rs=ruleSuggest(d),key=d+'|'+(last?.id||'')+'|'+JSON.stringify(rs.rows);
   let ph2='';
   if(rs.why.length&&ls.get('dismiss')!==key)ph2=propHTML(d,rs.rows,rs.why,'rule');
@@ -454,13 +467,12 @@ function render(){
   $('#goals').innerHTML=GOALS.map(g=>{const c=cur(g),pc=Math.min(100,c/g.goal*100);
     return `<div class="tile goal"><div class="k">${esc(g.ex==='hspu_floor'?'HSPU':g.ex==='pullup'?'العقلة':'الثبات')}</div><div class="v">${c}<small> / ${g.goal}${g.u==='ث'?' ث':''}</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="p">سابقًا ${g.prev}</div></div>`}).join('');
   $('#ladder').innerHTML=PHASE.map(p=>`<div class="${p[0]===Math.min(wk,9)?'now':p[0]<wk?'done':''}"><b>${p[0]===9?'9+':p[0]}</b>${esc(p[1])}</div>`).join('');
-  $('#ladderNote').textContent='يبدأ العد من أول حصة مسجلة. '+ph[2];
+  $('#ladderNote').textContent='كل دورة = A وB وC بالترتيب والراحة التي تناسب استشفاءك، وD اختيارية. '+ph[2];
   renderProg();
   renderLog();
-  $('#aiProp').innerHTML=aiProp?propHTML(aiProp.d,aiProp.rows,[...aiProp.why,...(aiProp.notes||[])],aiProp.src):'';
+  $('#aiProp').innerHTML=aiProps.map((p,i)=>propHTML(p.d,p.rows,[...p.why,...(p.notes||[])],p.src,i)).join('');renderCoachBanner();
   renderChanges();renderChat();renderProgress();renderTransfer();
-  const ws=weekStart(),tot={};
-  for(const s of sessions){if(pd(s.date)<ws)continue;for(const e of s.entries||[])tot[e.ex]=(tot[e.ex]||0)+(e.sets||[]).reduce((a,x)=>a+val(e.ex,x),0)}
+  const ci=cycleInfo(),tot=volOf(ci.cur);$('#cycTxt').textContent=ci.curSeen.length?`أنجزت ${ci.curSeen.join(' و')}، وباقٍ ${ci.left.join(' و')}. المستهدف حسب مرحلة البرنامج.`:'لم تبدأ هذه الدورة بعد. المستهدف حسب مرحلة البرنامج.';
   $('#vol').innerHTML=Object.keys(WEEK).map(k=>{const[lo,hi]=weekTarget(k),v=Math.round((tot[k]||0)*10)/10,w=Math.min(100,v/Math.max(hi,1)*100);
     return `<span>${esc(EX[k])}</span><div class="bar"><i class="${v>=lo?'ok':''}" style="width:${w}%"></i></div><span class="n">${v} / ${lo}–${hi}${k==='hold'?' ث':''}</span>`}).join('');
   const h=[...sessions].reverse();
@@ -663,6 +675,7 @@ function showSub(g,s){const ps=[...document.querySelectorAll(`.sub[data-group="$
   for(const p of ps)p.hidden=p.dataset.sub!==s;if(g==='progress'&&s==='level')requestAnimationFrame(()=>drawChart())}
 for(const t of document.querySelectorAll('[data-tabs]')){const g=t.dataset.tabs;t.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)showSub(g,b.dataset.sub)});showSub(g,ls.get('sub_'+g)||t.querySelector('[data-sub]').dataset.sub)}
 $('#sheetClose').addEventListener('click',()=>{if(draft?.editId)endEdit();closeSheet()});
+$('#coachBanner').addEventListener('click',()=>{go('plan');showSub('plan','coach')});
 $('#resumeBar').addEventListener('click',()=>{if(mode==='live')draft.cur=firstOpen();openSheet()});
 $('#goLive').addEventListener('click',()=>startMode('live'));
 $('#goAfter').addEventListener('click',()=>startMode('after'));
@@ -689,7 +702,7 @@ $('#saveS').addEventListener('click',async()=>{
     if(ed){lastEdit=prev?{id,doc:Object.fromEntries(Object.entries(prev).filter(([k])=>k!=='id'))}:null;lastId=null;
       $('#savedBody').textContent=`✓ عُدّلت حصة ${s.date}.`;$('#saved').classList.add('show');$('#st').textContent='';endEdit();closeSheet();go('train');return}
     lastEdit=null;
-    lastId=id;dayOverride=null;aiProp=null;clearInterval(tick);lv={ph:'set'};try{wake?.release();wake=null}catch(e){}
+    lastId=id;dayOverride=null;clearInterval(tick);lv={ph:'set'};try{wake?.release();wake=null}catch(e){}
     $('#st').textContent='';$('#savedBody').textContent=`✓ حُفظت ${DAYN[s.day]} بتاريخ ${s.date}: `+entries.map(e=>(e.name||EX[e.ex])+' '+setsTxt(e)).join(' — ');
     $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');closeSheet();go('train');render()}
   catch(e){$('#st').textContent=e?.code==='quota_exceeded'?'امتلأت مساحة الحفظ.':'تعذر الحفظ: '+(e?.message||'حاول مرة أخرى')}
@@ -722,18 +735,18 @@ const COACH=`أنت مدرب كاليسثنكس وقوة محترف ودقيق،
 - ارفع: رقم ثابت أُكمل نظيفًا = الهدف +1 (العقلة +1 أو +2). مجموعات دون الأقصى باحتياط 3 فأكثر أو ملاحظة «سهل» = العقلة +2 إلى +4 مجموعات أو +1 عدة لكل مجموعة، وHSPU +1 أو +2 مجموعة. العقلة بالأوزان 3 مجموعات باحتياط 2 = +2.5 كغ وعدة أقل. الثبات: 3 محاولات بلغت الهدف = +5 ث.
 - ثبّت: الحصة جاءت في ظروف سيئة، أو اختل الشكل في آخر المجموعات.
 - خفّف: ألم، أو تراجع في حصتين عاديتين، أو جاهزية 1–2 مرتين متتاليتين.
-- الحجم الأسبوعي محسوب على آخر 7 أيام، ويرتفع حتى نحو 25% أسبوعيًا ما دامت المفاصل سليمة.
+- الحجم محسوب لكل دورة (volumeCurrentCycle وvolumeLastCompletedCycle)، ويرتفع حتى نحو 25% من دورة لأخرى ما دامت المفاصل سليمة.
 8) الفشل: مسموح في مجموعات القياس، وفي أسلوب اللاعب (ب)، وفي الرقم الثابت. في أيام الحجم نبّه إلى أي مجموعة إضافية حتى الفشل. لا تكرر الفشل للعضلة نفسها في يومين متتاليين.
-9) القياس عند الحاجة لا كل أسبوع: حين تدل المجموعات التدريبية على أن المستوى ارتفع، أو بعد 3–4 أسابيع. ليس بعد يومين متتاليين ولا بجاهزية منخفضة. الترتيب: الثبات أولًا (يسخّن الكتف)، ثم راحة كافية، ثم HSPU، ثم العقلة. ويجوز فصل قياس الثبات في يوم آخر. يجوز تحويل مجموعة «أقصى» إلى رقم ثابت حين لا يلزم القياس.
-10) التنظيم: ثلاثة أيام تمرين في الأسبوع. تمارين أيام الراحة اختيارية: ما لا يُسجَّل لم يُنفذ، ولا يُعد تقصيرًا. تجنب A وB في يومين متتاليين.
+9) القياس عند الحاجة لا كل أسبوع: حين تدل المجموعات التدريبية على أن المستوى ارتفع، أو بعد 3–4 دورات. ليس بعد يومين متتاليين ولا بجاهزية منخفضة. الترتيب: الثبات أولًا (يسخّن الكتف)، ثم راحة كافية، ثم HSPU، ثم العقلة. ويجوز فصل قياس الثبات في يوم آخر. يجوز تحويل مجموعة «أقصى» إلى رقم ثابت حين لا يلزم القياس.
+10) التنظيم بالدورات لا بالأسابيع: الدورة = A وB وC بأي ترتيب، والراحة بينها يحددها اللاعب حسب استشفائه. D وتمارين أيام الراحة اختيارية: ما لا يُسجَّل لم يُنفذ، ولا يُعد تقصيرًا. من التواريخ انتبه فقط للحصص المتتالية والانقطاع الطويل.
 11) الاحتياط مسجل لكل مجموعة (rirPerSet). تقديره قد يخطئ بعدة أو أكثر، خصوصًا في المجموعات الطويلة، فلا تبن قرارًا على رقم احتياط واحد.
 حدود التطبيق (يرفض ما يتجاوزها في المرة الواحدة): العقلة +4 مجموعات و+3 عدات؛ HSPU والمتوازي والجدار +2 مجموعة و+2 عدة؛ الثبات +15 ث؛ الوزن +2.5 كغ ولا يرتفع مع الحجم معًا؛ التمرين الجديد في يوم حتى 4 مجموعات وبنصف المستوى (الثبات الحر 60%، والثبات على الجدار حتى 125% من أفضل ثبات حر).
 الأدلة: الحمل الخفيف بعدات كثيرة يحسّن التحمل أكثر، والثقيل يحسّن القوة أكثر (Schoenfeld 2021، Campos 2002). القوة متشابهة مع الفشل ودونه، وفي العقلة لم يختلف تحسن أقصى العدات بين التوقف المبكر والقريب من الفشل (Sánchez-Moreno 2020). راحة 3–5 د تسمح بعدات أكثر عبر المجموعات (de Salles 2009). فائدة الحجم تتناقص كلما كبر، والتكرار لا يفرق كثيرًا حين يتساوى الحجم. الأوتار تتكيف أبطأ من العضلة. الذاكرة العضلية تسرّع العودة. دليل مشاة البحرية ممارسة لا دراسة. لا توجد دراسات محكمة خاصة بـHSPU، فقل ذلك عند الحاجة.
 الأمانة: لا تخترع أرقامًا، واستشهد بالأرقام التي بنيت عليها. إذا كانت البيانات قليلة فقل إن الحكم مبدئي. لا تدّع أن تعديلًا طُبّق؛ اللاعب يوافق بنفسه.`;
-const PROFILE={trainingDaysPerWeek:3,restDayWork:'اختيارية: يسجلها إن نفذها، وما لا يُسجل لم يُنفذ',
+const PROFILE={schedule:'دورات A وB وC بلا أيام ثابتة؛ يتمرن حسب استشفائه ويهتم بإنهاء حصص الدورة',restDayWork:'اختيارية: يسجلها إن نفذها، وما لا يُسجل لم يُنفذ',
   goalsDetail:'20 HSPU حرة، 90 ث ثبات حر، 40 عقلة. الجدار أداة لتحمل الكتف في الثبات وفي HSPU',
   preferredMethods:['رقم ثابت لكل المجموعات','3 مجموعات قريبة من الفشل براحة نحو 5 د (تثبيت الأولى ورفع ما بعدها)','عقلة بالأوزان للقوة والتضخيم (مثل +30 كغ × 3 × 10)','مجموعات طويلة على الجدار لتحمل الكتف'],
-  excludedMethods:['السلالم (ladders)'],testOrder:'الثبات ثم راحة ثم HSPU ثم العقلة؛ أو قياس الثبات في يوم منفصل',testTiming:'عند الحاجة لا كل أسبوع',
+  excludedMethods:['السلالم (ladders)'],testOrder:'الثبات ثم راحة ثم HSPU ثم العقلة؛ أو قياس الثبات في يوم منفصل',testTiming:'عند الحاجة لا كل دورة',
   painRule:'يوقف التمرين عند أي ألم مفاجئ أو غريب وينتقل للتالي؛ يميز الألم العادي من خبرته',grip:'يفضّل بار حديد مكشوفًا؛ غطاء البار في الجيم يجعل القبضة تنزلق',
   note:'يثبت حاليًا 40 ث حرًا، ويستمر أطول على الجدار؛ أفضل عقلة بالأوزان قديمًا +40 كغ × 10'};
 let changes=[],chat=[],busy=false;
@@ -756,12 +769,12 @@ function metrics(){const s=[...sessions].sort(byDate),last=s.at(-1),ws=weekStart
   for(const x of s){if(pd(x.date)<ws)continue;for(const e of x.entries||[])vol[e.ex]=(vol[e.ex]||0)+(e.sets||[]).reduce((a,y)=>a+val(e.ex,y),0)}
   const trend={};for(const d of['A','B','C']){const ss=s.filter(x=>x.day===d).slice(-2);if(ss.length<2)continue;trend[d]={};
     for(const e of ss[1].entries||[]){const p=ent(ss[0],e.ex);if(!p)continue;const tot=z=>(z.sets||[]).filter(q=>!q.extra).reduce((a,y)=>a+val(e.ex,y),0),t1=tot(p),t2=tot(e);trend[d][e.ex]={previous:t1,latest:t2,changePct:t1?Math.round((t2-t1)/t1*100):null}}}
-  return{today:today(),weekOfPhase1:weekNo(),thisWeekInstruction:phase()[2],daysSinceLastSession:last?Math.round((pd(today())-pd(last.date))/864e5):null,sessionsLast7Days:s.filter(x=>pd(x.date)>=ws&&x.day!=='test').length,
+  const ci=cycleInfo();return{today:today(),cycle:{number:weekNo(),completedCycles:ci.done.length,doneInCurrentCycle:ci.curSeen,leftInCurrentCycle:ci.left,phaseInstruction:phase()[2]},daysSinceLastSession:last?Math.round((pd(today())-pd(last.date))/864e5):null,sessionsLast7Days:s.filter(x=>pd(x.date)>=ws&&x.day!=='test').length,
     bodyweight:(()=>{const b=s.filter(x=>+x.bw>0);if(!b.length)return null;const l=b.at(-1),old=b.find(x=>pd(l.date)-pd(x.date)<=28*864e5);return{latestKg:+l.bw,date:l.date,change28dKg:old&&old!==l?Math.round((l.bw-old.bw)*10)/10:null}})(),
     levelUsedByProgram:{hspu_floor:cur(GOALS[0]),pullup:cur(GOALS[1]),hold:cur(GOALS[2])},
     bestTrainingSet8Weeks:{hspu_floor:best('hspu_floor',56),pullup:best('pullup',56),hold:best('hold',56),hspu_par:best('hspu_par',56)},
     latestMaxMeasuresWithoutContext:(()=>{const o={};for(const x of s.filter(q=>q.day==='test'||q.day==='C'))for(const e of x.entries||[]){const v=Math.max(...(e.sets||[]).map(z=>val(e.ex,z)));if(isFinite(v))o[e.ex]={value:v,date:x.date,from:x.day==='test'?'اختبار':'حصة C'}}return o})(),
-    weeklyVolumeLast7Days:Object.fromEntries([...new Set([...Object.keys(WEEK),...Object.keys(vol)])].map(k=>[k,{done:Math.round((vol[k]||0)*10)/10,target:WEEK[k]?weekTarget(k):null}])),
+    volumeCurrentCycle:Object.fromEntries(Object.entries(volOf(ci.cur)).map(([k,v])=>[k,{done:v,target:WEEK[k]?weekTarget(k):null}])),volumeLastCompletedCycle:ci.done.length?volOf(ci.done.at(-1)):null,volumePreviousCycle:ci.done.length>1?volOf(ci.done.at(-2)):null,
     levelEvidence:levelEvidence(s),
     sameDayTrend:trend,painInLast3Sessions:s.slice(-3).some(x=>hasPain(x.note||'')),recentSessions:s.slice(-9).map(sessSummary)}}
 function context(){return JSON.stringify({athlete:{goals:GOALS.map(g=>({exercise:g.ex,start:g.start,previousBest:g.prev,goal:g.goal,type:g.ex==='hold'?'ثبات حر (مهارة + تحمل كتف)':'عدات بوزن الجسم'})),profile:PROFILE},
@@ -795,33 +808,37 @@ function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),
     const cap=s0?s0+limS(ex):4;if(s1>cap){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(s0?`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات من ${s0} إلى ${s1} (الحد ${limS(ex)} في المرة)، وأبقى هذا التمرين كما هو.`:`${EX[ex]}: رفض التطبيق إضافته بـ${s1} مجموعات (الحد 4 لتمرين جديد).`)}}
   return{rows:out,notes}}
 function setProp(d,rows,why,src){if(!['A','B','C','D'].includes(d))d=nextDay();const g=guard(d,cleanRows(rows));
-  if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d])){aiProp=null;return false}
-  aiProp={d,rows:g.rows,why:(Array.isArray(why)?why:[]).map(String).slice(0,8),notes:g.notes,src};return true}
+  if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d]))return false;
+  aiProps=aiProps.filter(p=>p.d!==d);aiProps.push({d,rows:g.rows,why:(Array.isArray(why)?why:[]).map(String).slice(0,8),notes:g.notes,src});aiProps.sort((a,b)=>a.d.localeCompare(b.d));saveState();return true}
+async function saveState(){coachState.props=aiProps;if(db)try{await db.doc('coach/state').set(JSON.parse(JSON.stringify(coachState)))}catch(e){}}
+function renderCoachBanner(){const b=$('#coachBanner');if(!b)return;b.hidden=!aiProps.length;if(aiProps.length)$('#coachBannerT').textContent=`المدرب يقترح تعديل ${aiProps.map(p=>p.d).join(' و')}. راجع وقرر لكل يوم.`}
+function maybeAuto(){if(window.__noAuto||!sample||!db||busy||!stateLoaded)return;const n=cycleInfo().done.length;if(n>0&&n>(+coachState.lastCycle||0)){coachState.lastCycle=n;saveState();analyze(true)}}
 const errTxt=e=>e?.code==='rate_limited'?'الطلبات كثيرة الآن، حاول بعد دقيقة.':e?.code==='not_granted'?'لم يُسمح للتطبيق باستخدام Claude.':'تعذر الوصول إلى المدرب الآن.';
 async function saveChat(){chat=chat.slice(-40);if(db)try{await db.doc('chat/main').set({msgs:chat})}catch(e){}}
-async function analyze(){
-  if(!sample||busy)return;busy=true;const d=nextDay();$('#coachSt').textContent='المدرب يراجع بياناتك…';renderChatBtns();
-  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل الحصص الأخيرة بإطار القرار أعلاه بالترتيب، ثم قرر هل تحتاج الحصة القادمة (${d}) إلى تعديل. التعديل التلقائي المقترح في automaticRuleSuggestion: وافق عليه أو عدّله أو ارفضه مع السبب.
-أعد JSON فقط: {"analysis":"150–300 كلمة بهذا الترتيب: (1) رد على كل ملاحظة كتبها اللاعب في آخر حصة، سطر لكل ملاحظة؛ (2) مستواه في كل هدف كنطاق مع الحصص التي بنيت عليها وظروفها؛ (3) ما يسير جيدًا وما يقلقك بالأرقام؛ (4) القرار والأسلوب المختار وسببه","propose":true,"day":"${d}","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}
-rows = جدول اليوم كاملًا بعد التعديل وبالترتيب نفسه. إذا لم يلزم تعديل: "propose":false و"rows":[] و"why":[].`;
-  try{const r=await sample.json(prompt,{modelTier:'complex'});let t=String(r?.analysis||'لم يصل تحليل.');
-    if(r?.propose&&Array.isArray(r.rows)&&setProp(r.day||d,r.rows,r.why,'ai'))t+='\n\n(اقترحت تعديلًا على '+DAYN[aiProp.d]+'، تجده أعلى المحادثة.)';
-    chat.push({role:'coach',text:t,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
-  catch(e){$('#coachSt').textContent=errTxt(e)}
+async function analyze(auto){
+  if(!sample||busy)return;busy=true;$('#coachSt').textContent=auto?'اكتملت دورة؛ المدرب يراجعها ويخطط للدورة القادمة…':'المدرب يراجع بياناتك…';renderChatBtns();
+  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل حصص الدورة الأخيرة في ضوء التاريخ كله بإطار القرار أعلاه، ثم خطط للدورة القادمة كاملة (A وB وC، وD إن لزم): قرر لكل يوم هل يحتاج تعديلًا. وزّع الأساليب على الأيام بحيث لا يتكرر الفشل للعضلة نفسها في يومين متتاليين، ووزّع الحجم على الدورة. التعديل التلقائي في automaticRuleSuggestion يخص الحصة القادمة فقط: وافق عليه أو عدّله أو ارفضه.
+أعد JSON فقط: {"summary":"جملتان أو ثلاث: أهم ما حدث في الدورة والقرار","analysis":"150–300 كلمة بهذا الترتيب: (1) رد على كل ملاحظة كتبها اللاعب في حصص الدورة، سطر لكل ملاحظة؛ (2) مستواه في كل هدف كنطاق مع الحصص التي بنيت عليها وظروفها؛ (3) ما يسير جيدًا وما يقلقك بالأرقام؛ (4) خطة الدورة القادمة: الأسلوب في كل يوم وسببه","days":[{"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}]}
+days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه. إذا لم يلزم أي تعديل: "days":[].`;
+  try{const r=await sample.json(prompt,{modelTier:'complex'});const sum=String(r?.summary||r?.analysis||'لم يصل تحليل.'),det=r?.summary?String(r?.analysis||''):'';
+    const days=Array.isArray(r?.days)?r.days:(r?.propose&&Array.isArray(r?.rows)?[{day:r.day,rows:r.rows,why:r.why}]:[]);const got=[];
+    for(const x of days.slice(0,4))if(x&&['A','B','C','D'].includes(x.day)&&Array.isArray(x.rows)&&setProp(x.day,x.rows,x.why,'ai'))got.push(x.day);
+    chat.push({role:'coach',text:sum+(got.length?`\n\n(اقترحت تعديل ${got.join(' و')}؛ تجده أعلى المحادثة، وتقرر لكل يوم على حدة.)`:''),detail:det,auto:!!auto,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
+  catch(e){$('#coachSt').textContent=errTxt(e);if(auto){coachState.lastCycle=Math.max(0,(+coachState.lastCycle||1)-1);saveState()}}
   finally{busy=false;render()}}
 async function sendChat(){
   const inp=$('#chatIn'),q=inp.value.trim();if(!q||!sample||busy)return;busy=true;inp.value='';chat.push({role:'user',text:q.slice(0,1000),ts:Date.now()});$('#coachSt').textContent='المدرب يكتب…';render();
   const conv=chat.slice(-14).map(m=>(m.role==='user'?'اللاعب: ':'المدرب: ')+m.text).join('\n');
-  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\n${aiProp?`اقتراح معروض حاليًا ولم يوافق عليه اللاعب بعد: ${JSON.stringify(aiProp)}\n\n`:''}المحادثة حتى الآن:\n${conv}\n\nأجب على رسالة اللاعب الأخيرة بإيجاز (حتى 150 كلمة)، كمدرب يناقش ويشرح ويستمع لرأي اللاعب، ويتمسك بالإطار إذا كان طلب اللاعب يخالفه مع شرح السبب. إذا طلب تعديلًا أو تراجعًا يمكن قبوله، أو استنتجت أن تعديلًا لازم، ضع اقتراحًا؛ وإلا اجعل proposal = null.
+  const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\n${aiProps.length?`اقتراحات معروضة حاليًا لم يقرر فيها اللاعب بعد: ${JSON.stringify(aiProps)}\n\n`:''}المحادثة حتى الآن:\n${conv}\n\nأجب على رسالة اللاعب الأخيرة بإيجاز (حتى 150 كلمة)، كمدرب يناقش ويشرح ويستمع لرأي اللاعب، ويتمسك بالإطار إذا كان طلب اللاعب يخالفه مع شرح السبب. إذا طلب تعديلًا أو تراجعًا يمكن قبوله، أو استنتجت أن تعديلًا لازم، ضع اقتراحًا؛ وإلا اجعل proposal = null.
 أعد JSON فقط: {"reply":"...","proposal":null أو {"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["..."]}}  (rows = جدول اليوم كاملًا بعد التعديل)`;
   try{const r=await sample.json(prompt,{modelTier:'default'});let t=String(r?.reply||'لم يصل رد.');
-    const p=r?.proposal;if(p&&Array.isArray(p.rows)&&setProp(p.day,p.rows,p.why,'chat'))t+='\n\n(اقترحت تعديلًا على '+DAYN[aiProp.d]+'، تجده أعلى المحادثة.)';
+    const p=r?.proposal;if(p&&Array.isArray(p.rows)&&setProp(p.day,p.rows,p.why,'chat'))t+='\n\n(اقترحت تعديلًا على '+DAYN[p.day]+'، تجده أعلى المحادثة.)';
     chat.push({role:'coach',text:t,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
   catch(e){$('#coachSt').textContent=errTxt(e);chat.pop();inp.value=q}
   finally{busy=false;render()}}
 function renderChatBtns(){$('#anaBtn').disabled=busy;$('#chatSend').disabled=busy}
 function renderChat(){renderChatBtns();const t=$('#chatT');const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<60;
-  t.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'u':'c'}">${esc(m.text)}</div>`).join(''):'<p class="empty">اضغط «حلّل» ليراجع المدرب حصصك، أو اكتب له سؤالًا. يمكنك مناقشة أي اقتراح قبل الموافقة أو بعدها.</p>';
+  t.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'u':'c'}">${m.auto?'<span class="hint" style="display:block">تحليل تلقائي بعد اكتمال دورة</span>':''}${esc(m.text)}${m.detail?`<details class="why"><summary>لماذا؟ التفاصيل</summary>${esc(m.detail)}</details>`:''}</div>`).join(''):'<p class="empty">اضغط «حلّل» ليراجع المدرب حصصك، أو اكتب له سؤالًا. يمكنك مناقشة أي اقتراح قبل الموافقة أو بعدها.</p>';
   if(nearEnd||busy)t.scrollTop=t.scrollHeight}
 async function applyChange(d,rows,src,why){const before=JSON.parse(JSON.stringify(prog[d]||[]));prog[d]=rows;
   if(!(await saveProg())){prog[d]=before;render();return false}
@@ -878,9 +895,9 @@ $('#anaBtn').addEventListener('click',analyze);
 $('#chatSend').addEventListener('click',sendChat);
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
 $('#chatClr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد المسح';return}delete b.dataset.c;b.textContent='مسح المحادثة';chat=[];saveChat();render()});
-$('#aiProp').addEventListener('click',async e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!aiProp||(!ok&&!no))return;
-  const p=aiProp;aiProp=null;if(ok){if(!(await applyChange(p.d,p.rows,p.src,[...p.why,...(p.notes||[])]))){aiProp=p;render();return}chat.push({role:'coach',text:`طُبّق التعديل على ${DAYN[p.d]}. إن أردت التراجع أو النقاش فهو في «سجل تعديلات البرنامج»، أو اكتب لي هنا.`,ts:Date.now()});saveChat()}
-  else{chat.push({role:'user',text:'لم أوافق على الاقتراح.',ts:Date.now()});saveChat()}render()});
+$('#aiProp').addEventListener('click',async e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;const i=+(ok||no).dataset.i,p=aiProps[i];if(!p)return;
+  aiProps=aiProps.filter(x=>x!==p);saveState();if(ok){if(!(await applyChange(p.d,p.rows,p.src,[...p.why,...(p.notes||[])]))){aiProps.push(p);saveState();render();return}chat.push({role:'coach',text:`طُبّق التعديل على ${DAYN[p.d]}. إن أردت التراجع أو النقاش فهو في «سجل تعديلات البرنامج»، أو اكتب لي هنا.`,ts:Date.now()});saveChat()}
+  else{chat.push({role:'user',text:`لم أوافق على اقتراح ${p.d}.`,ts:Date.now()});saveChat()}render()});
 $('#chg').addEventListener('click',e=>{const r=e.target.closest('[data-rev]'),d=e.target.closest('[data-disc]');
   if(r){if(!r.dataset.c){r.dataset.c='1';r.textContent='تأكيد التراجع';return}revertChange(r.dataset.rev)}
   if(d){const c=changes.find(x=>x.id===d.dataset.disc);if(!c)return;$('#chatIn').value=`بخصوص تعديل ${ymd(new Date(c.ts))} على ${DAYN[c.day]} (${diffTxt(c)}): `;showSub('plan','coach');$('#chatIn').focus()}});
@@ -998,9 +1015,10 @@ if(ls.get('sheet')==='1'&&draft&&(hasVals()||draft.editId))openSheet();
   db=d;if(!d){$('#st').textContent='الحفظ الدائم غير متاح في هذا العرض؛ سيبقى ما تسجله حتى تغلق الصفحة فقط.';return}
   const timer=setTimeout(()=>{$('#st').textContent='لم يصل السجل بعد… تحقق من الاتصال.'},10000);
   d.collection('sessions').onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);if($('#st').textContent.startsWith('لم يصل'))$('#st').textContent=''}
-    sessions=snap.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{clearTimeout(timer);$('#st').textContent='تعذر الوصول إلى السجل المحفوظ.'});
+    sessions=snap.docs.map(x=>({...x.data(),id:x.id}));render();if(!snap.metadata.fromCache)setTimeout(maybeAuto,0)},()=>{clearTimeout(timer);$('#st').textContent='تعذر الوصول إلى السجل المحفوظ.'});
   d.collection('changes').orderBy('ts','desc').onSnapshot(sn=>{changes=sn.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{});
   d.doc('chat/main').onSnapshot(sn=>{if(sn.exists&&Array.isArray(sn.data().msgs)&&!busy){chat=sn.data().msgs.slice(-40);render()}},()=>{});
+  d.doc('coach/state').onSnapshot(sn=>{coachState=sn.exists?sn.data():{};if(!busy)aiProps=Array.isArray(coachState.props)?coachState.props:[];stateLoaded=true;render();setTimeout(maybeAuto,0)},()=>{stateLoaded=true});
   d.doc('program/main').onSnapshot(snap=>{if(snap.exists){deferredProg=snap.data();applyRemoteProg()}},()=>{});
 })();
 }
