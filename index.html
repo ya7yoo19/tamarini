@@ -112,7 +112,7 @@ details p,details li{margin:6px 0;color:var(--ink)}
 .nav button[aria-current=page]{color:var(--acc)}
 .nav button[aria-current=page] svg{background:var(--acc2);border-radius:99px;padding:3px 14px;width:52px;height:30px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-body.focus .nav,body.focus .hero{display:none}body.focus{padding-bottom:0}
+body.focus .nav,body.inses .hero{display:none}body.focus{padding-bottom:0}
 @media(min-width:900px){.nav{position:sticky;top:0;inset-inline:auto;max-width:980px;margin:0 auto;border:0;border-bottom:1px solid var(--line);padding:8px max(4vw,14px);grid-template-columns:repeat(3,max-content);justify-content:center;gap:8px;background:var(--bg)}.nav button{flex-direction:row;gap:8px;min-height:44px;padding:0 18px;font-size:15px}.nav button[aria-current=page]{background:var(--acc2)}.nav button[aria-current=page] svg{background:none;padding:0;width:22px;height:22px}body{padding-bottom:0}}
 .hist details{border:0;padding:0;width:100%}.hist summary{font-weight:400;list-style:none;cursor:pointer}.hist summary::-webkit-details-marker{display:none}
 .hist summary .d{font-weight:700}#hist li{display:block}
@@ -133,6 +133,7 @@ ol{padding-inline-start:22px}
 .sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .sets input{width:64px;min-height:52px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .sets input.extra{border-color:var(--acc)}
+.sets .sc{display:inline-flex;flex-direction:column;gap:4px;align-items:center}.sets select{width:64px;min-height:34px;font-size:13px;padding:0 2px;color:var(--mute)}
 .sets input:placeholder-shown{border-style:dashed;background:transparent}.sets input::placeholder{color:var(--mute);opacity:.55;font-weight:400}
 .kg{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:15px}.kg input{width:84px;min-height:44px;text-align:center}
 .rir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
@@ -266,7 +267,7 @@ window.__TM_STANDALONE=true;
       <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div>
   </section>
   <section class="card sec">
-    <h2>حجم هذا الأسبوع <span class="hint">(من السبت، والمستهدف معدّل حسب أسبوع المرحلة)</span></h2>
+    <h2>حجم آخر 7 أيام <span class="hint">(المستهدف معدّل حسب أسبوع المرحلة)</span></h2>
     <div class="vol" id="vol"></div>
   </section>
   <section class="card sec">
@@ -339,7 +340,8 @@ window.__TM_STANDALONE=true;
 </div>
 <script>
 {
-const EX={hspu_floor:'HSPU أرضي',hspu_par:'HSPU متوازي (نزول كامل)',pullup:'عقلة',pullup_w:'عقلة بالأوزان',hold:'ثبات على اليدين',other:'تمرين آخر'};
+const EX={hspu_floor:'HSPU أرضي',hspu_wall:'HSPU على الجدار',hspu_par:'HSPU متوازي (نزول كامل)',pullup:'عقلة',pullup_w:'عقلة بالأوزان',hold:'ثبات على اليدين',hold_wall:'ثبات على الجدار',other:'تمرين آخر'};
+const SEC=ex=>ex==='hold'||ex==='hold_wall';
 const GOALS=[{ex:'hspu_floor',start:8,prev:15,goal:20,u:'عدة'},{ex:'pullup',start:20,prev:30,goal:40,u:'عدة'},{ex:'hold',start:40,prev:60,goal:90,u:'ث'}];
 const WEEK={hspu_floor:[40,55],hspu_par:[6,12],pullup:[120,160],pullup_w:[12,18],hold:[250,350]};
 const GROW={hspu_floor:5,hspu_par:0,pullup:20,pullup_w:0,hold:20},CAP={hspu_floor:[70,90],hspu_par:[6,12],pullup:[300,360],pullup_w:[12,18],hold:[450,600]};
@@ -348,7 +350,7 @@ const DAYN={A:'Day A — القوة',B:'Day B — الحجم',C:'Day C — ال�
 const DEF={
  A:[{ex:'hold',sets:3,reps:'15–20 ث',rest:'90 ث',note:'قصير، قبل القوة'},{ex:'hspu_par',sets:3,reps:'2',rest:'2 د',note:'بالتبديل مع العقلة بالأوزان؛ نزول كامل، احتياط 2'},{ex:'pullup_w',sets:3,reps:'6',kg:20,rest:'2 د',note:'بالتبديل مع المتوازي؛ احتياط 2'},{ex:'hspu_floor',sets:2,reps:'5',rest:'90 ث',note:'بالتبديل مع العقلة'},{ex:'pullup',sets:3,reps:'8',rest:'90 ث',note:'بالتبديل مع HSPU، والثالثة وحدها'}],
  B:[{ex:'hspu_floor',sets:5,reps:'4',rest:'75 ث',note:'بالتبديل مع العقلة؛ دون فشل'},{ex:'pullup',sets:10,reps:'6',rest:'75 ث',note:'أول 5 بالتبديل مع HSPU، ثم 5 وحدها؛ نحو ثلث أقصاك'},{ex:'hold',sets:4,reps:'20–25 ث',rest:'2 د',note:'بعد الدفع والسحب'}],
- C:[{ex:'hold',sets:1,reps:'أقصى',rest:'4 د',note:'أول الحصة وأنت مرتاح؛ قياس للثبات'},{ex:'pullup',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 0–1؛ قياس حقيقي للعقلة'},{ex:'hspu_floor',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 1؛ بعد الثبات فقد يكون أقل قليلًا من أقصاك'},{ex:'pullup',sets:5,reps:'6',rest:'90 ث',note:''},{ex:'hspu_floor',sets:2,reps:'4',rest:'2 د',note:''}],
+ C:[{ex:'hold',sets:1,reps:'أقصى',rest:'4 د',note:'أول الحصة؛ يسخّن الكتف قبل HSPU'},{ex:'hspu_floor',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 1؛ قبل العقلة لأنه أصعب ويحتاج توازنًا'},{ex:'pullup',sets:1,reps:'أقصى',rest:'4 د',note:'احتياط 0–1؛ قياس حقيقي للعقلة'},{ex:'pullup',sets:5,reps:'6',rest:'90 ث',note:''},{ex:'hspu_floor',sets:2,reps:'4',rest:'2 د',note:''}],
  D:[{ex:'hold',sets:5,reps:'15–20 ث',rest:'90 ث',note:'اختياري في يوم راحة؛ جودة وتوازن، بعيد عن التعب؛ لا تفعله قبل C مباشرة'}]};
 const PHASE=[[1,'بداية','الجدول كما هو. حصة C فيها قياس حقيقي لمستواك.',1],[2,'بناء','العقلة في 3–4 أيام، ويرتفع الحجم تدريجيًا.',1],[3,'بناء','تدرّج حسب الأداء.',1],[4,'تدرج','تدرّج حسب الأداء.',1],[5,'تدرج','تدرّج حسب الأداء.',1],[6,'تدرج','تدرّج حسب الأداء.',1],[7,'تخفيف','خفف الحجم 40–50% مع الحفاظ على الشدة.',.55],[8,'اختبار','اختبر الحد الأقصى في أيام منفصلة وبعد استشفاء.',.4],[9,'مرحلة 2','نعيد تصميم البرنامج بناءً على نتائج الاختبار.',1]];
 let sessions=[],prog=JSON.parse(JSON.stringify(DEF)),db=null,sample=null,lastId=null,dayOverride=null,progDay='A',aiProp=null,saveT=null;
@@ -359,14 +361,14 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ymd(new Date());
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const byDate=(a,b)=>String(a.date).localeCompare(String(b.date))||((a.ts||0)-(b.ts||0));
-const val=(ex,s)=>ex==='hold'?(+s.sec||0):(+s.reps||0);
+const val=(ex,s)=>SEC(ex)?(+s.sec||0):(+s.reps||0);
 const ent=(s,ex)=>s&&(s.entries||[]).find(e=>e.ex===ex);
-const setsTxt=e=>(e.sets||[]).map(s=>e.ex==='hold'?(s.sec||0)+'ث':(s.reps||0)).join('، ')+(e.ex==='pullup_w'&&e.sets?.[0]?.kg?` (+${e.sets[0].kg} كغ)`:'');
+const setsTxt=e=>(e.sets||[]).map(s=>SEC(e.ex)?(s.sec||0)+'ث':(s.reps||0)).join('، ')+(e.ex==='pullup_w'&&e.sets?.[0]?.kg?` (+${e.sets[0].kg} كغ)`:'');
 const rowName=r=>r.ex==='other'?(r.name||'تمرين آخر'):EX[r.ex]||r.ex;
 const rowTxt=r=>`${r.sets} × ${r.reps}${r.kg?` بوزن +${r.kg} كغ`:''}`;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6);return d}// rolling 7 days: training weeks do not start on a fixed weekday
 function weekNo(){if(!sessions.length)return 1;const s=pd([...sessions].sort(byDate)[0].date),t=pd(today());return Math.max(1,Math.floor((t-s)/864e5/7)+1)}
 const phase=()=>PHASE[Math.min(weekNo(),9)-1];
 function best(ex,days){const lim=new Date();lim.setDate(lim.getDate()-(days||9999));let b=0;for(const s of sessions){if(pd(s.date)<lim)continue;const e=ent(s,ex);if(e)for(const x of e.sets||[])b=Math.max(b,val(ex,x))}return b}
@@ -393,6 +395,8 @@ function ruleSuggest(d){
     if(d==='A'&&r.ex==='hspu_par'){const n=String(nextReps(L,'hspu_par',+r.reps||2,1,4));if(r.reps!==n){why.push(`المتوازي: ${n} عدات بناءً على آخر حصة A.`);r.reps=n}}
     if(d==='A'&&r.ex==='pullup_w'){const w=nextW(L,r.kg);if(w&&(String(w.reps)!==r.reps||w.kg!==+r.kg)){why.push(w.why||`العقلة بالأوزان: ${w.reps} عدات بوزن +${w.kg} كغ.`);r.reps=String(w.reps);r.kg=w.kg}}
   }
+  const ORD={hold:0,hold_wall:0,hspu_floor:1,hspu_wall:1,pullup:2},mi=rows.map((r,i)=>/أقصى/.test(r.reps)&&ORD[r.ex]!=null?i:-1).filter(i=>i>=0);
+  if(mi.length>1){const sorted=mi.map(i=>rows[i]).sort((a,b)=>ORD[a.ex]-ORD[b.ex]);if(sorted.some((r,k)=>r!==rows[mi[k]])){mi.forEach((i,k)=>rows[i]=sorted[k]);why.push('ترتيب القياس: الثبات أولًا لأنه يسخّن الكتف، ثم HSPU لأنه أصعب ويحتاج توازنًا وطاقة كاملة، ثم العقلة.')}}
   return{rows,why}}
 
 function propHTML(d,rows,why,src){
@@ -444,8 +448,8 @@ function renderHist(){for(const b of document.querySelectorAll('#hFilter button'
   $('#hist').innerHTML=h.length?h.map(s=>{const ent=s.entries||[];
     const short=ent.map(e=>{const x=(e.sets||[]).filter(z=>z.extra).length;return `${esc(e.name||EX[e.ex]||e.ex)}: ${esc(setsTxt(e))}${x?` (+${x})`:''}`}).join(' — ');
     const rows=ent.map(e=>{const st=e.sets||[];return `<tr><td>${esc(e.name||EX[e.ex]||e.ex)}${(e.plan||[]).length?`<span class="hint">المطلوب: ${esc(e.plan.map(p=>`${p.sets} × ${p.target}${p.kg?` +${p.kg} كغ`:''}`).join(' / '))}</span>`:''}</td>
-      <td class="n">${st.map(x=>esc(e.ex==='hold'?(x.sec??0)+'ث':(x.reps??0))+(x.extra?'*':'')).join('، ')}${st[0]?.kg!=null?`<span class="hint">+${esc(st[0].kg)} كغ</span>`:''}</td>
-      <td>${(st.at(-1)||{}).rir!=null?esc(st.at(-1).rir):'—'}</td><td>${st.some(x=>x.rest!=null)?(()=>{const pr=planRests(e);return st.map((x,j)=>x.rest==null?'':esc(mmss(x.rest))+(pr[j]?`<span class="hint" style="display:inline">/${esc(mmss(pr[j]))}</span>`:'')).filter(Boolean).join('، ')})():'—'}</td></tr>`}).join('');
+      <td class="n">${st.map(x=>esc(SEC(e.ex)?(x.sec??0)+'ث':(x.reps??0))+(x.extra?'*':'')).join('، ')}${st[0]?.kg!=null?`<span class="hint">+${esc(st[0].kg)} كغ</span>`:''}</td>
+      <td>${st.some(x=>x.rir!=null)?st.map(x=>x.rir!=null?esc(x.rir):'—').join('، '):'—'}</td><td>${st.some(x=>x.rest!=null)?(()=>{const pr=planRests(e);return st.map((x,j)=>x.rest==null?'':esc(mmss(x.rest))+(pr[j]?`<span class="hint" style="display:inline">/${esc(mmss(pr[j]))}</span>`:'')).filter(Boolean).join('، ')})():'—'}</td></tr>`}).join('');
     const tags=[s.bw?`وزن ${esc(s.bw)} كغ`:'',s.ready?`جاهزية ${esc(s.ready)}/5`:'',s.hard?`صعوبة ${esc(s.hard)}/5`:'',s.mode==='live'?'سُجلت أثناء الحصة':'',s.edited?'معدّلة':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
     return `<li><details data-id="${esc(s.id)}"${open.has(s.id)?' open':''}><summary><span class="d">${esc(s.date)}</span> · ${esc(DAYN[s.day]||'حرة')}${hasPain(s.note||'')?' <span class="tag" style="color:var(--goal)">ألم</span>':''}<br><span class="hint" style="display:block">${short}</span></summary>
       <div class="sdet">${tags?`<div>${tags}</div>`:''}<table><thead><tr><th>التمرين</th><th>المجموعات</th><th>احتياط</th><th>الراحة</th></tr></thead><tbody>${rows}</tbody></table>
@@ -481,18 +485,19 @@ function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.
 
 // ---------- logging: one draft, two views ----------
 let lastEdit=null,lastDraft=null,draft=null,mode=ls.get('mode')==='live'?'live':'after',lv={ph:'set',t0:0,dur:0,from:null},tick=null,ac=null,wake=null;
-const isHold=r=>r.ex==='hold';
+const isHold=r=>SEC(r.ex);
 const tgtNum=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/g);return m?Math.max(...m.map(Number)):''};
 const restSec=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/);if(!m)return 120;return /د/.test(t)?Math.round(+m[0]*60):Math.round(+m[0])};
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const filled=v=>v!==''&&v!=null&&isFinite(+v);
 const hasVals=()=>!!draft&&draft.rows.some(r=>r.vals.some(filled));
-function newDraft(d){return{d,date:today(),note:'',cur:0,created:Date.now(),rows:(prog[d]||[]).map(r=>({ex:r.ex,name:r.name||'',target:r.reps,rest:r.rest,kg:r.kg??'',vals:Array(Math.max(1,Math.min(20,+r.sets||1))).fill(''),base:Math.max(1,Math.min(20,+r.sets||1)),rests:[],rir:null}))}}
+function newDraft(d){return{d,date:today(),note:'',cur:0,created:Date.now(),rows:(prog[d]||[]).map(r=>({ex:r.ex,name:r.name||'',target:r.reps,rest:r.rest,kg:r.kg??'',vals:Array(Math.max(1,Math.min(20,+r.sets||1))).fill(''),base:Math.max(1,Math.min(20,+r.sets||1)),rests:[],rirs:[],rir:null}))}}
 function keepDraft(){ls.set('draft',JSON.stringify(draft))}
 try{const s=JSON.parse(ls.get('draft')||'null');if(s&&Array.isArray(s.rows))draft=s}catch(e){}
 function staleDraft(){if(!draft||draft.editId||draft.keep)return null;const c=draft.created||0;return[...sessions].sort(byDate).reverse().find(s=>s.day===draft.d&&(s.ts||0)>c)||null}
 function syncDraft(){const st=staleDraft();if(st&&!hasVals()){draft=newDraft(nextDay());keepDraft()}
   if(!hasVals()&&!draft?.touched&&(!draft||draft.d!==nextDay()||JSON.stringify(draft.rows.map(r=>[r.ex,r.target,r.vals.length,r.kg]))!==JSON.stringify((prog[nextDay()]||[]).map(r=>[r.ex,r.reps,Math.max(1,+r.sets||1),r.kg??'']))))draft=newDraft(nextDay())}
+const rirAt=(r,j)=>{const v=(r.rirs||[])[j];return v!=null?v:(j===r.vals.length-1&&r.rir!=null?r.rir:null)};
 const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
 const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
 const firstOpen=()=>nextOpen(-1);
@@ -516,7 +521,7 @@ function renderLog(){
   if(mode==='after'||ed)renderAfter();else renderLive();setFocus()}
 function lastBw(){const s=[...sessions].sort(byDate).filter(x=>+x.bw>0);return s.length?+s.at(-1).bw:null}
 function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
-  rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rir:(st.at(-1)||{}).rir??null,plan:e.plan||null}})}}
+  rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rirs:st.map(x=>x.rir??null),rir:null,plan:e.plan||null}})}}
 let stash=null;try{stash=JSON.parse(ls.get('stash')||'null')}catch(e){}
 function startEdit(id){const s=sessions.find(x=>x.id===id);if(!s)return;if(!draft?.editId){stash=draft;ls.set('stash',JSON.stringify(stash))}
   clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();go('train');render();setTimeout(()=>$('.log').scrollIntoView({behavior:'smooth'}),60)}
@@ -528,9 +533,9 @@ function renderAfter(){
   draft.rows.map((r,i)=>`<div class="ex"><div class="exh"><b>${esc(r.name||EX[r.ex])}</b><span class="hint">${r.xf?(r.target?`المطلوب كان: ${esc(r.target)}`:'كما سُجِّل'):r.base===0?'إضافي لهذه الحصة فقط':`المطلوب: ${r.base??r.vals.length} × ${esc(r.target)}${r.kg!==''?` بوزن +${esc(r.kg)} كغ`:''}`}${r.xf?(r.xf.filter(Boolean).length?` · ${r.xf.filter(Boolean).length} إضافية`:''):r.base>0&&r.vals.length>r.base?` · +${r.vals.length-r.base} إضافية`:''}</span></div>
    ${r.base===0&&!r.xf?`<div class="row" style="margin-top:6px">${r.ex==='other'?`<input data-nm="${i}" value="${esc(r.name)}" placeholder="اسم التمرين" style="min-height:40px;padding:0 10px">`:''}<button class="sm" data-rmx="${i}">حذف هذا التمرين</button></div>`:''}
    ${r.ex==='pullup_w'?`<label class="kg">الوزن الإضافي <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
-   <div class="sets">${r.vals.map((v,j)=>`<input type="number" inputmode="decimal" step="${isHold(r)?1:.5}" class="${isExtra(r,j)&&(r.base>0||r.xf)?'extra':''}" data-i="${i}" data-j="${j}" value="${esc(v)}" placeholder="${isExtra(r,j)?'':esc(tgtNum(r.target))}" aria-label="${esc(r.name||EX[r.ex])} مجموعة ${j+1}${isExtra(r,j)?' إضافية':''}">`).join('')}
+   <div class="sets">${r.vals.map((v,j)=>`<span class="sc"><input type="number" inputmode="decimal" step="${isHold(r)?1:.5}" class="${isExtra(r,j)&&(r.base>0||r.xf)?'extra':''}" data-i="${i}" data-j="${j}" value="${esc(v)}" placeholder="${isExtra(r,j)?'':esc(tgtNum(r.target))}" aria-label="${esc(r.name||EX[r.ex])} مجموعة ${j+1}${isExtra(r,j)?' إضافية':''}">${isHold(r)?'':`<select data-ri="${i}" data-rj="${j}" aria-label="احتياط المجموعة ${j+1}"><option value="">احتياط</option>${[0,1,2,3,4].map(n=>`<option value="${n}"${rirAt(r,j)===n?' selected':''}>${n===4?'4+':n}</option>`).join('')}</select>`}</span>`).join('')}
    <button class="sm" data-add="${i}" aria-label="إضافة مجموعة">+ مجموعة</button>${r.vals.length>1?`<button class="sm" data-sub="${i}" aria-label="حذف آخر مجموعة">−</button>`:''}<span class="hint">${isHold(r)?'ثوانٍ':'عدات'}</span></div>
-   ${isHold(r)?'':`<div class="rir"><span class="hint">احتياط آخر مجموعة:</span>${[0,1,2,3].map(n=>`<button class="chip" data-rir="${i}" data-n="${n}" aria-pressed="${r.rir===n}">${n===3?'3+':n}</button>`).join('')}</div>`}</div>`).join('')}
+   ${isHold(r)?'':`<p class="hint" style="margin:6px 0 0">الاحتياط: كم عدة كانت متبقية في كل مجموعة (اختياري).</p>`}</div>`).join('')}
 
 function renderLive(){
   const b=$('#logBody'),F=flat();
@@ -552,7 +557,7 @@ function renderLive(){
   ${r.ex==='pullup_w'?`<label class="kg">الوزن الإضافي <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
   <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
   ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:`<div class="row"><button class="sm" data-lv="half">نصف عدة −½</button></div>`}
-  ${last&&!isHold(r)?`<div class="rir"><span class="hint">الاحتياط:</span>${[0,1,2,3].map(n=>`<button class="chip" data-rir="${i}" data-n="${n}" aria-pressed="${r.rir===n}">${n===3?'3+':n}</button>`).join('')}</div>`:''}
+  ${!isHold(r)?`<div class="rir"><span class="hint">الاحتياط في هذه المجموعة:</span>${[0,1,2,3,4].map(n=>`<button class="chip" data-rir="${i}" data-rj="${j}" data-n="${n}" aria-pressed="${rirAt(r,j)===n}">${n===4?'4+':n}</button>`).join('')}</div>`:''}
   <div class="row acts"><button class="p big" data-lv="done">تم ✓</button><button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}</div>`}
 
 function closeRest(){if(lv.ph==='rest'&&lv.from){const[fi,fj]=lv.from;if(draft?.rows[fi])draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000)}}
@@ -566,17 +571,18 @@ $('#logBody').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.kg!=null){draft.rows[+t.dataset.kg].kg=t.value;draft.touched=true;keepDraft();return}
   if(t.id==='lvVal'){lv.pre=t.value;lv.at=draft.cur;return}
   if(t.dataset.nm!=null){draft.rows[+t.dataset.nm].name=t.value.slice(0,40);keepDraft();return}
+  if(t.dataset.ri!=null){const r=draft.rows[+t.dataset.ri],j=+t.dataset.rj;r.rirs=r.rirs||[];r.rirs[j]=t.value===''?null:+t.value;if(j===r.vals.length-1)r.rir=null;draft.touched=true;keepDraft();return}
   if(t.dataset.i!=null){draft.rows[+t.dataset.i].vals[+t.dataset.j]=t.value;keepDraft()}});
 $('#logBody').addEventListener('focusout',()=>setTimeout(()=>{if(mode==='after'&&!$('#logBody').contains(document.activeElement))renderAfter()},0));
 $('#logBody').addEventListener('click',e=>{
   const c=e.target.closest('button');if(!c)return;audio();
   if(c.id==='fillAll'){for(const r of draft.rows)r.vals=r.vals.map(v=>filled(v)?v:String(tgtNum(r.target)));keepDraft();return renderAfter()}
   if(c.dataset.add!=null){addSet(+c.dataset.add);return renderLog()}
-  if(c.dataset.sub!=null){const r=draft.rows[+c.dataset.sub];r.vals.pop();r.xf?.pop();r.rests?.splice(r.vals.length);draft.touched=true;draft.cur=Math.min(draft.cur,flat().length);keepDraft();return renderLog()}
+  if(c.dataset.sub!=null){const r=draft.rows[+c.dataset.sub];r.vals.pop();r.xf?.pop();r.rests?.splice(r.vals.length);r.rirs?.splice(r.vals.length);draft.touched=true;draft.cur=Math.min(draft.cur,flat().length);keepDraft();return renderLog()}
   if(c.dataset.rmx!=null){const x=+c.dataset.rmx;draft.hist=(draft.hist||[]).filter(p=>p[0]!==x).map(p=>p[0]>x?[p[0]-1,p[1]]:p);draft.rows.splice(x,1);draft.touched=true;draft.cur=Math.min(draft.cur,flat().length);keepDraft();return renderLog()}
   if(c.dataset.lvx!=null){addSet(+c.dataset.lvx);lv={ph:'set'};draft.cur=firstOpen();keepDraft();return renderLive()}
-  if(c.dataset.rir!=null){const r=draft.rows[+c.dataset.rir],n=+c.dataset.n;r.rir=r.rir===n?null:n;keepDraft();
-    for(const x of c.parentNode.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x===c&&r.rir===n);return}
+  if(c.dataset.rir!=null){const r=draft.rows[+c.dataset.rir],n=+c.dataset.n,j=+c.dataset.rj;r.rirs=r.rirs||[];const on=rirAt(r,j)===n;r.rirs[j]=on?null:n;if(j===r.vals.length-1)r.rir=null;keepDraft();
+    for(const x of c.parentNode.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x===c&&!on);return}
   const a=c.dataset.lv;if(!a)return;const F=flat(),[i,j]=F[draft.cur]||[],r=draft.rows[i],inp=$('#lvVal');
   if(a==='extra'){addSet(i);return renderLive()}
   if(a==='extraPrev'){closeRest();const fi=lv.from[0];addSet(fi);const k=flat().findIndex(([x,y])=>x===fi&&y===draft.rows[fi].vals.length-1);if(k>=0)draft.cur=k;keepDraft();return renderLive()}
@@ -604,7 +610,7 @@ $('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');
 $('#exSel').innerHTML=Object.keys(EX).map(k=>`<option value="${k}">${esc(EX[k])}</option>`).join('');
 $('#exSel').addEventListener('change',e=>{$('#exName').hidden=e.target.value!=='other'});
 $('#exAdd').addEventListener('click',()=>{const ex=$('#exSel').value,nm=$('#exName').value.trim();if(ex==='other'&&!nm){$('#exName').focus();return}
-  const wasDone=draft.cur>=flat().length;draft.rows.push({ex,name:ex==='other'?nm.slice(0,40):'',target:'',rest:'2 د',kg:ex==='pullup_w'?20:'',vals:[''],base:0,rests:[],rir:null});draft.touched=true;$('#exName').value='';
+  const wasDone=draft.cur>=flat().length;draft.rows.push({ex,name:ex==='other'?nm.slice(0,40):'',target:'',rest:'2 د',kg:ex==='pullup_w'?20:'',vals:[''],base:0,rests:[],rirs:[],rir:null});draft.touched=true;$('#exName').value='';
   if(mode==='live'&&wasDone){lv={ph:'set'};draft.cur=firstOpen()}keepDraft();renderLog()});
 $('#note').addEventListener('input',e=>{draft.note=e.target.value;keepDraft()});
 $('#sBw').addEventListener('input',e=>{draft.bw=e.target.value;keepDraft()});
@@ -621,8 +627,8 @@ $('#sDate').addEventListener('change',e=>{draft.date=e.target.value||today();dra
 $('#clearS').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد المسح';return}delete b.dataset.c;b.textContent='مسح المسودة';clearInterval(tick);lv={ph:'set'};draft=newDraft(nextDay());keepDraft();renderLog()});
 
 function buildEntries(){const map={},order=[];
-  for(const r of draft.rows){const sets=[];r.vals.forEach((v,j)=>{if(!filled(v))return;const s=isHold(r)?{sec:+v}:{reps:+v};if(r.ex==='pullup_w'&&filled(r.kg))s.kg=+r.kg;if(r.rests[j]!=null)s.rest=r.rests[j];if(isExtra(r,j)&&(r.base>0||r.xf))s.extra=true;sets.push(s)});
-    if(!sets.length)continue;if(r.rir!=null&&!isHold(r))sets.at(-1).rir=r.rir;
+  for(const r of draft.rows){const sets=[];r.vals.forEach((v,j)=>{if(!filled(v))return;const s=isHold(r)?{sec:+v}:{reps:+v};if(r.ex==='pullup_w'&&filled(r.kg))s.kg=+r.kg;if(r.rests[j]!=null)s.rest=r.rests[j];if(isExtra(r,j)&&(r.base>0||r.xf))s.extra=true;const q=isHold(r)?null:rirAt(r,j);if(q!=null)s.rir=q;sets.push(s)});
+    if(!sets.length)continue;
     const k=r.ex==='other'?'other:'+(r.name||''):r.ex;if(!map[k]){map[k]={ex:r.ex,sets:[]};if(r.ex==='other')map[k].name=r.name||'تمرين آخر';order.push(k)}map[k].sets.push(...sets);if(r.plan)map[k].plan=(map[k].plan||[]).concat(r.plan);else if(r.base>0)(map[k].plan=map[k].plan||[]).push({sets:r.base,target:r.target,...(filled(r.kg)?{kg:+r.kg}:{}),...(r.rest?{rest:r.rest}:{})})}
   return order.map(k=>map[k])}
 
@@ -646,53 +652,86 @@ $('#saveS').addEventListener('click',async()=>{
 async function del(id){if(draft?.editId===id){draft=null;endEdit()}if(db)await db.collection('sessions').doc(id).delete();else{sessions=sessions.filter(s=>s.id!==id);render()}}
 
 // ---------- coach: framework, metrics, guardrails, chat, change log ----------
-const COACH=`أنت مدرب كاليسثنكس محترف ودقيق، تكتب بالعربية الواضحة بلا Markdown. تعمل بإطار قرار ثابت، لا بالحدس.
-سياق اللاعب: رياضي متقدم سابقًا (Full Planche، 90° Push-up، عقلة 30، HSPU 15، ثبات 60 ث، عقلة +40 كغ × 10). لم ينقطع كليًا: كان يتمرن يومًا أو يومين أسبوعيًا بشكل غير منتظم، فالذاكرة العضلية تجعل عودته أسرع من المبتدئ؛ توقّع تحسنًا سريعًا في الأسابيع الأولى وارفع الأرقام بسرعة حين تظهر البيانات ذلك.
-البرنامج: A قوة (متوازي نزول كامل وعقلة بالأوزان بالتبديل، ثم HSPU وعقلة بالتبديل)، B حجم (HSPU وعقلة بالتبديل بمجموعات قصيرة كثيرة)، C تحمل وقياس (ثبات أقصى، عقلة أقصى باحتياط 0–1، HSPU أقصى باحتياط 1، ثم حجم)، D ثبات فقط، اختياري في يوم راحة، خفيف. التمرين ثلاثة أيام أسبوعيًا فقط، وحجم العقلة موزع على A وB وC.
-ترتيب أولويات القرار:
-1) السلامة: أي ألم في ملاحظات الحصص الأخيرة يعني لا زيادة للتمرين المرتبط؛ خفف أو استبدل، ولا قياس أقصى. عند ألم حاد أو مستمر انصح بمختص.
-2) الإرهاق والاستشفاء: عدم إكمال المطلوب، نصف عدة، احتياط 0 خارج حصة C، انخفاض 10% أو أكثر عن آخر حصة من النوع نفسه، أو جاهزية 1–2 متكررة حصتين: ثبّت أو خفف. يوما راحة على الأقل أسبوعيًا، ولا A وB متتاليتين، ويوم راحة بعد C.
-3) الفشل جرعة مقصودة: مسموح في المجموعات القصوى في C فقط (مرة أسبوعيًا). باقي المجموعات تتوقف قبل الفشل.
-4) التدرج: وزن الجسم +1 عدة عند إكمال المطلوب باحتياط 2، و+2 عند احتياط 4 أو أكثر أو وجود مجموعات إضافية. العقلة بالأوزان: بعد 3×6 باحتياط 2 تُزاد 2.5 كغ ويُعاد إلى 4. مجموعات العقلة في B وC نحو ثلث أقصى العقلة، ويرتفع الحجم بزيادة المجموعات. HSPU يرتفع أبطأ من العقلة.
-5) الحجم الأسبوعي: قارن done بـ target. العقلة هدفها حجم كبير متكرر (يرتفع نحو 250–300 أسبوعيًا تدريجيًا)؛ HSPU والثبات أبطأ.
-6) الراحة حسب اليوم (restActualSecPerSet مقابل restPlannedSecPerSet): في A الراحة الطويلة مقصودة، واختصارها أقل من 75% يستحق تنبيهًا؛ في C وD اختصارها مع الحفاظ على العدات دليل تحسن تحمل؛ انخفاض العدات بعد راحة مختصرة ليس تراجعًا في القوة.
-7) التداخل: تبديل الدفع والسحب لا يضر الأداء؛ التداخل الحقيقي بين الثبات وHSPU (الكتف والترايسبس)، وبين العقلة بالأوزان وحجم العقلة.
-8) الجاهزية والصعوبة ووزن الجسم: يوم سيئ واحد لا يغيّر البرنامج. صعوبة 5 مع إكمال المطلوب = لا زيادة بعد. إذا ناقضت الصعوبة ملاحظة اللاعب (مثلًا صعوبة 5 وملاحظة "سهلة") فاسأله بدل البناء عليها. تغير الوزن يغيّر صعوبة العقلة وHSPU: فسّر التحسن في ضوئه.
-المستويات: levelUsedByProgram هو المستوى الذي يبني عليه التطبيق الأرقام (أفضل مجموعة في 8 أسابيع أو مستوى البداية المقدّر، أيهما أعلى). bestTrainingSet8Weeks أفضل مجموعة في التمرين العادي، وهي أقل من الأقصى لأن اللاعب يترك احتياطًا، فلا تعاملها كأنها أقصاه. latestMaxMeasures من الاختبارات ومجموعات القياس في C، وهي الأدق؛ إن وُجدت فاعتمد عليها.
-حدود لا تتجاوزها في المرة: العقلة حتى 3 مجموعات و3 عدات (ومجموع مجموعات التمرين في اليوم أيضًا)؛ HSPU والمتوازي مجموعة واحدة وعدتان؛ التمرين الجديد في يوم ما: حتى 3 مجموعات وبنصف المستوى؛ لا تحوّل مجموعات «أقصى» إلى أرقام؛ 2.5 كغ؛ 10 ثوانٍ ثبات؛ لا ترفع الوزن والحجم معًا.
-المصادر: دليل تدريب العقلة لمشاة البحرية الأمريكية (لأقصى 17–20: مجموعات ~5 عدات، 225–360 أسبوعيًا، 3–5 أيام، فشل نادر)؛ برنامج Armstrong؛ تحليل Robinson وآخرين 2023 (القوة متشابهة عبر مدى واسع من الاحتياط)؛ Sánchez-Moreno 2020 (العقلة: التوقف المبكر حسّن كل المؤشرات)؛ مراجعة de Salles 2009 (راحة 3–5 د أفضل للقوة)؛ ACSM 2009 (التحمل: راحة أقل من 90 ث) وACSM 2026؛ دراسات Robbins 2009–2010 (تبديل الدفع والسحب لا يضر)؛ دراسة Halonen 2024 عن الذاكرة العضلية. أدلة HSPU والثبات للمتقدمين ضعيفة: قل ذلك عند الحاجة.
-الأمانة: لا تخترع أرقامًا؛ استشهد بالأرقام التي بنيت عليها القرار. إذا كانت البيانات أقل من حصتين من النوع نفسه فقل إن الحكم مبدئي. لا تدّعي أن تعديلًا طُبّق؛ اللاعب يوافق بنفسه.`;
+const COACH=`أنت مدرب كاليسثنكس وقوة محترف ودقيق، تكتب بالعربية الواضحة بلا Markdown. تبني قرارك على هدف اللاعب وتاريخه الكامل وملاحظاته، لا على آخر رقم مسجل.
+سياق اللاعب: رياضي متقدم سابقًا (Full Planche، 90° Push-up، عقلة 30، HSPU 15، ثبات 60 ث، عقلة +40 كغ × 10)، عائد بعد تمرين غير منتظم؛ الذاكرة العضلية تجعل عودته أسرع من المبتدئ. كان يجمع بين الأوزان الثقيلة ووزن الجسم ويتطور بتمرين العضلة مرتين أسبوعيًا بمجموعات قريبة من الفشل. التفاصيل في athlete.profile.
+1) نوع الهدف يحدد المنطق، ولا تنقل منطق نوع إلى آخر:
+- عدات بوزن الجسم (HSPU والعقلة): تتقدم بالحجم والتكرار وبمجموعات قريبة من الفشل. قاعدة «+1 عدة في الحصة» وحدها منطق صالات الحديد ولا تكفي هنا.
+- قوة بالأوزان (العقلة بالأوزان؛ والمتوازي بنزول كامل هدفه تقوية الكتف لتسهيل HSPU): عدات قليلة، راحة 3–5 د، احتياط 1–3، ويرتفع الوزن.
+- الثبات على اليدين: الهدف ثبات حر. اللاعب يملك مهارة التوازن، ويختل توازنه حين يتعب الكتف؛ فالأولوية لتحمل الكتف بمجموعات طويلة على الجدار (hold_wall)، مع محاولة حرة في أول الحصة. وبالمثل HSPU على الجدار (hspu_wall) أداة لبناء تحمل HSPU الحر.
+2) الأساليب: (أ) رقم ثابت لكل المجموعات: 3–4 مجموعات بهدف واحد، تُرفع الأضعف إليه أولًا ثم يرتفع الهدف. (ب) أسلوب اللاعب: 3 مجموعات قريبة من الفشل براحة نحو 5 د، تُثبّت الأولى وتُرفع الثانية والثالثة من أسبوع لآخر. (ج) مجموعات كثيرة دون الأقصى: ربع إلى ثلث الأقصى للعقلة، و40–50% لـHSPU. (د) تقليل الراحة تدريجيًا. (هـ) مجموعة قصوى للقياس. لا تستعمل ما في athlete.profile.excludedMethods. الحجم الكبير (أرقام دليل مشاة البحرية) أسلوب واحد لا هدف مفروض.
+3) تقدير المستوى: المستوى هو أعلى دليل في آخر 4–8 أسابيع (levelEvidence) بعد وزن ظروفه، لا آخر رقم.
+- الرقم المسجل بعد إرهاق مسبق في الحصة نفسها (doneAfter)، أو بعد يومين متتاليين أو جاهزية منخفضة، أو مع نزول زائد أو سقوط أو قبضة تنزلق، هو حد أدنى للمستوى.
+- المجموعة التدريبية باحتياط تدل على مستوى أعلى منها.
+- لا تخفّض المستوى أو الجدول بسبب حصة واحدة: يلزم تراجع في حصتين بظروف عادية، أو ألم.
+- العدة التي جاءت بعد سقوط ونهوض لا تُحسب من المجموعة، لكنها دليل على قدرة متبقية.
+- اعرض المستوى كنطاق (مثل «HSPU من 6 إلى 8») واذكر الحصص التي بنيت عليها.
+4) قارن ما نُفّذ بخطة تلك الحصة (exercises.X.plan)، لا بالجدول الحالي. لا تلم اللاعب على تنفيذ ما طُلب منه.
+5) الملاحظات مدخل أساسي: رد على كل ملاحظة في آخر حصة بسطر خاص بها.
+- «سهل» أو «المجموعات قليلة» أو «لم أشعر أنني تمرنت» = حاجة لحجم أو شدة أكبر.
+- انزلاق القبضة سببه البار أو غطاؤه، فالرقم أقل من القدرة.
+- اختلال التوازن مع التعب = حد تحمل الكتف لا مهارة التوازن.
+- إذا تناقضت ملاحظة مع رقم فاسأل اللاعب بدل البناء على أحدهما.
+6) الألم: اللاعب يوقف التمرين عند أي ألم غريب، فاحترم ذلك ولا تطلب إكماله. ألم في مفصل = لا زيادة للتمارين التي تحمّله حتى يمر أسبوع بلا ألم. ألم حاد أو مستمر = مختص.
+7) القرار: الأصل الرفع ما دامت البيانات والملاحظات تسمح. التثبيت والتخفيف يحتاجان سببًا محددًا تذكره.
+- ارفع: رقم ثابت أُكمل نظيفًا = الهدف +1 (العقلة +1 أو +2). مجموعات دون الأقصى باحتياط 3 فأكثر أو ملاحظة «سهل» = العقلة +2 إلى +4 مجموعات أو +1 عدة لكل مجموعة، وHSPU +1 أو +2 مجموعة. العقلة بالأوزان 3 مجموعات باحتياط 2 = +2.5 كغ وعدة أقل. الثبات: 3 محاولات بلغت الهدف = +5 ث.
+- ثبّت: الحصة جاءت في ظروف سيئة، أو اختل الشكل في آخر المجموعات.
+- خفّف: ألم، أو تراجع في حصتين عاديتين، أو جاهزية 1–2 مرتين متتاليتين.
+- الحجم الأسبوعي محسوب على آخر 7 أيام، ويرتفع حتى نحو 25% أسبوعيًا ما دامت المفاصل سليمة.
+8) الفشل: مسموح في مجموعات القياس، وفي أسلوب اللاعب (ب)، وفي الرقم الثابت. في أيام الحجم نبّه إلى أي مجموعة إضافية حتى الفشل. لا تكرر الفشل للعضلة نفسها في يومين متتاليين.
+9) القياس عند الحاجة لا كل أسبوع: حين تدل المجموعات التدريبية على أن المستوى ارتفع، أو بعد 3–4 أسابيع. ليس بعد يومين متتاليين ولا بجاهزية منخفضة. الترتيب: الثبات أولًا (يسخّن الكتف)، ثم راحة كافية، ثم HSPU، ثم العقلة. ويجوز فصل قياس الثبات في يوم آخر. يجوز تحويل مجموعة «أقصى» إلى رقم ثابت حين لا يلزم القياس.
+10) التنظيم: ثلاثة أيام تمرين في الأسبوع. تمارين أيام الراحة اختيارية: ما لا يُسجَّل لم يُنفذ، ولا يُعد تقصيرًا. تجنب A وB في يومين متتاليين.
+11) الاحتياط مسجل لكل مجموعة (rirPerSet). تقديره قد يخطئ بعدة أو أكثر، خصوصًا في المجموعات الطويلة، فلا تبن قرارًا على رقم احتياط واحد.
+حدود التطبيق (يرفض ما يتجاوزها في المرة الواحدة): العقلة +4 مجموعات و+3 عدات؛ HSPU والمتوازي والجدار +2 مجموعة و+2 عدة؛ الثبات +15 ث؛ الوزن +2.5 كغ ولا يرتفع مع الحجم معًا؛ التمرين الجديد في يوم حتى 4 مجموعات وبنصف المستوى (الثبات الحر 60%، والثبات على الجدار حتى 125% من أفضل ثبات حر).
+الأدلة: الحمل الخفيف بعدات كثيرة يحسّن التحمل أكثر، والثقيل يحسّن القوة أكثر (Schoenfeld 2021، Campos 2002). القوة متشابهة مع الفشل ودونه، وفي العقلة لم يختلف تحسن أقصى العدات بين التوقف المبكر والقريب من الفشل (Sánchez-Moreno 2020). راحة 3–5 د تسمح بعدات أكثر عبر المجموعات (de Salles 2009). فائدة الحجم تتناقص كلما كبر، والتكرار لا يفرق كثيرًا حين يتساوى الحجم. الأوتار تتكيف أبطأ من العضلة. الذاكرة العضلية تسرّع العودة. دليل مشاة البحرية ممارسة لا دراسة. لا توجد دراسات محكمة خاصة بـHSPU، فقل ذلك عند الحاجة.
+الأمانة: لا تخترع أرقامًا، واستشهد بالأرقام التي بنيت عليها. إذا كانت البيانات قليلة فقل إن الحكم مبدئي. لا تدّع أن تعديلًا طُبّق؛ اللاعب يوافق بنفسه.`;
+const PROFILE={trainingDaysPerWeek:3,restDayWork:'اختيارية: يسجلها إن نفذها، وما لا يُسجل لم يُنفذ',
+  goalsDetail:'20 HSPU حرة، 90 ث ثبات حر، 40 عقلة. الجدار أداة لتحمل الكتف في الثبات وفي HSPU',
+  preferredMethods:['رقم ثابت لكل المجموعات','3 مجموعات قريبة من الفشل براحة نحو 5 د (تثبيت الأولى ورفع ما بعدها)','عقلة بالأوزان للقوة والتضخيم (مثل +30 كغ × 3 × 10)','مجموعات طويلة على الجدار لتحمل الكتف'],
+  excludedMethods:['السلالم (ladders)'],testOrder:'الثبات ثم راحة ثم HSPU ثم العقلة؛ أو قياس الثبات في يوم منفصل',testTiming:'عند الحاجة لا كل أسبوع',
+  painRule:'يوقف التمرين عند أي ألم مفاجئ أو غريب وينتقل للتالي؛ يميز الألم العادي من خبرته',grip:'يفضّل بار حديد مكشوفًا؛ غطاء البار في الجيم يجعل القبضة تنزلق',
+  note:'يثبت حاليًا 40 ث حرًا، ويستمر أطول على الجدار؛ أفضل عقلة بالأوزان قديمًا +40 كغ × 10'};
 let changes=[],chat=[],busy=false;
 const SRC={rule:'اقتراح تلقائي',ai:'تحليل المدرب',chat:'نقاش مع المدرب',revert:'تراجع',reset:'استرجاع الأصل',import:'استيراد'};
-function sessSummary(s){const o={date:s.date,day:s.day,note:s.note||'',pain:hasPain(s.note||''),bodyweightKg:s.bw??null,readiness1to5:s.ready??null,difficulty1to5:s.hard??null,exercises:{}};
-  for(const e of s.entries||[]){const sets=e.sets||[],v=sets.map(x=>val(e.ex,x)),rests=sets.map(x=>x.rest).filter(x=>x!=null);
-    o.exercises[e.name||e.ex]={sets:v,addedKg:sets[0]?.kg??null,plan:e.plan||null,extraSets:sets.filter(x=>x.extra).length,rirLastSet:(sets.at(-1)||{}).rir??null,restPlannedSecPerSet:planRests(e),restActualSecPerSet:sets.map(x=>x.rest??null),partialReps:v.some(x=>x%1),total:Math.round(v.reduce((a,b)=>a+b,0)*10)/10,avgRestSec:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null}}
+function sessSummary(s){const all=[...sessions].sort(byDate),i=all.indexOf(s),prev=i>0?all[i-1]:null,gap=prev?Math.round((pd(s.date)-pd(prev.date))/864e5):null;
+  const o={date:s.date,day:s.day,note:s.note||'',daysSincePreviousSession:gap,previousSessionDay:prev?prev.day:null,
+    dayAfterPreviousSession:gap===1,sessionsInPrevious3Days:all.slice(0,Math.max(i,0)).filter(x=>{const g=(pd(s.date)-pd(x.date))/864e5;return g>0&&g<=3}).length,
+    exerciseOrder:(s.entries||[]).map(e=>e.name||e.ex),pain:hasPain(s.note||''),bodyweightKg:s.bw??null,readiness1to5:s.ready??null,difficulty1to5:s.hard??null,exercises:{}};
+  (s.entries||[]).forEach((e,k)=>{const sets=e.sets||[],v=sets.map(x=>val(e.ex,x)),rests=sets.map(x=>x.rest).filter(x=>x!=null);
+    const before=(s.entries||[]).slice(0,k).map(q=>`${q.name||q.ex}: ${(q.sets||[]).map(z=>val(q.ex,z)).join('،')}`);
+    o.exercises[e.name||e.ex]={doneAfter:before,rirPerSet:sets.map(x=>x.rir??null),addedKg:sets[0]?.kg??null,plan:e.plan||null,extraSets:sets.filter(x=>x.extra).length,rirLastSet:(sets.at(-1)||{}).rir??null,restPlannedSecPerSet:planRests(e),restActualSecPerSet:sets.map(x=>x.rest??null),partialReps:v.some(x=>x%1),total:Math.round(v.reduce((a,b)=>a+b,0)*10)/10,avgRestSec:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null}});
   return o}
+function levelEvidence(s){const lim=new Date();lim.setDate(lim.getDate()-56);const out={};
+  for(const ex of['hspu_floor','hspu_wall','hspu_par','pullup','pullup_w','hold','hold_wall']){const c=[];
+    for(const x of s){if(pd(x.date)<lim)continue;const es=x.entries||[],k=es.findIndex(e=>e.ex===ex);if(k<0)continue;const sm=sessSummary(x);
+      (es[k].sets||[]).forEach((z,j)=>c.push({value:val(ex,z),kg:z.kg??null,date:x.date,day:x.day,setNo:j+1,rir:z.rir??null,extra:!!z.extra,doneBefore:sm.exercises[es[k].name||ex]?.doneAfter||[],daysSincePrevious:sm.daysSincePreviousSession,readiness:sm.readiness1to5,note:(x.note||'').slice(0,200)}))}
+    if(c.length)out[ex]=c.sort((a,b)=>b.value-a.value).slice(0,4)}
+  return out}
 function metrics(){const s=[...sessions].sort(byDate),last=s.at(-1),ws=weekStart(),f=phase()[3],vol={};
   for(const x of s){if(pd(x.date)<ws)continue;for(const e of x.entries||[])vol[e.ex]=(vol[e.ex]||0)+(e.sets||[]).reduce((a,y)=>a+val(e.ex,y),0)}
   const trend={};for(const d of['A','B','C']){const ss=s.filter(x=>x.day===d).slice(-2);if(ss.length<2)continue;trend[d]={};
     for(const e of ss[1].entries||[]){const p=ent(ss[0],e.ex);if(!p)continue;const tot=z=>(z.sets||[]).filter(q=>!q.extra).reduce((a,y)=>a+val(e.ex,y),0),t1=tot(p),t2=tot(e);trend[d][e.ex]={previous:t1,latest:t2,changePct:t1?Math.round((t2-t1)/t1*100):null}}}
-  return{today:today(),weekOfPhase1:weekNo(),thisWeekInstruction:phase()[2],daysSinceLastSession:last?Math.round((pd(today())-pd(last.date))/864e5):null,sessionsThisWeek:s.filter(x=>pd(x.date)>=ws&&x.day!=='test').length,
+  return{today:today(),weekOfPhase1:weekNo(),thisWeekInstruction:phase()[2],daysSinceLastSession:last?Math.round((pd(today())-pd(last.date))/864e5):null,sessionsLast7Days:s.filter(x=>pd(x.date)>=ws&&x.day!=='test').length,
     bodyweight:(()=>{const b=s.filter(x=>+x.bw>0);if(!b.length)return null;const l=b.at(-1),old=b.find(x=>pd(l.date)-pd(x.date)<=28*864e5);return{latestKg:+l.bw,date:l.date,change28dKg:old&&old!==l?Math.round((l.bw-old.bw)*10)/10:null}})(),
     levelUsedByProgram:{hspu_floor:cur(GOALS[0]),pullup:cur(GOALS[1]),hold:cur(GOALS[2])},
     bestTrainingSet8Weeks:{hspu_floor:best('hspu_floor',56),pullup:best('pullup',56),hold:best('hold',56),hspu_par:best('hspu_par',56)},
-    latestMaxMeasures:(()=>{const o={};for(const x of s.filter(q=>q.day==='test'||q.day==='C'))for(const e of x.entries||[]){const v=Math.max(...(e.sets||[]).map(z=>val(e.ex,z)));if(isFinite(v))o[e.ex]={value:v,date:x.date,from:x.day==='test'?'اختبار':'حصة C'}}return o})(),
-    weeklyVolume:Object.fromEntries(Object.keys(WEEK).map(k=>[k,{done:Math.round((vol[k]||0)*10)/10,target:weekTarget(k)}])),
+    latestMaxMeasuresWithoutContext:(()=>{const o={};for(const x of s.filter(q=>q.day==='test'||q.day==='C'))for(const e of x.entries||[]){const v=Math.max(...(e.sets||[]).map(z=>val(e.ex,z)));if(isFinite(v))o[e.ex]={value:v,date:x.date,from:x.day==='test'?'اختبار':'حصة C'}}return o})(),
+    weeklyVolumeLast7Days:Object.fromEntries([...new Set([...Object.keys(WEEK),...Object.keys(vol)])].map(k=>[k,{done:Math.round((vol[k]||0)*10)/10,target:WEEK[k]?weekTarget(k):null}])),
+    levelEvidence:levelEvidence(s),
     sameDayTrend:trend,painInLast3Sessions:s.slice(-3).some(x=>hasPain(x.note||'')),recentSessions:s.slice(-9).map(sessSummary)}}
-function context(){return JSON.stringify({athlete:{goals:GOALS.map(g=>({exercise:g.ex,start:g.start,previousBest:g.prev,goal:g.goal})),note:'يثبت حاليًا أكثر من 40 ثانية؛ أفضل عقلة بالأوزان قديمًا +40 كغ × 10؛ كان يتمرن يومًا أو يومين أسبوعيًا بشكل غير منتظم قبل البرنامج'},
+function context(){return JSON.stringify({athlete:{goals:GOALS.map(g=>({exercise:g.ex,start:g.start,previousBest:g.prev,goal:g.goal,type:g.ex==='hold'?'ثبات حر (مهارة + تحمل كتف)':'عدات بوزن الجسم'})),profile:PROFILE},
   program:{A:prog.A,B:prog.B,C:prog.C,D:prog.D},nextSession:nextDay(),automaticRuleSuggestion:ruleSuggest(nextDay()),metrics:metrics(),
   recentProgramChanges:changes.slice(0,8).map(c=>({date:ymd(new Date(c.ts)),day:c.day,by:SRC[c.src]||c.src,why:c.why,before:c.before,after:c.after,reverted:!!c.reverted}))})}
-const ROWS_SPEC='{"ex":"hold|hspu_floor|hspu_par|pullup|pullup_w|other","name":"فقط مع other","sets":3,"reps":"نص قصير مثل 4 أو 20–25 ث","kg":20,"rest":"3 د","note":"ملاحظة قصيرة"}';
+const ROWS_SPEC='{"ex":"hold|hold_wall|hspu_floor|hspu_wall|hspu_par|pullup|pullup_w|other","name":"فقط مع other","sets":3,"reps":"نص قصير مثل 4 أو 20–25 ث","kg":20,"rest":"3 د","note":"ملاحظة قصيرة"}';
 function pairRows(old,rows){const used=new Set(),seen={};return rows.map(r=>{const k=r.ex+'|'+(r.ex==='other'?r.name||'':'');seen[k]=(seen[k]||0)+1;let n=0;
   for(let i=0;i<old.length;i++){const o=old[i];if(o.ex+'|'+(o.ex==='other'?o.name||'':'')!==k)continue;n++;if(n===seen[k]&&!used.has(i)){used.add(i);return i}}return -1})}
-function levelOf(ex){return ex==='hspu_floor'||ex==='hspu_par'?cur(GOALS[0]):ex==='pullup'?cur(GOALS[1]):ex==='hold'?cur(GOALS[2]):null}
-function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),limS=ex=>ex==='pullup'?3:1,limR=ex=>ex==='pullup'?3:2;
+function levelOf(ex){return ex==='hspu_floor'||ex==='hspu_par'?cur(GOALS[0]):ex==='hspu_wall'?Math.max(best('hspu_wall',56),cur(GOALS[0])):ex==='pullup'?cur(GOALS[1]):ex==='hold'?cur(GOALS[2]):ex==='hold_wall'?Math.max(best('hold_wall',56),cur(GOALS[2])):null}
+function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),limS=ex=>ex==='pullup'?4:2,limR=ex=>ex==='pullup'?3:2;
   let out=rows.map((r,i)=>{const sec=/ث/.test(r.reps),b=tgtNum(r.reps),bad=[];
     if(pair[i]<0){// a row that does not exist today: allow only modest new work
       const lv=levelOf(r.ex),maxKg=Math.max(0,...cur0.filter(x=>x.ex==='pullup_w').map(x=>+x.kg||0));
-      if(r.sets>3)bad.push('أكثر من 3 مجموعات لتمرين جديد');
+      if(r.sets>4)bad.push('أكثر من 4 مجموعات لتمرين جديد');
       if(b!==''&&lv&&!sec&&b>Math.ceil(lv*.5))bad.push(`عدات أكثر من نصف مستواك (${lv})`);
-      if(b!==''&&lv&&sec&&b>Math.ceil(lv*.6))bad.push(`ثبات أطول من 60% من أفضل ثبات (${lv} ث)`);
+      const capS=r.ex==='hold_wall'?1.25:.6;if(b!==''&&lv&&sec&&b>Math.ceil(lv*capS))bad.push(`ثبات أطول من ${Math.round(capS*100)}% من أفضل ثبات (${lv} ث)`);
       if(r.kg!=null&&r.kg>maxKg)bad.push('وزن أعلى من الوزن الحالي');
       if(bad.length){notes.push(`${rowName(r)} (جديد): رفض التطبيق إضافته لأنه ${bad.join('، ')}.`);return null}return r}
     const o=cur0[pair[i]],a=tgtNum(o.reps);
@@ -700,14 +739,14 @@ function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),
     if(r.kg!=null&&o.kg==null&&r.ex!=='pullup_w')bad.push('إضافة وزن');
     if(r.sets-o.sets>limS(r.ex))bad.push(`زيادة المجموعات بأكثر من ${limS(r.ex)}`);
     if(a!==''&&b!==''&&!sec&&b-a>limR(r.ex))bad.push(`زيادة العدات بأكثر من ${limR(r.ex)}`);
-    if(a!==''&&b!==''&&sec&&b-a>10)bad.push('الثبات بأكثر من 10 ثوانٍ');
-    if(a===''&&b!==''&&/أقصى/.test(o.reps))bad.push('تحويل مجموعة القياس إلى رقم');
+    if(a!==''&&b!==''&&sec&&b-a>15)bad.push('الثبات بأكثر من 15 ثانية');
+    if(a===''&&b!==''&&/أقصى/.test(o.reps)){const lv=levelOf(r.ex);if(!lv||b>lv)bad.push('تحويل مجموعة القياس إلى رقم أعلى من مستواك')}
     const loadUp=r.kg!=null&&o.kg!=null&&r.kg>o.kg,volUp=r.sets>o.sets||(a!==''&&b!==''&&!sec&&b>a);
     if(loadUp&&volUp)bad.push('الوزن والحجم معًا');
     if(bad.length){notes.push(`${rowName(r)}: رفض التطبيق تغيير ${bad.join('، ')} لأنه يتجاوز حدود التدرج الآمن، وأبقى القيمة الحالية.`);return o}return r}).filter(Boolean);
   // whole-exercise check: splitting volume across extra rows must not exceed the per-change limit
   for(const ex of new Set(out.map(r=>r.ex))){const sum=a=>a.filter(r=>r.ex===ex).reduce((t,r)=>t+(+r.sets||0),0),s0=sum(cur0),s1=sum(out);
-    const cap=s0?s0+limS(ex):3;if(s1>cap){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(s0?`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات من ${s0} إلى ${s1} (الحد ${limS(ex)} في المرة)، وأبقى هذا التمرين كما هو.`:`${EX[ex]}: رفض التطبيق إضافته بـ${s1} مجموعات (الحد 3 لتمرين جديد).`)}}
+    const cap=s0?s0+limS(ex):4;if(s1>cap){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(s0?`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات من ${s0} إلى ${s1} (الحد ${limS(ex)} في المرة)، وأبقى هذا التمرين كما هو.`:`${EX[ex]}: رفض التطبيق إضافته بـ${s1} مجموعات (الحد 4 لتمرين جديد).`)}}
   return{rows:out,notes}}
 function setProp(d,rows,why,src){if(!['A','B','C','D'].includes(d))d=nextDay();const g=guard(d,cleanRows(rows));
   if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d])){aiProp=null;return false}
@@ -717,7 +756,7 @@ async function saveChat(){chat=chat.slice(-40);if(db)try{await db.doc('chat/main
 async function analyze(){
   if(!sample||busy)return;busy=true;const d=nextDay();$('#coachSt').textContent='المدرب يراجع بياناتك…';renderChatBtns();
   const prompt=`${COACH}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل الحصص الأخيرة بإطار القرار أعلاه بالترتيب، ثم قرر هل تحتاج الحصة القادمة (${d}) إلى تعديل. التعديل التلقائي المقترح في automaticRuleSuggestion: وافق عليه أو عدّله أو ارفضه مع السبب.
-أعد JSON فقط: {"analysis":"120–200 كلمة: ما يسير جيدًا (بالأرقام)، ما يقلقك (بالأرقام)، القرار وسببه","propose":true,"day":"${d}","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}
+أعد JSON فقط: {"analysis":"150–300 كلمة بهذا الترتيب: (1) رد على كل ملاحظة كتبها اللاعب في آخر حصة، سطر لكل ملاحظة؛ (2) مستواه في كل هدف كنطاق مع الحصص التي بنيت عليها وظروفها؛ (3) ما يسير جيدًا وما يقلقك بالأرقام؛ (4) القرار والأسلوب المختار وسببه","propose":true,"day":"${d}","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}
 rows = جدول اليوم كاملًا بعد التعديل وبالترتيب نفسه. إذا لم يلزم تعديل: "propose":false و"rows":[] و"why":[].`;
   try{const r=await sample.json(prompt,{modelTier:'complex'});let t=String(r?.analysis||'لم يصل تحليل.');
     if(r?.propose&&Array.isArray(r.rows)&&setProp(r.day||d,r.rows,r.why,'ai'))t+='\n\n(اقترحت تعديلًا على '+DAYN[aiProp.d]+'، تجده أعلى المحادثة.)';
@@ -801,9 +840,9 @@ $('#chg').addEventListener('click',e=>{const r=e.target.closest('[data-rev]'),d=
   if(d){const c=changes.find(x=>x.id===d.dataset.disc);if(!c)return;$('#chatIn').value=`بخصوص تعديل ${ymd(new Date(c.ts))} على ${DAYN[c.day]} (${diffTxt(c)}): `;$('#coachCard').scrollIntoView({behavior:'smooth'});$('#chatIn').focus()}});
 $('#pSeg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;progEx=b.dataset.x;renderProgress()});
 const pro=new ResizeObserver(drawChart);pro.observe($('#pSvg'));
-$('#tEx').addEventListener('change',e=>{$('#tKg').hidden=e.target.value!=='pullup_w';$('#tVal').placeholder=e.target.value==='hold'?'الثواني':'العدد'});
+$('#tEx').addEventListener('change',e=>{$('#tKg').hidden=e.target.value!=='pullup_w';$('#tVal').placeholder=SEC(e.target.value)?'الثواني':'العدد'});
 $('#tSave').addEventListener('click',async()=>{const ex=$('#tEx').value,v=+$('#tVal').value,kg=$('#tKg').value;if(!($('#tVal').value!==''&&v>0)){$('#tSt').textContent='أدخل النتيجة.';return}
-  const set=ex==='hold'?{sec:v}:{reps:v};if(ex==='pullup_w'&&kg!=='')set.kg=+kg;
+  const set=SEC(ex)?{sec:v}:{reps:v};if(ex==='pullup_w'&&kg!=='')set.kg=+kg;
   const s={date:today(),day:'test',entries:[{ex,sets:[set]}],note:'اختبار حد أقصى',ts:Date.now()},id='s'+s.ts;
   try{if(db)await db.collection('sessions').doc(id).set(s);else{sessions.push({...s,id});render()}$('#tVal').value='';$('#tSt').textContent='✓ حُفظ الاختبار';if(GOALS.some(g=>g.ex===ex)){progEx=ex;renderProgress()}}catch(e){$('#tSt').textContent='تعذر الحفظ.'}});
 $('#propBox').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');const d=nextDay();
@@ -891,7 +930,7 @@ $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.
 
 // ---------- navigation: three views ----------
 const VIEWS=['train','progress','plan'];let view='train';
-function setFocus(){document.body.classList.toggle('focus',view==='train'&&mode==='live'&&!draft?.editId)}
+function setFocus(){const f=view==='train'&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);document.body.classList.toggle('inses',f&&!!draft&&hasVals())}
 function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
