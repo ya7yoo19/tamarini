@@ -183,13 +183,13 @@ ol{padding-inline-start:22px}
 .resume .hint{display:block;font-weight:400;font-size:13px}.resume .go{color:var(--acc);font-weight:700;white-space:nowrap}
 .hero .hd{align-items:flex-start}.hero .hd .hint{font-size:13px}
 #painBox>.box,#propBox>.box{margin-top:14px}
-.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.sheetbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--card);overflow-y:auto;overscroll-behavior:contain}
+.sheetbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--card);border-bottom:1px solid var(--line)}
 .sheetbar h2{flex:1;margin:0;font-size:17px;min-width:120px}
 .sheetbar .x{min-width:44px;min-height:44px;padding:0;font-size:18px}
 .sheetin{max-width:760px;margin:0 auto;padding:12px max(4vw,14px) calc(28px + env(safe-area-inset-bottom))}
-.sheetin .log{border:0;background:none;padding:0}
-.sheetin .lv .acts{background:var(--bg)}
+.sheetin .log{border:0;background:none;padding:0;box-shadow:none!important}
+.sheetin .lv .acts{background:var(--card)}
 body.sheet{overflow:hidden}
 details.mini{border:0;padding:10px 0 0}details.mini .row{margin-top:8px}
 #saved{margin:0 0 14px}
@@ -238,7 +238,7 @@ window.__TM_STANDALONE=true;
   <div class="view" id="v-train">
   <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
   <button class="resume" id="resumeBar" hidden><span><b id="resumeT">حصة جارية</b><span class="hint" id="resumeS"></span></span><span class="go">متابعة ‹</span></button>
-  <section class="card hero dk" aria-label="الحصة القادمة">
+  <section class="card hero" aria-label="الحصة القادمة">
       <div class="hd"><div><div class="hint" id="nextK">الحصة القادمة</div><h2 id="nextH">الحصة القادمة</h2></div>
         <div class="seg" id="daySeg" aria-label="اختيار يوم آخر"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
       <ul class="plist" id="plan"></ul>
@@ -305,7 +305,7 @@ window.__TM_STANDALONE=true;
       <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
   </section></div>
   <div class="sub" data-group="plan" data-sub="more"><section class="card sec" aria-label="المظهر"><div class="hd" style="margin:0"><h2>المظهر</h2><div class="seg" id="themeSeg"><button data-t="light">فاتح</button><button data-t="dark">داكن</button><button data-t="auto">حسب الهاتف</button></div></div>
-    <p class="hint" style="margin:8px 0 0">الفاتح أوضح للقراءة. بطاقة الحصة وشاشة التسجيل أثناء الحصة تبقيان داكنتين.</p></section>
+    <p class="hint" style="margin:8px 0 0">الفاتح أوضح للقراءة. «حسب الهاتف» يتبع إعداد هاتفك تلقائيًا.</p></section>
   <section class="card sec">
     <h2>افهم برنامجك</h2>
     <details><summary>المراحل: ماذا نفعل بالضبط؟</summary>
@@ -647,7 +647,7 @@ $('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-ready]
 $('#editCancel').addEventListener('click',endEdit);
 let sheetOpen=false;const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function themePref(){const t=ls.get('theme');return['light','dark','auto'].includes(t)?t:'light'}
-function themeColor(){const m=document.querySelector('meta[name=theme-color]');if(!m)return;const dk=document.documentElement.dataset.theme==='dark'||$('#sheet')?.classList.contains('dk')&&sheetOpen;m.content=dk?'#0f1013':'#f2f3f5'}
+function themeColor(){const m=document.querySelector('meta[name=theme-color]');if(!m)return;const dk=document.documentElement.dataset.theme==='dark';m.content=dk?'#0f1013':'#f2f3f5'}
 function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&MQ?.matches);document.documentElement.dataset.theme=d?'dark':'light';
   for(const b of document.querySelectorAll('#themeSeg button'))b.setAttribute('aria-pressed',b.dataset.t===t);themeColor();if(typeof drawChart==='function')try{drawChart()}catch(e){}}
 MQ?.addEventListener?.('change',applyTheme);
@@ -976,7 +976,7 @@ $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.
 
 // ---------- navigation: three views ----------
 const VIEWS=['train','progress','plan'];let view='train';
-function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);$('#sheet').classList.toggle('dk',f);themeColor()}
+function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);themeColor()}
 function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
