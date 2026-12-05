@@ -112,7 +112,7 @@ details p,details li{margin:6px 0;color:var(--ink)}
 .nav button[aria-current=page]{color:var(--acc)}
 .nav button[aria-current=page] svg{background:var(--acc2);border-radius:99px;padding:3px 14px;width:52px;height:30px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-body.focus .nav,body.inses .hero{display:none}body.focus{padding-bottom:0}
+body.focus .nav{display:none}body.focus{padding-bottom:0}
 @media(min-width:900px){.nav{position:sticky;top:0;inset-inline:auto;max-width:980px;margin:0 auto;border:0;border-bottom:1px solid var(--line);padding:8px max(4vw,14px);grid-template-columns:repeat(3,max-content);justify-content:center;gap:8px;background:var(--bg)}.nav button{flex-direction:row;gap:8px;min-height:44px;padding:0 18px;font-size:15px}.nav button[aria-current=page]{background:var(--acc2)}.nav button[aria-current=page] svg{background:none;padding:0;width:22px;height:22px}body{padding-bottom:0}}
 .hist details{border:0;padding:0;width:100%}.hist summary{font-weight:400;list-style:none;cursor:pointer}.hist summary::-webkit-details-marker{display:none}
 .hist summary .d{font-weight:700}#hist li{display:block}
@@ -168,6 +168,30 @@ ol{padding-inline-start:22px}
 .meta input[type=date]{min-height:44px;padding:0 10px}
 #note{width:100%;min-height:64px;resize:vertical;padding:10px 12px;margin-top:10px}
 .empty{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 10px}
+.tile .k{font-size:13px;color:var(--mute);font-weight:600}
+.tile .v{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.tile .v small{font-size:14px;color:var(--mute);font-weight:600}
+.tile .bar{margin-top:8px;height:6px}
+.tile .p{font-size:12px;color:var(--mute);margin-top:6px}
+.seg.wide{display:flex;width:100%;margin:0 0 14px;padding:4px}.seg.wide button{flex:1;min-height:42px;font-size:15px}
+.sub>section:first-child{margin-top:0}
+.resume{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:var(--acc2);color:var(--ink);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px;min-height:64px;margin-bottom:14px;text-align:start;font-weight:600}
+.resume .hint{display:block;font-weight:400;font-size:13px}.resume .go{color:var(--acc);font-weight:700;white-space:nowrap}
+.hero .hd{align-items:flex-start}.hero .hd .hint{font-size:13px}
+#painBox>.box,#propBox>.box{margin-top:14px}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sheetbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sheetbar h2{flex:1;margin:0;font-size:17px;min-width:120px}
+.sheetbar .x{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.sheetin{max-width:760px;margin:0 auto;padding:12px max(4vw,14px) calc(28px + env(safe-area-inset-bottom))}
+.sheetin .log{border:0;background:none;padding:0}
+.sheetin .lv .acts{background:var(--bg)}
+body.sheet{overflow:hidden}
+details.mini{border:0;padding:10px 0 0}details.mini .row{margin-top:8px}
+#saved{margin:0 0 14px}
+.xbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:8px 12px}.xbar .sm{min-height:36px;flex:none}
 </style>
 </head>
 <body>
@@ -206,25 +230,114 @@ window.__TM_STANDALONE=true;
   <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg><span>البرنامج</span></button>
 </nav>
 <div class="wrap">
-  <div class="top">
-    <h1>تماريني</h1>
-    <span class="pill" id="weekPill">الأسبوع …</span>
-  </div>
-  <div class="box warn" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير الآن</button></div>
+  <div class="top"><h1>تماريني</h1><span class="pill" id="weekPill">الأسبوع …</span></div>
+  <div class="box warn xbar" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير</button></div>
 
   <div class="view" id="v-train">
+  <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
+  <button class="resume" id="resumeBar" hidden><span><b id="resumeT">حصة جارية</b><span class="hint" id="resumeS"></span></span><span class="go">متابعة ‹</span></button>
   <section class="card hero" aria-label="الحصة القادمة">
-      <div class="hd"><h2 id="nextH">الحصة القادمة</h2>
-        <div class="seg" id="daySeg"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
-      <table><thead><tr><th>التمرين</th><th>المطلوب</th><th>الراحة</th></tr></thead><tbody id="plan"></tbody></table>
+      <div class="hd"><div><div class="hint" id="nextK">الحصة القادمة</div><h2 id="nextH">الحصة القادمة</h2></div>
+        <div class="seg" id="daySeg" aria-label="اختيار يوم آخر"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
+      <ul class="plist" id="plan"></ul>
       <div class="cta" id="cta"><button class="p" id="goLive">ابدأ الحصة</button><button id="goAfter">سجّل بعد الحصة</button></div>
-      <div class="box week" id="weekBox"></div>
-      <div id="painBox"></div>
-      <div id="propBox"></div>
   </section>
-  <section class="card log" aria-label="تسجيل الحصة">
-    <div class="hd"><h2 id="logH">تسجيل الحصة</h2>
-      <div class="seg" id="modeSeg"><button data-m="after">بعد الحصة</button><button data-m="live">أثناء الحصة</button></div></div>
+  <div id="painBox"></div>
+  <div id="propBox"></div>
+  </div>
+
+  <div class="view" id="v-progress">
+  <section class="stats" id="goals" aria-label="الأهداف"></section>
+  <div class="seg wide tabs" data-tabs="progress" role="tablist"><button data-sub="level" role="tab">المستوى</button><button data-sub="week" role="tab">الأسبوع</button><button data-sub="hist" role="tab">السجل</button></div>
+  <div class="sub" data-group="progress" data-sub="level"><section class="card sec" aria-label="تطور المستوى">
+    <div class="hd"><h2>تطور مستواك</h2>
+      <div class="seg" id="pSeg"><button data-x="hspu_floor">HSPU</button><button data-x="pullup">عقلة</button><button data-x="hold">ثبات</button><button data-x="pullup_w">بالأوزان</button><button data-x="bw">الوزن</button></div></div>
+    <p class="sum" id="pSum"></p>
+    <div class="fig"><svg id="pSvg" role="img" aria-label="رسم تطور المستوى عبر الحصص"></svg></div>
+    <p class="hint">● أفضل مجموعة في كل حصة تدريب (ليست أقصى ما تستطيع، لأننا نترك احتياطًا). ■ اختبار حد أقصى: هذا هو القياس الحقيقي لمستواك.</p>
+    <details class="mini"><summary>سجّل نتيجة اختبار</summary><div class="row">
+      <select id="tEx" aria-label="تمرين الاختبار"><option value="hspu_floor">HSPU أرضي</option><option value="pullup">عقلة</option><option value="hold">ثبات (ثوانٍ)</option><option value="hspu_par">HSPU متوازي</option><option value="pullup_w">عقلة بالأوزان</option></select>
+      <input id="tVal" type="number" inputmode="decimal" step="0.5" placeholder="العدد" aria-label="النتيجة" style="width:96px;min-height:44px;padding:0 10px">
+      <input id="tKg" type="number" inputmode="decimal" step="0.5" placeholder="كغ" aria-label="الوزن الإضافي" hidden style="width:80px;min-height:44px;padding:0 10px">
+      <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div></details>
+  </section></div>
+  <div class="sub" data-group="progress" data-sub="week"><div class="box week" id="weekBox"></div><section class="card sec">
+    <h2>حجم آخر 7 أيام <span class="hint">(المستهدف معدّل حسب أسبوع المرحلة)</span></h2>
+    <div class="vol" id="vol"></div>
+  </section><section class="card sec">
+    <h2>أين نحن في المرحلة الأولى</h2>
+    <div class="ladder" id="ladder"></div>
+    <p class="hint" id="ladderNote"></p>
+  </section></div>
+  <div class="sub" data-group="progress" data-sub="hist"><section class="card sec">
+    <div class="hd"><h2>السجل</h2><div class="seg" id="hFilter"><button data-f="all">الكل</button><button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button><button data-f="D">D</button><button data-f="test">اختبار</button></div></div>
+    <p class="hint">اضغط أي حصة لعرض تفاصيلها، أو لتعديلها أو حذفها.</p>
+    <ul class="hist" id="hist"></ul>
+  </section></div>
+  </div>
+
+  <div class="view" id="v-plan">
+  <div class="seg wide tabs" data-tabs="plan" role="tablist"><button data-sub="prog" role="tab">الجدول</button><button data-sub="coach" role="tab">المدرب</button><button data-sub="more" role="tab">المزيد</button></div>
+  <div class="sub" data-group="plan" data-sub="prog"><section class="card sec">
+    <div class="hd"><h2>جدول البرنامج</h2><button class="sm" id="progEditBtn">تعديل</button></div>
+    <div class="hd">
+      <div class="seg" id="progSeg"><button data-d="A">A قوة</button><button data-d="B">B حجم</button><button data-d="C">C تحمل</button><button data-d="D">D ثبات</button></div></div>
+    <div class="prow h" id="progHead"><span>التمرين</span><span>مجموعات</span><span>العدات / المدة</span><span>وزن كغ</span><span>الراحة</span><span>ملاحظة</span><span></span></div>
+    <div id="prog"></div>
+    <div class="row" id="progActs"><button class="sm" id="addRow">+ إضافة تمرين</button><button class="sm" id="resetDay">استرجاع الأصل لهذا اليوم</button><span class="hint" id="progSt">التعديلات تُحفظ تلقائيًا.</span></div>
+    
+    
+  </section><section class="card sec"><details><summary>الإحماء قبل كل حصة (10–15 دقيقة)</summary>
+      <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
+      <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details><details><summary>سجل تعديلات البرنامج <span class="hint" id="chgN"></span></summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details></section></div>
+  <div class="sub" data-group="plan" data-sub="coach"><section class="card sec" id="coachCard" aria-label="المدرب">
+    <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل حصصي وقرر الحصة القادمة</button></div>
+    <div id="aiProp"></div>
+    <div class="chat" id="chatT" aria-live="polite"></div>
+    <div class="row" id="chatRow"><textarea id="chatIn" rows="2" placeholder="ناقش المدرب: لماذا رفعت العدات؟ أشعر بتعب، هل أخفف؟ أريد التراجع عن تعديل…"></textarea><button class="p" id="chatSend">إرسال</button></div>
+    <div class="row"><span class="hint" id="coachSt"></span><button class="sm" id="chatClr">مسح المحادثة</button></div>
+    <details><summary>على ماذا يعتمد المدرب؟</summary>
+      <p>التطبيق يحسب للمدرب الأرقام أولًا: كل مجموعة مع احتياطها وراحتها، وما سبق كل تمرين في الحصة، والأيام بين الحصص، والجاهزية والصعوبة، ووزن الجسم، وأفضل أدلتك في 8 أسابيع مع ظروف كل منها، والحجم على آخر 7 أيام، وملاحظاتك. ثم يقرر بهذه القواعد:</p>
+      <ol><li><b>نوع الهدف:</b> العدات بوزن الجسم بالحجم والتكرار والمجموعات القريبة من الفشل، والأوزان بالوزن، والثبات الحر بتحمل الكتف على الجدار.</li><li><b>المستوى من التاريخ:</b> أعلى دليل بعد وزن ظروفه، ولا تخفيض بسبب حصة واحدة متعبة.</li><li><b>ملاحظاتك:</b> يرد على كل ملاحظة، ويقارن ما نفذته بجدول ذلك اليوم.</li><li><b>الألم:</b> تتوقف عند أي ألم غريب، ولا زيادة على التمرين المرتبط حتى أسبوع بلا ألم.</li><li><b>القياس عند الحاجة:</b> الثبات أولًا، ثم HSPU، ثم العقلة.</li></ol>
+      <p><b>حدود يفرضها التطبيق نفسه:</b> يرفض أي تغيير يتجاوز في المرة: العقلة 4 مجموعات أو 3 عدات، وHSPU والمتوازي والجدار مجموعتين أو عدتين، و2.5 كغ، و15 ثانية ثبات، أو رفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
+      <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
+  </section></div>
+  <div class="sub" data-group="plan" data-sub="more"><section class="card sec">
+    <h2>افهم برنامجك</h2>
+    <details><summary>المراحل: ماذا نفعل بالضبط؟</summary>
+      <p><b>المرحلة 1 — الاستعادة (8 أسابيع، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الأسبوع 7، ونختبر في الأسبوع 8.</p>
+      <p><b>المرحلة 2 — تجاوز المستوى السابق:</b> بعد الاختبار نعيد تصميم البرنامج من الأرقام الجديدة. الهدف هنا 20 و40 و90، وهي أرقام لم تصل إليها من قبل، لذلك سيزيد التدريب الخاص بالتحمل: مجموعات أطول، وراحات أقصر، وحجم أعلى للحركات المستهدفة نفسها. تفاصيلها تُحدد بعد نتائج الاختبار، لا قبلها.</p>
+      <p><b>المرحلة 3 — الذروة والاختبار:</b> عندما تقترب من الأهداف، نخفف الحجم قبل محاولة الرقم المستهدف حتى تدخل الاختبار مرتاحًا.</p></details>
+    <details><summary>لماذا ثلاثة أيام مختلفة؟</summary>
+      <p><b>A القوة:</b> المتوازي بنزول كامل والعقلة بالأوزان يرفعان سقف قوتك، فتصبح العدة الأرضية أو العقلة بوزن الجسم جزءًا أصغر من أقصى قوتك، وتتكرر بسهولة أكبر.</p>
+      <p><b>B الحجم:</b> عدات كثيرة موزعة على مجموعات دون فشل. هنا يُبنى معظم العمل المتراكم.</p>
+      <p><b>C التحمل والقياس:</b> عند الحاجة: ثبات أقصى، ثم HSPU، ثم العقلة، ثم حجم. القياس لا يلزم كل أسبوع، ويمكن أن تكون C حصة تحمل في الأسابيع الأخرى.</p><p><b>D ثبات (اختياري):</b> ثبات خفيف فقط في يوم راحة، للجودة والتوازن، وليس للتعب. التمرين الأساسي ثلاثة أيام، والعقلة موجودة في الأيام الثلاثة، وهذا ضمن ما توصي به برامج العقلة العسكرية (3–5 أيام أسبوعيًا).</p><p><b>لماذا التبديل بين الدفع والسحب؟</b> الدراسات وجدت أن التبديل بين تمرين سحب وتمرين دفع يختصر الوقت دون أن يضعف الأداء. التداخل الحقيقي بين الثبات وHSPU لأنهما يتعبان الكتف نفسه.</p></details>
+    <details><summary>الاحتياط (RIR) ومتى نصل إلى الفشل</summary>
+      <p>الاحتياط هو عدد العدات التي كنت تستطيع تنفيذها بعد آخر عدة، ويُسجَّل لكل مجموعة. الفشل أو القرب منه مسموح في مجموعات القياس، وفي أسلوبك (3 مجموعات قريبة من الفشل براحة نحو 5 دقائق)، وفي مجموعات الرقم الثابت. الدراسات تجد تحسن القوة متشابهًا مع الفشل ودونه، وفي دراسة على العقلة لم يختلف تحسن أقصى العدات بين التوقف المبكر والتوقف قرب الفشل. لذلك أسلوبك صالح، ولا يتكرر الفشل للعضلة نفسها في يومين متتاليين.</p></details>
+    <details><summary>كيف ترتفع الأرقام</summary>
+      <p><b>بوزن الجسم:</b> رقم ثابت لكل المجموعات؛ تُرفع الأضعف إليه أولًا ثم يرتفع الرقم. أو 3 مجموعات قريبة من الفشل؛ تثبّت الأولى وترفع ما بعدها. وإذا كانت المجموعات سهلة يزيد الحجم.</p>
+      <p><b>بالأوزان:</b> نثبت الوزن ونرفع العدات حتى سقف معين (مثل 3 × 6)، ثم نزيد 2.5 كغ ونعود إلى عدات أقل. التطبيق يقترح التعديل، ولا يغيّر الجدول إلا بموافقتك.</p></details>
+    <details><summary>الثبات: توازن أم تعب؟</summary>
+      <p>إذا سقطت والكتف ما زال قويًا، فالمشكلة مهارة. وإذا اختل التوازن حين بدأ الكتف يتعب، فالحد هو تحمل الكتف: المجموعات الطويلة على الجدار ترفعه، فيصبح الثبات الحر أسهل. ثبات الجدار يُسجَّل تمرينًا منفصلًا، ولا يُقارن رقمه بالحر. اكتب السبب في ملاحظة الحصة ليأخذه المدرب في الحسبان.</p></details>
+    <details><summary>متى تتوقف</summary>
+      <p>ألم حاد أو متزايد في الرسغ أو المرفق أو الكتف ليس تعبًا عاديًا. أوقف التمرين المسبب، وخفف في الحصة التالية، وإذا استمر الألم فراجع مختصًا. لا تختبر أي حد أقصى وأنت تشعر بألم.</p></details>
+  </section><section class="card sec" id="xCard" aria-label="نقل البيانات">
+    <h2>نقل البيانات بين الهاتف والحاسوب</h2>
+    <p class="hint" id="xInfo"></p>
+    <div class="row"><button class="p sm" id="xFile">تصدير ملف</button><button class="sm" id="xCopy">نسخ كنص</button></div>
+    <h3>استيراد</h3>
+    <div class="row"><label class="sm">اختر ملف التصدير <input type="file" id="xIn" accept=".json,application/json,text/plain"></label></div>
+    <textarea id="xTxt" rows="3" placeholder="أو الصق نص التصدير هنا" style="width:100%;padding:10px 12px;margin-top:8px"></textarea>
+    <div class="row"><button class="sm" id="xCheck">معاينة الاستيراد</button></div>
+    <div id="xPrev"></div>
+    <p class="status" id="xSt" role="status"></p>
+  </section></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="logH">
+  <div class="sheetbar"><button class="x" id="sheetClose" aria-label="إغلاق التسجيل والعودة">✕</button><h2 id="logH">تسجيل الحصة</h2><div class="seg" id="modeSeg"><button data-m="after">بعد الحصة</button><button data-m="live">أثناء الحصة</button></div></div>
+  <div class="sheetin"><section class="card log" aria-label="تسجيل الحصة">
+    
     <div class="box warn" id="staleBar" hidden><span id="staleTxt"></span><div class="row"><button class="p sm" id="staleNew">ابدأ الحصة القادمة</button><button class="sm" id="staleKeep">احتفظ بالمسودة</button></div></div>
     <div class="box warn" id="editBar" hidden>تعدّل حصة محفوظة: <b id="editWhat"></b>. عدّل الأرقام ثم اضغط «حفظ التعديل». <button class="sm" id="editCancel">إلغاء التعديل</button></div>
     <div id="logBody"></div>
@@ -246,97 +359,8 @@ window.__TM_STANDALONE=true;
       </div>
     </div>
     <div class="status" id="st" role="status"></div>
-    <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
-  </section>
-  </div>
-  <div class="view" id="v-progress">
-  <section class="card" aria-label="الأهداف">
-      <h2>الطريق إلى الأهداف</h2>
-      <div id="goals"></div>
-  </section>
-  <section class="card sec" aria-label="تطور المستوى">
-    <div class="hd"><h2>تطور مستواك</h2>
-      <div class="seg" id="pSeg"><button data-x="hspu_floor">HSPU</button><button data-x="pullup">عقلة</button><button data-x="hold">ثبات</button><button data-x="pullup_w">بالأوزان</button><button data-x="bw">الوزن</button></div></div>
-    <p class="sum" id="pSum"></p>
-    <div class="fig"><svg id="pSvg" role="img" aria-label="رسم تطور المستوى عبر الحصص"></svg></div>
-    <p class="hint">● أفضل مجموعة في كل حصة تدريب (ليست أقصى ما تستطيع، لأننا نترك احتياطًا). ■ اختبار حد أقصى: هذا هو القياس الحقيقي لمستواك.</p>
-    <div class="row"><b>سجّل اختبارًا:</b>
-      <select id="tEx" aria-label="تمرين الاختبار"><option value="hspu_floor">HSPU أرضي</option><option value="pullup">عقلة</option><option value="hold">ثبات (ثوانٍ)</option><option value="hspu_par">HSPU متوازي</option><option value="pullup_w">عقلة بالأوزان</option></select>
-      <input id="tVal" type="number" inputmode="decimal" step="0.5" placeholder="العدد" aria-label="النتيجة" style="width:96px;min-height:44px;padding:0 10px">
-      <input id="tKg" type="number" inputmode="decimal" step="0.5" placeholder="كغ" aria-label="الوزن الإضافي" hidden style="width:80px;min-height:44px;padding:0 10px">
-      <button class="sm" id="tSave">حفظ الاختبار</button><span class="hint" id="tSt"></span></div>
-  </section>
-  <section class="card sec">
-    <h2>حجم آخر 7 أيام <span class="hint">(المستهدف معدّل حسب أسبوع المرحلة)</span></h2>
-    <div class="vol" id="vol"></div>
-  </section>
-  <section class="card sec">
-    <h2>أين نحن في المرحلة الأولى</h2>
-    <div class="ladder" id="ladder"></div>
-    <p class="hint" id="ladderNote"></p>
-  </section>
-  <section class="card sec">
-    <div class="hd"><h2>السجل</h2><div class="seg" id="hFilter"><button data-f="all">الكل</button><button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button><button data-f="D">D</button><button data-f="test">اختبار</button></div></div>
-    <p class="hint">اضغط أي حصة لعرض تفاصيلها، أو لتعديلها أو حذفها.</p>
-    <ul class="hist" id="hist"></ul>
-  </section>
-  </div>
-  <div class="view" id="v-plan">
-  <section class="card sec">
-    <div class="hd"><h2>جدول البرنامج</h2><button class="sm" id="progEditBtn">تعديل</button></div>
-    <div class="hd">
-      <div class="seg" id="progSeg"><button data-d="A">A قوة</button><button data-d="B">B حجم</button><button data-d="C">C تحمل</button><button data-d="D">D ثبات</button></div></div>
-    <div class="prow h" id="progHead"><span>التمرين</span><span>مجموعات</span><span>العدات / المدة</span><span>وزن كغ</span><span>الراحة</span><span>ملاحظة</span><span></span></div>
-    <div id="prog"></div>
-    <div class="row" id="progActs"><button class="sm" id="addRow">+ إضافة تمرين</button><button class="sm" id="resetDay">استرجاع الأصل لهذا اليوم</button><span class="hint" id="progSt">التعديلات تُحفظ تلقائيًا.</span></div>
-    <details><summary>الإحماء قبل كل حصة (10–15 دقيقة)</summary>
-      <ul><li>تحريك وتسخين المفاصل: 3 دقائق</li><li>Wrist Rocks: 2 × 10</li><li>Scapular Push-ups: 1 × 10</li><li>Scapular Pull-ups: 1 × 8</li><li>Handstand خفيف: 2 × 10 ثوانٍ</li><li>HSPU سهل: 1 × 2، وعقلة: 1 × 5</li><li>في Day A: مجموعات تصاعدية للعقلة بالأوزان، ونزول جزئي على المتوازي قبل النزول الكامل.</li></ul>
-      <p class="hint">الإحماء يجهزك للتمرين، لا يستهلك قوتك.</p></details>
-    <details open><summary>سجل تعديلات البرنامج</summary><p class="hint">كل اقتراح توافق عليه يُسجَّل هنا مع سببه، ويمكنك التراجع عنه أو مناقشته مع المدرب. التعديل اليدوي في الجدول لا يُسجَّل هنا.</p><ul class="hist" id="chg"></ul></details>
-  </section>
-  <section class="card sec" id="coachCard" aria-label="المدرب">
-    <div class="hd"><h2>المدرب</h2><button class="p sm" id="anaBtn">حلّل حصصي وقرر الحصة القادمة</button></div>
-    <div id="aiProp"></div>
-    <div class="chat" id="chatT" aria-live="polite"></div>
-    <div class="row" id="chatRow"><textarea id="chatIn" rows="2" placeholder="ناقش المدرب: لماذا رفعت العدات؟ أشعر بتعب، هل أخفف؟ أريد التراجع عن تعديل…"></textarea><button class="p" id="chatSend">إرسال</button></div>
-    <div class="row"><span class="hint" id="coachSt"></span><button class="sm" id="chatClr">مسح المحادثة</button></div>
-    <details><summary>على ماذا يعتمد المدرب؟</summary>
-      <p>المدرب لا يرتجل. التطبيق يحسب له الأرقام أولًا: مجموع العدات، ووزن جسمك وتغيره، والجاهزية والصعوبة، وأفضل مجموعة، والاحتياط، والمجموعات الإضافية، ومتوسط الراحة الفعلية، والفرق عن آخر حصة من النوع نفسه، والحجم الأسبوعي مقابل المستهدف، وأيام الانقطاع، وملاحظات الألم. ثم يقرر بهذا الترتيب:</p>
-      <ol><li><b>السلامة:</b> أي ألم يمنع الزيادة على التمرين المرتبط.</li><li><b>الإرهاق:</b> عدات ناقصة، احتياط صفر خارج حصة C، انخفاض 10% أو أكثر، أو جاهزية منخفضة متكررة يعني التثبيت أو التخفيف.</li><li><b>الفشل:</b> مسموح فقط في مجموعات القياس في C.</li><li><b>الراحة حسب اليوم:</b> اختصارها في A يستحق تنبيهًا، وفي C دليل تحسن تحمل.</li><li><b>أسبوع المرحلة:</b> تأقلم، ثم تدرج، ثم تخفيف، ثم اختبار.</li><li><b>التدرج المزدوج:</b> +1 عدة، أو +2.5 كغ بعد 3×6 باحتياط 2.</li><li><b>الجاهزية والصعوبة ووزن الجسم:</b> اليوم السيئ لا يغيّر البرنامج إلا إذا تكرر، وتغير الوزن يُحسب عند تفسير تحسن العقلة وHSPU.</li><li><b>الحجم الأسبوعي</b> مقابل المستهدف.</li></ol>
-      <p><b>حدود يفرضها التطبيق نفسه:</b> قبل عرض أي اقتراح، يرفض التطبيق أي تغيير يتجاوز: في العقلة 3 مجموعات أو 3 عدات، وفي HSPU والمتوازي مجموعة واحدة أو عدتين، و2.5 كغ، و10 ثوانٍ ثبات، أو يرفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
-      <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
-  </section>
-  <section class="card sec">
-    <h2>افهم برنامجك</h2>
-    <details open><summary>المراحل: ماذا نفعل بالضبط؟</summary>
-      <p><b>المرحلة 1 — الاستعادة (8 أسابيع، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الأسبوع 7، ونختبر في الأسبوع 8.</p>
-      <p><b>المرحلة 2 — تجاوز المستوى السابق:</b> بعد الاختبار نعيد تصميم البرنامج من الأرقام الجديدة. الهدف هنا 20 و40 و90، وهي أرقام لم تصل إليها من قبل، لذلك سيزيد التدريب الخاص بالتحمل: مجموعات أطول، وراحات أقصر، وحجم أعلى للحركات المستهدفة نفسها. تفاصيلها تُحدد بعد نتائج الاختبار، لا قبلها.</p>
-      <p><b>المرحلة 3 — الذروة والاختبار:</b> عندما تقترب من الأهداف، نخفف الحجم قبل محاولة الرقم المستهدف حتى تدخل الاختبار مرتاحًا.</p></details>
-    <details><summary>لماذا ثلاثة أيام مختلفة؟</summary>
-      <p><b>A القوة:</b> المتوازي بنزول كامل والعقلة بالأوزان يرفعان سقف قوتك، فتصبح العدة الأرضية أو العقلة بوزن الجسم جزءًا أصغر من أقصى قوتك، وتتكرر بسهولة أكبر.</p>
-      <p><b>B الحجم:</b> عدات كثيرة موزعة على مجموعات دون فشل. هنا يُبنى معظم العمل المتراكم.</p>
-      <p><b>C التحمل والقياس:</b> ثبات أقصى، ومجموعة عقلة حتى الفشل أو قريبًا منه، ومجموعة HSPU باحتياط 1، ثم حجم. هذه المجموعات تقيس مستواك الحقيقي كل أسبوع، ومنها تُحسب أرقام الأسبوع التالي.</p><p><b>D ثبات (اختياري):</b> ثبات خفيف فقط في يوم راحة، للجودة والتوازن، وليس للتعب. التمرين الأساسي ثلاثة أيام، والعقلة موجودة في الأيام الثلاثة، وهذا ضمن ما توصي به برامج العقلة العسكرية (3–5 أيام أسبوعيًا).</p><p><b>لماذا التبديل بين الدفع والسحب؟</b> الدراسات وجدت أن التبديل بين تمرين سحب وتمرين دفع يختصر الوقت دون أن يضعف الأداء. التداخل الحقيقي بين الثبات وHSPU لأنهما يتعبان الكتف نفسه.</p></details>
-    <details><summary>الاحتياط (RIR) ولماذا لا نصل إلى الفشل</summary>
-      <p>الاحتياط هو عدد العدات التي كنت تستطيع تنفيذها بعد آخر عدة. نترك عادة عدتين، والفشل مسموح فقط في مجموعات القياس في حصة C مرة أسبوعيًا. تحليل جمع عشرات الدراسات وجد أن تحسن القوة متشابه سواء توقفت بعيدًا عن الفشل أو قريبًا منه. في دراسة على العقلة (Sánchez-Moreno 2020)، المجموعة التي أوقفت كل مجموعة عند فقدان 25% من السرعة تحسنت في كل المؤشرات، بينما المجموعة التي استمرت حتى فقدان 50% لم تتحسن بشكل يُعتد به. الاستمرار حتى الانهيار يزيد التعب أكثر مما يزيد النتيجة.</p></details>
-    <details><summary>كيف ترتفع الأرقام (التدرج المزدوج)</summary>
-      <p>نثبت الوزن ونرفع العدات حتى سقف معين (مثل 3 × 6). عندما تكمله باحتياط عدتين، نزيد الوزن 2.5 كغ ونعود إلى 4 عدات. في تمارين وزن الجسم نرفع عدة واحدة عندما تكمل المطلوب دون عدات ناقصة. التطبيق يقترح ذلك تلقائيًا بعد كل حصة، ولا يغيّر الجدول إلا بموافقتك.</p></details>
-    <details><summary>الثبات: توازن أم تعب؟</summary>
-      <p>إذا كنت تسقط والكتف ما زال قويًا، فالمشكلة مهارة: ركز على الاستقامة والتصحيح بالأصابع والرسغ. وإذا بدأ الكتف أو المرفق يرتخي، فالمشكلة تحمل: زد الثبات التراكمي تدريجيًا. اكتب السبب في ملاحظة الحصة ليأخذه المدرب في الحسبان.</p></details>
-    <details><summary>متى تتوقف</summary>
-      <p>ألم حاد أو متزايد في الرسغ أو المرفق أو الكتف ليس تعبًا عاديًا. أوقف التمرين المسبب، وخفف في الحصة التالية، وإذا استمر الألم فراجع مختصًا. لا تختبر أي حد أقصى وأنت تشعر بألم.</p></details>
-  </section>
-  <section class="card sec" id="xCard" aria-label="نقل البيانات">
-    <h2>نقل البيانات بين الهاتف والحاسوب</h2>
-    <p class="hint" id="xInfo"></p>
-    <div class="row"><button class="p sm" id="xFile">تصدير ملف</button><button class="sm" id="xCopy">نسخ كنص</button></div>
-    <h3>استيراد</h3>
-    <div class="row"><label class="sm">اختر ملف التصدير <input type="file" id="xIn" accept=".json,application/json,text/plain"></label></div>
-    <textarea id="xTxt" rows="3" placeholder="أو الصق نص التصدير هنا" style="width:100%;padding:10px 12px;margin-top:8px"></textarea>
-    <div class="row"><button class="sm" id="xCheck">معاينة الاستيراد</button></div>
-    <div id="xPrev"></div>
-    <p class="status" id="xSt" role="status"></p>
-  </section>
-  </div>
+    
+  </section></div>
 </div>
 <script>
 {
@@ -412,10 +436,10 @@ function render(){
   sessions.sort(byDate);
   const d=nextDay(),ph=phase(),wk=weekNo();
   $('#weekPill').textContent=`الأسبوع ${wk} — ${ph[1]}`;
-  $('#nextH').textContent='القادمة: '+DAYN[d];
+  $('#nextH').textContent=DAYN[d];$('#nextK').textContent=dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
   for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
-  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<tr><td>${esc(rowName(r))}${r.note?`<span class="hint">${esc(r.note)}</span>`:''}</td><td class="n">${esc(rowTxt(r))}</td><td class="n">${esc(r.rest)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">لا تمارين في هذا اليوم.</td></tr>';
+  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
   $('#weekBox').textContent=`هذا الأسبوع (${wk}): ${ph[2]}`;
   const last=sessions.at(-1);
   $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
@@ -423,9 +447,8 @@ function render(){
   let ph2='';
   if(rs.why.length&&ls.get('dismiss')!==key)ph2=propHTML(d,rs.rows,rs.why,'rule');
   $('#propBox').innerHTML=ph2;$('#propBox').dataset.key=key;
-  $('#goals').innerHTML=GOALS.map(g=>{const c=cur(g),max=g.goal*1.05,pc=x=>Math.min(100,x/max*100);
-    return `<div class="goal"><div class="h"><span>${esc(EX[g.ex])}</span><span><b>${c}</b> / ${g.goal} ${g.u}</span></div>
-    <div class="track"><div class="fill" style="width:${pc(c)}%"></div><div class="mk" style="inset-inline-start:${pc(g.prev)}%"><span>سابقًا ${g.prev}</span></div><div class="mk g" style="inset-inline-start:${pc(g.goal)}%"><span>الهدف ${g.goal}</span></div></div></div>`}).join('')+'<p class="hint">الرقم الحالي هو أفضل مجموعة مسجلة خلال 8 أسابيع، أو مستوى البداية إن كان أعلى.</p>';
+  $('#goals').innerHTML=GOALS.map(g=>{const c=cur(g),pc=Math.min(100,c/g.goal*100);
+    return `<div class="tile goal"><div class="k">${esc(g.ex==='hspu_floor'?'HSPU':g.ex==='pullup'?'العقلة':'الثبات')}</div><div class="v">${c}<small> / ${g.goal}${g.u==='ث'?' ث':''}</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="p">سابقًا ${g.prev}</div></div>`}).join('');
   $('#ladder').innerHTML=PHASE.map(p=>`<div class="${p[0]===Math.min(wk,9)?'now':p[0]<wk?'done':''}"><b>${p[0]===9?'9+':p[0]}</b>${esc(p[1])}</div>`).join('');
   $('#ladderNote').textContent='يبدأ العد من أول حصة مسجلة. '+ph[2];
   renderProg();
@@ -518,13 +541,13 @@ function renderLog(){
   if(ed){$('#editWhat').textContent=`${draft.date} · ${DAYN[draft.d]||draft.d}`;$('#sDay').value=draft.d;$('#logH').textContent='تعديل حصة'}
   const bwi=$('#sBw');if(document.activeElement!==bwi)bwi.value=draft.bw??'';const lb=lastBw();bwi.placeholder=lb?String(lb):'كغ';
   for(const k of['ready','hard'])for(const c of document.querySelectorAll(`[data-${k}]`))c.setAttribute('aria-pressed',+c.dataset[k]===draft[k]);
-  if(mode==='after'||ed)renderAfter();else renderLive();setFocus()}
+  if(mode==='after'||ed)renderAfter();else renderLive();$('#finish').hidden=mode==='live'&&!ed&&draft.cur<flat().length&&!draft.fin;setFocus();renderResume()}
 function lastBw(){const s=[...sessions].sort(byDate).filter(x=>+x.bw>0);return s.length?+s.at(-1).bw:null}
 function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
   rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rirs:st.map(x=>x.rir??null),rir:null,plan:e.plan||null}})}}
 let stash=null;try{stash=JSON.parse(ls.get('stash')||'null')}catch(e){}
 function startEdit(id){const s=sessions.find(x=>x.id===id);if(!s)return;if(!draft?.editId){stash=draft;ls.set('stash',JSON.stringify(stash))}
-  clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();go('train');render();setTimeout(()=>$('.log').scrollIntoView({behavior:'smooth'}),60)}
+  clearInterval(tick);lv={ph:'set'};draft=fromSession(s);keepDraft();render();openSheet()}
 function endEdit(){draft=stash&&!stash.editId?stash:null;stash=null;ls.set('stash','null');keepDraft();render()}
 
 function renderAfter(){
@@ -558,7 +581,7 @@ function renderLive(){
   <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
   ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:`<div class="row"><button class="sm" data-lv="half">نصف عدة −½</button></div>`}
   ${!isHold(r)?`<div class="rir"><span class="hint">الاحتياط في هذه المجموعة:</span>${[0,1,2,3,4].map(n=>`<button class="chip" data-rir="${i}" data-rj="${j}" data-n="${n}" aria-pressed="${rirAt(r,j)===n}">${n===4?'4+':n}</button>`).join('')}</div>`:''}
-  <div class="row acts"><button class="p big" data-lv="done">تم ✓</button><button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}</div>`}
+  <div class="row acts"><button class="p big" data-lv="done">تم ✓</button><button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}<div class="row"><button class="sm" data-lv="fin">إنهاء الحصة وحفظها</button></div></div>`}
 
 function closeRest(){if(lv.ph==='rest'&&lv.from){const[fi,fj]=lv.from;if(draft?.rows[fi])draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000)}}
 function startTick(){clearInterval(tick);let lastBeep=null;tick=setInterval(()=>{const el=$('#clk');const t=(Date.now()-lv.t0)/1000;
@@ -596,6 +619,7 @@ $('#logBody').addEventListener('click',e=>{
     const restAfter=restSec(r.rest);draft.cur=nextOpen(draft.cur);lv.pre=null;keepDraft();
     if(a==='done'&&draft.cur<flat().length){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j]};startTick()}else{lv={ph:'set'};clearInterval(tick)}
     return renderLive()}
+  if(a==='fin'){draft.fin=true;keepDraft();renderLog();setTimeout(()=>$('#finish').scrollIntoView({behavior:'smooth'}),30);return}
   if(a==='plus'){lv.dur+=30;return}
   if(a==='endrest'){const[fi,fj]=lv.from||[];if(fi!=null)draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000);clearInterval(tick);lv={ph:'set'};keepDraft();return renderLive()}
   if(a==='back'){clearInterval(tick);const hs=draft.hist||[];let p=hs.pop();while(p&&!(draft.rows[p[0]]&&p[1]<draft.rows[p[0]].vals.length))p=hs.pop();
@@ -617,7 +641,18 @@ $('#sBw').addEventListener('input',e=>{draft.bw=e.target.value;keepDraft()});
 $('#sDay').addEventListener('change',e=>{draft.d=e.target.value;keepDraft();render()});
 $('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-ready],[data-hard]');if(!c)return;const k=c.dataset.ready!=null?'ready':'hard',n=+c.dataset[k];draft[k]=draft[k]===n?null:n;keepDraft();renderLog()});
 $('#editCancel').addEventListener('click',endEdit);
-function startMode(m){audio();mode=m;ls.set('mode',mode);if(m==='live')draft.cur=firstOpen();renderLog();setTimeout(()=>$('.log').scrollIntoView({behavior:'smooth',block:'start'}),30)}
+let sheetOpen=false;
+function openSheet(){sheetOpen=true;ls.set('sheet','1');$('#sheet').hidden=false;document.body.classList.add('sheet');renderLog();$('#sheet').scrollTop=0;renderResume()}
+function closeSheet(){if(mode==='live'&&lv.ph!=='set'&&lv.ph!=='rest'){clearInterval(tick);lv={ph:'set'}}sheetOpen=false;ls.set('sheet','0');$('#sheet').hidden=true;document.body.classList.remove('sheet');setFocus();renderResume()}
+function renderResume(){const b=$('#resumeBar');if(!b)return;const on=!sheetOpen&&!!draft&&!draft.editId&&hasVals();b.hidden=!on;
+  if(on){const n=draft.rows.reduce((t,r)=>t+r.vals.filter(filled).length,0);$('#resumeT').textContent='حصة جارية: '+DAYN[draft.d];$('#resumeS').textContent=`${n} مجموعات مسجلة · ${mode==='live'?'أثناء الحصة':'بعد الحصة'}`}}
+function startMode(m){audio();mode=m;ls.set('mode',mode);if(m==='live')draft.cur=firstOpen();openSheet()}
+function showSub(g,s){const ps=[...document.querySelectorAll(`.sub[data-group="${g}"]`)];if(!ps.some(p=>p.dataset.sub===s))s=ps[0]?.dataset.sub;ls.set('sub_'+g,s);
+  for(const b of document.querySelectorAll(`[data-tabs="${g}"] button`))b.setAttribute('aria-selected',b.dataset.sub===s),b.setAttribute('aria-pressed',b.dataset.sub===s);
+  for(const p of ps)p.hidden=p.dataset.sub!==s;if(g==='progress'&&s==='level')requestAnimationFrame(()=>drawChart())}
+for(const t of document.querySelectorAll('[data-tabs]')){const g=t.dataset.tabs;t.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)showSub(g,b.dataset.sub)});showSub(g,ls.get('sub_'+g)||t.querySelector('[data-sub]').dataset.sub)}
+$('#sheetClose').addEventListener('click',()=>{if(draft?.editId)endEdit();closeSheet()});
+$('#resumeBar').addEventListener('click',()=>{if(mode==='live')draft.cur=firstOpen();openSheet()});
 $('#goLive').addEventListener('click',()=>startMode('live'));
 $('#goAfter').addEventListener('click',()=>startMode('after'));
 $('#progEditBtn').addEventListener('click',()=>{progEdit=!progEdit;document.activeElement?.blur();if(!progEdit&&saveT)saveProg();renderProg()});
@@ -641,11 +676,11 @@ $('#saveS').addEventListener('click',async()=>{
   const id=ed||'s'+s.ts,prev=ed?sessions.find(x=>x.id===ed):null;
   try{if(db)await db.collection('sessions').doc(id).set(s);else{if(ed)sessions=sessions.filter(x=>x.id!==ed);sessions.push({...s,id})}
     if(ed){lastEdit=prev?{id,doc:Object.fromEntries(Object.entries(prev).filter(([k])=>k!=='id'))}:null;lastId=null;
-      $('#savedBody').textContent=`✓ عُدّلت حصة ${s.date}.`;$('#saved').classList.add('show');$('#st').textContent='';endEdit();return}
+      $('#savedBody').textContent=`✓ عُدّلت حصة ${s.date}.`;$('#saved').classList.add('show');$('#st').textContent='';endEdit();closeSheet();go('train');return}
     lastEdit=null;
     lastId=id;dayOverride=null;aiProp=null;clearInterval(tick);lv={ph:'set'};try{wake?.release();wake=null}catch(e){}
     $('#st').textContent='';$('#savedBody').textContent=`✓ حُفظت ${DAYN[s.day]} بتاريخ ${s.date}: `+entries.map(e=>(e.name||EX[e.ex])+' '+setsTxt(e)).join(' — ');
-    $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');render()}
+    $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');closeSheet();go('train');render()}
   catch(e){$('#st').textContent=e?.code==='quota_exceeded'?'امتلأت مساحة الحفظ.':'تعذر الحفظ: '+(e?.message||'حاول مرة أخرى')}
   finally{b.disabled=false}});
 
@@ -787,7 +822,7 @@ async function revertChange(id){const c=changes.find(x=>x.id===id);if(!c)return;
   if(db){try{await db.collection('changes').doc(id).update({reverted:true})}catch(e){}}else{c.reverted=true;render()}}
 function diffTxt(c){const a=c.before||[],b=c.after||[],n=Math.max(a.length,b.length),out=[];
   for(let i=0;i<n;i++){const x=a[i]?rowTxt(a[i]):'—',y=b[i]?rowTxt(b[i]):'حذف';if(x!==y)out.push(`${rowName(b[i]||a[i])}: ${x} ← ${y}`)}return out.join(' · ')||'لا فرق'}
-function renderChanges(){const l=$('#chg');
+function renderChanges(){const l=$('#chg');$('#chgN').textContent=changes.length?`(${changes.length})`:'';
   l.innerHTML=changes.length?changes.slice(0,15).map(c=>`<li><div><span class="d">${esc(ymd(new Date(c.ts)))}</span> · ${esc(DAYN[c.day]||c.day)} · ${esc(SRC[c.src]||c.src)}${c.reverted?' <span class="hint" style="display:inline">(تم التراجع عنه)</span>':''}<br><span class="hint" style="display:block">${esc(diffTxt(c))}</span>${(c.why||[]).length?`<span class="hint" style="display:block">${esc((c.why||[]).join(' / '))}</span>`:''}</div>
    <div class="row" style="margin:0;flex-direction:column;align-items:stretch">${c.reverted||c.src==='revert'?'':`<button class="sm" data-rev="${esc(c.id)}">↶ تراجع</button>`}${sample?`<button class="sm" data-disc="${esc(c.id)}">ناقش</button>`:''}</div></li>`).join(''):'<li class="empty">لا تعديلات بعد. كل تعديل توافق عليه يُسجَّل هنا ويمكنك التراجع عنه.</li>'}
 
@@ -837,7 +872,7 @@ $('#aiProp').addEventListener('click',async e=>{const ok=e.target.closest('[data
   else{chat.push({role:'user',text:'لم أوافق على الاقتراح.',ts:Date.now()});saveChat()}render()});
 $('#chg').addEventListener('click',e=>{const r=e.target.closest('[data-rev]'),d=e.target.closest('[data-disc]');
   if(r){if(!r.dataset.c){r.dataset.c='1';r.textContent='تأكيد التراجع';return}revertChange(r.dataset.rev)}
-  if(d){const c=changes.find(x=>x.id===d.dataset.disc);if(!c)return;$('#chatIn').value=`بخصوص تعديل ${ymd(new Date(c.ts))} على ${DAYN[c.day]} (${diffTxt(c)}): `;$('#coachCard').scrollIntoView({behavior:'smooth'});$('#chatIn').focus()}});
+  if(d){const c=changes.find(x=>x.id===d.dataset.disc);if(!c)return;$('#chatIn').value=`بخصوص تعديل ${ymd(new Date(c.ts))} على ${DAYN[c.day]} (${diffTxt(c)}): `;showSub('plan','coach');$('#chatIn').focus()}});
 $('#pSeg').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;progEx=b.dataset.x;renderProgress()});
 const pro=new ResizeObserver(drawChart);pro.observe($('#pSvg'));
 $('#tEx').addEventListener('change',e=>{$('#tKg').hidden=e.target.value!=='pullup_w';$('#tVal').placeholder=SEC(e.target.value)?'الثواني':'العدد'});
@@ -920,7 +955,7 @@ async function doImport(){const I=impData;if(!I)return;const b=$('#xDo');b.disab
 function renderTransfer(){const le=lastExport(),u=unexported();
   $('#xInfo').textContent=(STANDALONE?'نسخة الهاتف: بياناتك محفوظة على هذا الهاتف فقط. صدّرها بعد التمرين، واستوردها في Claude للتحليل. ':'استورد هنا ملف الهاتف، أو صدّر من هنا لنقل جدولك وسجلك إلى الهاتف. ')+
     (le?`آخر تصدير من هذا الجهاز: ${ymd(new Date(le))}. `:'لم تصدّر من هذا الجهاز بعد. ')+(u?`حصص لم تُصدَّر بعد: ${u}.`:'');
-  const bar=$('#xBar');bar.hidden=!(STANDALONE&&u>0);if(STANDALONE&&u>0)$('#xBarTxt').textContent=`لديك ${u} حصة لم تُصدَّر بعد${le?'':''}. صدّرها قبل أن تمسح بيانات المتصفح.`}
+  const bar=$('#xBar');bar.hidden=!(STANDALONE&&u>0);if(STANDALONE&&u>0)$('#xBarTxt').textContent=`${u} حصة غير مُصدَّرة: احفظ نسخة احتياطية.`}
 $('#xFile').addEventListener('click',exportFile);
 $('#xBarBtn').addEventListener('click',exportFile);
 $('#xCopy').addEventListener('click',exportCopy);
@@ -930,7 +965,7 @@ $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.
 
 // ---------- navigation: three views ----------
 const VIEWS=['train','progress','plan'];let view='train';
-function setFocus(){const f=view==='train'&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);document.body.classList.toggle('inses',f&&!!draft&&hasVals())}
+function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f)}
 function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
@@ -940,6 +975,7 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b
 window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
 showView(location.hash.slice(1));
 render();
+if(ls.get('sheet')==='1'&&draft&&(hasVals()||draft.editId))openSheet();
 
 (async()=>{
   const [d,s,dict,dw]=await Promise.all([claude.use('db'),claude.use('sample'),claude.use('dictation'),claude.use('downloads')]);dl=dw;
