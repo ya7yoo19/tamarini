@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تماريني</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#f2f3f5">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,8 +18,10 @@
    PICTURE: today's session card with one big start action; huge numbers and a draining ring during the set
    COLOUR and TYPE: near-black ground, raised graphite cards, one ember accent (from the app icon), green for done; IBM Plex Sans Arabic, few sizes
    LAYOUT: three views behind a thumb-zone tab bar; primary actions low and large; secondary content folded */
-:root{color-scheme:dark;--bg:#0f1013;--card:#17191d;--raise:#202227;--ink:#eceef2;--mute:#8e939d;--line:#2b2e35;--acc:#ff5b2e;--acc2:rgba(255,91,46,.15);--goal:#3ccf8e;--ok:#3ccf8e;--ok2:rgba(60,207,142,.15);--warn:rgba(255,190,40,.13);--r:18px}
-:root[data-theme=light]{color-scheme:light;--bg:#f2f3f5;--card:#fff;--raise:#f1f2f4;--ink:#15171b;--mute:#5f6570;--line:#e2e5e9;--acc:#e2461a;--acc2:rgba(226,70,26,.10);--goal:#0f8a5f;--ok:#0f8a5f;--ok2:rgba(15,138,95,.10);--warn:#fff3d6}
+:root{--r:18px;color-scheme:light;--bg:#f2f3f5;--card:#fff;--raise:#f1f2f4;--ink:#15171b;--mute:#5f6570;--line:#e2e5e9;--acc:#e2461a;--acc2:rgba(226,70,26,.10);--goal:#0f8a5f;--ok:#0f8a5f;--ok2:rgba(15,138,95,.10);--warn:#fff3d6}
+:root[data-theme=dark],.dk{color-scheme:dark;--bg:#0f1013;--card:#17191d;--raise:#202227;--ink:#eceef2;--mute:#8e939d;--line:#2b2e35;--acc:#ff5b2e;--acc2:rgba(255,91,46,.15);--goal:#3ccf8e;--ok:#3ccf8e;--ok2:rgba(60,207,142,.15);--warn:rgba(255,190,40,.13);--r:18px}
+.dk{color:var(--ink)}
+:root:not([data-theme=dark]) .card:not(.dk){box-shadow:0 1px 2px rgba(16,17,20,.05)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -91,7 +93,7 @@ td .hint{display:block;font-size:13px}
 .prow.h{font-size:13px;color:var(--mute);border:0}
 .prow .del{min-height:44px;padding:0;color:var(--mute)}
 @media(max-width:700px){.prow{grid-template-columns:1fr 1fr 1fr}.prow.h{display:none}.prow select{grid-column:1/-1}.prow .note{grid-column:1/-2}}
-.vol{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:10px 12px;align-items:center;font-size:15px}
+.vol{display:grid;grid-template-columns:minmax(0,9em) minmax(70px,1fr) auto;gap:10px 12px;align-items:center;font-size:15px}
 .bar{height:10px;background:var(--raise);border-radius:99px;position:relative;overflow:hidden}
 .bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--acc);border-radius:99px}
 .bar i.ok{background:var(--ok)}
@@ -236,7 +238,7 @@ window.__TM_STANDALONE=true;
   <div class="view" id="v-train">
   <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
   <button class="resume" id="resumeBar" hidden><span><b id="resumeT">حصة جارية</b><span class="hint" id="resumeS"></span></span><span class="go">متابعة ‹</span></button>
-  <section class="card hero" aria-label="الحصة القادمة">
+  <section class="card hero dk" aria-label="الحصة القادمة">
       <div class="hd"><div><div class="hint" id="nextK">الحصة القادمة</div><h2 id="nextH">الحصة القادمة</h2></div>
         <div class="seg" id="daySeg" aria-label="اختيار يوم آخر"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
       <ul class="plist" id="plan"></ul>
@@ -302,7 +304,9 @@ window.__TM_STANDALONE=true;
       <p><b>حدود يفرضها التطبيق نفسه:</b> يرفض أي تغيير يتجاوز في المرة: العقلة 4 مجموعات أو 3 عدات، وHSPU والمتوازي والجدار مجموعتين أو عدتين، و2.5 كغ، و15 ثانية ثبات، أو رفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
       <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
   </section></div>
-  <div class="sub" data-group="plan" data-sub="more"><section class="card sec">
+  <div class="sub" data-group="plan" data-sub="more"><section class="card sec" aria-label="المظهر"><div class="hd" style="margin:0"><h2>المظهر</h2><div class="seg" id="themeSeg"><button data-t="light">فاتح</button><button data-t="dark">داكن</button><button data-t="auto">حسب الهاتف</button></div></div>
+    <p class="hint" style="margin:8px 0 0">الفاتح أوضح للقراءة. بطاقة الحصة وشاشة التسجيل أثناء الحصة تبقيان داكنتين.</p></section>
+  <section class="card sec">
     <h2>افهم برنامجك</h2>
     <details><summary>المراحل: ماذا نفعل بالضبط؟</summary>
       <p><b>المرحلة 1 — الاستعادة (8 أسابيع، الحالية):</b> نعيدك إلى مستواك السابق: HSPU نحو 15، والعقلة نحو 30، والثبات نحو 60 ثانية. لأنك لم تنقطع كليًا والذاكرة العضلية تساعدك، نبدأ بالجدول كاملًا، ونقيس مستواك كل أسبوع في حصة C، ونرفع الحجم تدريجيًا، ونخفف في الأسبوع 7، ونختبر في الأسبوع 8.</p>
@@ -641,9 +645,16 @@ $('#sBw').addEventListener('input',e=>{draft.bw=e.target.value;keepDraft()});
 $('#sDay').addEventListener('change',e=>{draft.d=e.target.value;keepDraft();render()});
 $('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-ready],[data-hard]');if(!c)return;const k=c.dataset.ready!=null?'ready':'hard',n=+c.dataset[k];draft[k]=draft[k]===n?null:n;keepDraft();renderLog()});
 $('#editCancel').addEventListener('click',endEdit);
-let sheetOpen=false;
+let sheetOpen=false;const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function themePref(){const t=ls.get('theme');return['light','dark','auto'].includes(t)?t:'light'}
+function themeColor(){const m=document.querySelector('meta[name=theme-color]');if(!m)return;const dk=document.documentElement.dataset.theme==='dark'||$('#sheet')?.classList.contains('dk')&&sheetOpen;m.content=dk?'#0f1013':'#f2f3f5'}
+function applyTheme(){const t=themePref(),d=t==='dark'||(t==='auto'&&MQ?.matches);document.documentElement.dataset.theme=d?'dark':'light';
+  for(const b of document.querySelectorAll('#themeSeg button'))b.setAttribute('aria-pressed',b.dataset.t===t);themeColor();if(typeof drawChart==='function')try{drawChart()}catch(e){}}
+MQ?.addEventListener?.('change',applyTheme);
+$('#themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ls.set('theme',b.dataset.t);applyTheme()});
+applyTheme();
 function openSheet(){sheetOpen=true;ls.set('sheet','1');$('#sheet').hidden=false;document.body.classList.add('sheet');renderLog();$('#sheet').scrollTop=0;renderResume()}
-function closeSheet(){if(mode==='live'&&lv.ph!=='set'&&lv.ph!=='rest'){clearInterval(tick);lv={ph:'set'}}sheetOpen=false;ls.set('sheet','0');$('#sheet').hidden=true;document.body.classList.remove('sheet');setFocus();renderResume()}
+function closeSheet(){setTimeout(themeColor,0);if(mode==='live'&&lv.ph!=='set'&&lv.ph!=='rest'){clearInterval(tick);lv={ph:'set'}}sheetOpen=false;ls.set('sheet','0');$('#sheet').hidden=true;document.body.classList.remove('sheet');setFocus();renderResume()}
 function renderResume(){const b=$('#resumeBar');if(!b)return;const on=!sheetOpen&&!!draft&&!draft.editId&&hasVals();b.hidden=!on;
   if(on){const n=draft.rows.reduce((t,r)=>t+r.vals.filter(filled).length,0);$('#resumeT').textContent='حصة جارية: '+DAYN[draft.d];$('#resumeS').textContent=`${n} مجموعات مسجلة · ${mode==='live'?'أثناء الحصة':'بعد الحصة'}`}}
 function startMode(m){audio();mode=m;ls.set('mode',mode);if(m==='live')draft.cur=firstOpen();openSheet()}
@@ -965,7 +976,7 @@ $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.
 
 // ---------- navigation: three views ----------
 const VIEWS=['train','progress','plan'];let view='train';
-function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f)}
+function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);$('#sheet').classList.toggle('dk',f);themeColor()}
 function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
