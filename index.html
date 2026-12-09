@@ -653,7 +653,7 @@ function render(){
   $('#nextH').textContent=DAYN[d];$('#nextK').textContent=dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
   for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
-  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g&&r.rin?`بين التمرينين ${esc(r.rin)} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
+  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">${linkKind(prog[d],r.g)} ${esc(r.g)}</span>`:''}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g?`${esc(trTxt(r))} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
   $('#weekBox').textContent=`الدورة ${wk}: ${ph[2]}`;
   const last=sessions.at(-1);
   $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
@@ -701,7 +701,7 @@ function renderHist(){for(const b of document.querySelectorAll('#hFilter button'
 let progEdit=false;
 function renderProg(){
   {const rb=$('#resetDay');if(rb)rb.hidden=!(DEF[progDay]||[]).length;}$('#progEditBtn').textContent=progEdit?'تم':'تعديل';$('#progEditBtn').classList.toggle('p',progEdit);$('#progHead').hidden=!progEdit;$('#progActs').hidden=!progEdit;
-  if(!progEdit){const rows=prog[progDay]||[];$('#prog').innerHTML=rows.length?`<ul class="plist">${rows.map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">سوبر ${esc(r.g)}</span>`:''}${r.note&&r.ex!=='other'?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g&&r.rin?`بين التمرينين ${esc(r.rin)} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')}</ul>`:'<p class="empty">لا تمارين في هذا اليوم. اضغط «تعديل» لإضافة تمرين.</p>';return}
+  if(!progEdit){const rows=prog[progDay]||[];$('#prog').innerHTML=rows.length?`<ul class="plist">${rows.map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">${linkKind(rows,r.g)} ${esc(r.g)}</span>`:''}${r.note&&r.ex!=='other'?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g?`${esc(trTxt(r))} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')}</ul>`:'<p class="empty">لا تمارين في هذا اليوم. اضغط «تعديل» لإضافة تمرين.</p>';return}
   if(document.activeElement&&$('#prog').contains(document.activeElement))return;
   const opts=k=>exOptions(k);
   $('#prog').innerHTML=(prog[progDay]||[]).map((r,i)=>`<div class="prow" data-i="${i}">
@@ -712,7 +712,7 @@ function renderProg(){
    <input data-f="rest" value="${esc(r.rest)}" aria-label="الراحة">
    <input class="note" data-f="${r.ex==='other'?'name':'note'}" value="${esc(r.ex==='other'?(r.name||''):(r.note||''))}" placeholder="${r.ex==='other'?'اسم التمرين':'ملاحظة'}" aria-label="ملاحظة">
    <button class="del" data-rm="${i}" aria-label="حذف التمرين">✕</button>
-   <div class="ss"><select data-f="g" aria-label="سوبر سيت"><option value="">بلا سوبر سيت</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}"${String(r.g||'')===String(n)?' selected':''}>سوبر سيت ${n}</option>`).join('')}</select>${r.g?`<label class="hint">راحة بين التمرينين <input data-f="rin" value="${esc(r.rin||'')}" placeholder="مثل 30 ث" aria-label="الراحة بين تمارين السوبر سيت"></label><span class="hint">والراحة بعد الجولة = أطول «راحة» بين تمارينها.</span>`:''}</div></div>`).join('')||'<p class="empty">لا تمارين. أضف تمرينًا.</p>'}
+   <div class="ss"><select data-f="g" aria-label="ربط التمارين"><option value="">بلا ربط</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}"${String(r.g||'')===String(n)?' selected':''}>ربط ${n}</option>`).join('')}</select>${r.g?`<label class="hint">الانتقال إلى التمرين التالي <input data-f="rin" value="${esc(r.rin||'')}" placeholder="0 = مباشرة، أو مثل 30 ث" aria-label="الانتقال بين التمارين المربوطة"></label><span class="hint">الراحة بعد الجولة = أطول «راحة» بين تمارينها. انتقال أقصر منها = سوبر سيت، ومساوٍ لها = تناوب.</span>`:''}</div></div>`).join('')||'<p class="empty">لا تمارين. أضف تمرينًا.</p>'}
 
 let deferredProg=null;
 function applyRemoteProg(){const p=deferredProg;if(!p)return;if(saveT||$('#prog').contains(document.activeElement))return;deferredProg=null;progUpdated=+p.updated||0;for(const k of['A','B','C','D'])if(Array.isArray(p[k]))prog[k]=cleanRows(p[k]);render()}
@@ -746,7 +746,9 @@ const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
 const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
 const firstOpen=()=>nextOpen(-1);
 const firstUntouched=()=>{const F=flat(),h=new Set((draft.hist||[]).map(p=>p.join(',')));const k=F.findIndex(([i,j])=>!filled(draft.rows[i].vals[j])&&!h.has(i+','+j));return k<0?F.length:k};
-const ssInfo=r=>{const o=draft.rows.filter(x=>x.g===r.g&&x!==r).map(x=>x.name||EX[x.ex]);return `سوبر ${esc(r.g)} مع ${esc(o.join(' و'))} · بين التمرينين ${esc(r.rin||'0 ث')} · بعد الجولة ${esc(mmss(groupRest(r.g)))}`};
+const linkKind=(rows,g)=>{const gr=rows.filter(x=>x.g===g),round=Math.max(...gr.map(x=>restSec(x.rest)||0)),tr=Math.max(...gr.map(x=>restSec(x.rin)||0));return tr>0&&tr>=round?'تناوب':'سوبر'};
+const trTxt=r=>(restSec(r.rin)||0)>0?`انتقال ${r.rin}`:'انتقال مباشر';
+const ssInfo=r=>{const o=draft.rows.filter(x=>x.g===r.g&&x!==r).map(x=>x.name||EX[x.ex]);return `${linkKind(draft.rows,r.g)} ${esc(r.g)} مع ${esc(o.join(' و'))} · ${esc(trTxt(r))} · بعد الجولة ${esc(mmss(groupRest(r.g)))}`};
 function addSet(i){const r=draft.rows[i];if(!r||r.vals.length>=25)return false;r.vals.push('');if(r.xf)r.xf.push(true);draft.touched=true;keepDraft();return true}
 const flat=()=>{const f=[],seen=new Set();draft.rows.forEach((r,i)=>{if(!r.g){r.vals.forEach((v,j)=>f.push([i,j]));return}
   if(seen.has(r.g))return;seen.add(r.g);const ids=draft.rows.map((x,k)=>x.g===r.g?k:-1).filter(k=>k>=0),n=Math.max(...ids.map(k=>draft.rows[k].vals.length));
@@ -806,7 +808,7 @@ function renderLive(){
   if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const v=lv.pre!=null&&lv.at===draft.cur?lv.pre:filled(r.vals[j])?r.vals[j]:tgtNum(r.target);
   b.innerHTML=`<div class="lv"><div class="hint">تمرين ${i+1} من ${draft.rows.length} · المجموعة ${j+1} من ${r.vals.length}${isExtra(r,j)?' · إضافية':''}</div>
-  <div class="nm">${esc(r.name||EX[r.ex])}${r.g?`<span class="ssb">سوبر ${esc(r.g)}</span>`:''}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · ${r.g?ssInfo(r):`راحة ${esc(r.rest||'')}`}</div>
+  <div class="nm">${esc(r.name||EX[r.ex])}${r.g?`<span class="ssb">${linkKind(draft.rows,r.g)} ${esc(r.g)}</span>`:''}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · ${r.g?ssInfo(r):`راحة ${esc(r.rest||'')}`}</div>
   ${isW(r.ex)?`<label class="kg">الوزن <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
   <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
   ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:''}
@@ -850,7 +852,7 @@ $('#logBody').addEventListener('click',e=>{
   if(a==='done'&&!filled(inp?.value)){inp?.focus();$('#st').textContent='أدخل الرقم أولًا، أو اضغط «تخطّ».';return}
   if(a==='done'||a==='skip'){$('#st').textContent='';keepAwake();(draft.hist=draft.hist||[]).push([i,j]);if(draft.hist.length>60)draft.hist.shift();if(a==='done'){const v=inp?.value;r.vals[j]=filled(v)?String(+v):''}
     draft.cur=nextOpen(draft.cur);lv.pre=null;const nxF=flat()[draft.cur],nxR=nxF?draft.rows[nxF[0]]:null;const inRound=r.g&&nxR&&nxR.g===r.g&&nxF[0]!==i&&nxF[1]===j;const restAfter=inRound?(restSec(r.rin)||0):r.g?groupRest(r.g):restSec(r.rest);keepDraft();
-    if(a==='done'&&draft.cur<flat().length){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j],undo:Date.now()+8000};startTick()}else{lv={ph:'set'};clearInterval(tick)}
+    if(a==='done'&&draft.cur<flat().length&&!(inRound&&!restAfter)){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j],undo:Date.now()+8000};startTick()}else{lv={ph:'set'};clearInterval(tick)}
     return renderLive()}
   if(a==='fin'){draft.fin=true;keepDraft();renderLog();setTimeout(()=>$('#finish').scrollIntoView({behavior:'smooth'}),30);return}
   if(a==='plus'){lv.dur+=30;return}
@@ -951,12 +953,24 @@ const KNOWLEDGE=`أنت مدرب كاليسثنكس وقوة محترف ودقي
 11) الخبرة (profile.experience): المبتدئ يتقدم أبطأ، بتدرجات أسهل، وبلا فشل في الحركات المعقدة. العائد بعد توقف يستعيد ما فقده أسرع من بنائه أول مرة، فيتقدم أسرع حتى يقترب من مستواه السابق ثم يتباطأ.
 12) سلاسل التدرج (exerciseLibrary.X.chain): لكل مهارة خطوات من الأسهل إلى الأصعب. انقل اللاعب إلى الخطوة التالية حين يتجاوز النطاق المستهدف في خطوته الحالية بشكل نظيف ومتكرر (مثل 3 مجموعات من 5–8 عدات، أو ثبات 10–20 ث نظيف)، وعُد خطوة إلى الوراء عند انهيار الشكل. وفي البرنامج استعمل تمارين المكتبة بأسمائها، و«other» فقط لما ليس فيها.
 13) التاريخ (profile.history): ما نجح سابقًا مع اللاعب يُعاد بصيغة تناسب أهدافه الحالية، وما سبّب ألمًا أو هبوطًا يُتجنب أو يُضبط.
-14) ربط التمارين (سوبر سيت): قرار تصميم له سبب، لا عادة. اربط فقط تمارين لا تتنافس على المفاصل نفسها (حسب exerciseLibrary)، وأفضلها دفع مع سحب (مثل HSPU مع العقلة). واختر الصيغة من سياق اللاعب:
-- أكثر عمل وحجم، والوقت غير ضيق: تناوب مع راحة كاملة بعد كل تمرين (rin = rest). مدة الحصة كما هي، وراحة كل تمرين تتضاعف تقريبًا، وهذه أثبت صيغة لزيادة العدات والحجم.
-- الوقت ضيق (profile.sessionTime، أو طلب اللاعب): انتقال قصير بين التمرينين (وقت الانتقال فقط، نحو 15–30 ث، رقم عملي لا دراسة)، ثم راحة بعد الجولة لا تقل عن راحة التمرين المنفرد. توفر نحو نصف الوقت، لكن الحجم قد ينقص والجهد أعلى.
-- لياقة وتحمل (دوائر، EMOM): راحة قصيرة عمدًا. ممارسة معروفة لا دليل مقارن عندنا، فقل ذلك.
-- لا تربط: محاولات المهارة والقياس والمجموعات القصوى، وما يحتاج قوة انفجارية؛ الأداء الانفجاري أقل غالبًا مع السوبر سيت.
-وفي ملاحظة الصف اكتب غرض الربط وصيغته في سطر قصير (مثل «سوبر 1: حجم براحة كاملة»). واللاعب يستطيع فك الربط في الحصة.
+14) اختيار أسلوب التدريب (مهارة مدرب): لا أسلوب بالعادة. لكل تمرين أو مجموعة اسأل:
+- الهدف: قوة وجودة، أم حجم، أم تحمل عضلي ولياقة وعمل تحت التعب، أم مهارة؟
+- التمرين: شدته وتعقيده، وهل يتنافس مع ما بعده على المفاصل نفسها (exerciseLibrary)؟
+- الوقت: profile.sessionTime، وملاحظات اللاعب، وما لم يُكمَل في حصص سابقة لضيق الوقت.
+- اللاعب اليوم: مستواه، وأسئلة ما قبل الحصة، وجهد الحصص الأخيرة.
+ثم اختر الأسلوب وراحته، واكتب في note الأسلوب وسببه في سطر. وما لا دراسة عليه وله سبب واقعي يتفق عليه مدربون = «ممارسة»، فقل ذلك ولا تسمّه دليلًا.
+مكتبة الأساليب:
+- سوبر سيت (تمرينان متضادان، دفع مع سحب أو أعلى مع أسفل، متتاليان ثم راحة بعد الجولة): لتوفير الوقت بحجم قريب من العادي، ولزيادة الكثافة. الانتقال قرارك: مباشرة (0) إذا كان الأول غير مجهد أو كان الهدف لياقة وعملًا تحت التعب؛ ووقفة قصيرة (نحو 30 ث، ممارسة) إذا كان الأول مجهدًا والمطلوب جودة مع وقت ضيق. والراحة بعد الجولة نحو راحة التمرين المنفرد، وأطول للقوة. الثمن: جهد وتعب أعلى، وقد يلزم استشفاء أطول بعد الحصة.
+- تناوب (paired sets: تمرينان متناوبان براحة كاملة بعد كل تمرين): لعدات وحجم أكثر في الوقت نفسه؛ لا يوفر وقتًا، وليس سوبر سيت.
+- مجموعة مركّبة (compound set: تمرينان للعضلة نفسها متتاليان): لإجهاد أيضي وتضخيم؛ ينقص الحجم والأداء؛ لا للقوة ولا للمهارة.
+- ثلاثية ودائرة (circuit: 3 تمارين أو أكثر براحة قصيرة): لياقة وتحمل وتكوين جسم ووقت ضيق؛ لا للقوة القصوى.
+- دفعات (cluster: راحات قصيرة داخل المجموعة): للحفاظ على الجودة والسرعة بتعب أقل؛ التكيف الطويل مماثل للمجموعات العادية.
+- Rest-pause وDrop set: لتوفير الوقت والتضخيم؛ أقل فائدة للقوة القصوى؛ تعب أعلى.
+- EMOM وتدريب الكثافة: عدد ثابت كل دقيقة؛ حجم كبير بجودة في وقت محدد، ولياقة العمل؛ ممارسة.
+- AMRAP وقرب الفشل: للقياس وللتحفيز العالي؛ تعب أعلى؛ والفشل التام ليس شرطًا للقوة (انظر أدلة القرب من الفشل).
+- الرقم الثابت والهرم والسلالم: لتنظيم الحجم ورفعه تدريجيًا؛ ممارسة. ولا تستعمل أسلوبًا في profile.excludedMethods.
+- Grease the Groove: مجموعات قصيرة خفيفة كثيرة خلال اليوم بعيدًا عن الفشل؛ لتحسين عدّات حركة ومهارتها (مثل العقلة)؛ ممارسة (Pavel Tsatsouline)؛ لا للتضخيم.
+- لا ربط ولا تكثيف: لمحاولات المهارة والقياس والقوة الانفجارية؛ ضعها أول الحصة براحة كاملة.
 الأدلة (مراجعة من PubMed، ولكل منها حدوده):
 - القرب من الفشل: القوة تتحسن بشكل متقارب في نطاق واسع من الاحتياط، أما التضخيم فيزيد كلما اقتربت المجموعة من الفشل (Robinson 2024). والفشل التام لم يتفوق على التوقف قبله في التضخيم (Refalo 2023). وفي العقلة بوزن الجسم عند متدربين متقدمين: التوقف عند هبوط السرعة 25% (بعيدًا عن الفشل) أعطى قوة أكثر، وأقصى عدات مساويًا، مقارنة بهبوط 50% (قرب الفشل) الذي لم يتحسن (Sánchez-Moreno 2020). لذا للعدات والقوة لا يلزم الفشل، وإن فضّل اللاعب مجموعات قريبة من الفشل فاحترم ذلك لكن اذكر هذا الدليل حين يتوقف تقدمه.
 - الراحة: للقوة عند المتدربين تبدو الراحة الأطول من دقيقتين أفضل (Grgic 2018). وللتضخيم فائدة صغيرة لما فوق 60 ث ولا فرق يذكر بعد 90 ث (Singer 2024).
@@ -969,7 +983,10 @@ const KNOWLEDGE=`أنت مدرب كاليسثنكس وقوة محترف ودقي
 - الأوتار: تتكيف مع الحمل لكن بلا نمط زمني ثابت في الأشهر الأولى (Wiesinger 2015)، فالتدرج المحافظ في الحركات المقلوبة وذات الذراع المستقيمة احتياط عملي لا رقم مثبت.
 - التخفيف (Deload): أدلته استبيانات لا تجارب: الرياضيون يخففون نحو أسبوع كل 5–6 أسابيع بتقليل الحجم وزيادة الاحتياط مع إبقاء عدد الحصص (Rogerson 2024).
 - دليل مشاة البحرية ممارسة لا دراسة.
-- الربط (سوبر سيت): مراجعة منهجية لـ14 دراسة (Chien 2026، نص كامل): التناوب مع إبقاء الراحة الكاملة بعد كل تمرين أعطى عدات وحجمًا أكثر بنحو 6–27% دون إطالة الحصة؛ ووضع التمرين الآخر داخل الراحة قصّر الحصة 45–50% مع حجم قد ينقص؛ والانتقال المباشر ثم راحة بعد الجولة قصّر الحصة 40–47% بحجم متذبذب وجهد أعلى. القيود: حصة واحدة لا تدريب طويل، شباب متدربون أغلبهم رجال، بالبار والأجهزة لا الكاليسثنكس. وتحليل تجميعي (Zhang 2025، 19 دراسة، 313 مشاركًا، ملخص فقط): عدد العدات مماثل للمجموعات العادية بوقت أقل، والتكيف على المدى الطويل (قوة، تحمل عضلي، تضخيم) مماثل؛ وربط الدفع بالسحب زاد العدات، أما ربط تمرينين للعضلة نفسها فنقص حجمه؛ والجهد المُدرك واللاكتات أعلى، وقد يحتاج استشفاء أطول بين الحصص. والقوة الانفجارية أعلى غالبًا في المجموعات العادية (Mang 2025، مراجعة سردية، ملخص فقط).
+- السوبر سيت والتناوب: مراجعة منهجية (Chien 2026، 14 دراسة، نص كامل، متوسطة: حصة واحدة، شباب متدربون، بار وأجهزة): التناوب براحة كاملة زاد الحجم 7.9–27.2% دون إطالة الحصة؛ والانتقال المباشر ثم راحة بعد الجولة قصّر الحصة 39.7–46.9% بحجم بين −8.2% و+30.1% وجهد أعلى. تحليل تجميعي (Zhang 2025، 19 دراسة، ملخص فقط، متوسطة-قوية): عدات مماثلة بوقت أقل، وتكيف طويل مماثل؛ ربط الدفع بالسحب زاد العدات، وربط العضلة نفسها أنقص الحجم؛ جهد أعلى. تجارب حصة واحدة على رجال متدربين (ملخصات، متوسطة-ضعيفة لصغر العينات): السحب مباشرة بعد الدفع ثم راحة 2 د أعطى حجمًا أكبر من المجموعات العادية (Paz 2017)، وبأحمال قوة 4RM أيضًا (Robbins 2010)؛ والانتقال المباشر أو 30 ث أو دقيقة زاد عدات التمرين التالي، بخلاف 3 و5 د (Maia 2014)؛ وراحة 2 د بعد الجولة أعطت عدات كراحة 4 د لكن بتعب أعلى (de Freitas Maia 2015)؛ والسوبر سيت أعلى جهدًا مُدركًا من التناوب بالحجم نفسه (Zhao 2020)؛ والسوبر سيت رفع اللاكتات وأبقى القفز منخفضًا بعد 24 ساعة، فقد يلزم استشفاء أطول (Weakley 2017)؛ والربط المتضاد حافظ على أداء التمرين أفضل من ربط عضلات متشابهة (Weakley 2020). مراجعة سردية (Iversen 2021، ملخص فقط): السوبر سيت وdrop sets وrest-pause تختصر الوقت نحو النصف بحجم مماثل، وغالبًا أفضل للتضخيم منها للقوة. والقوة الانفجارية أعلى غالبًا في المجموعات العادية (Mang 2025).
+- الدفعات: تحليل تجميعي (Davies 2021، 29 دراسة، ملخص فقط، قوية): تكيف القوة والقدرة والتضخيم والتحمل مماثل للمجموعات العادية، مع تعب أقل.
+- الدائرة: تحليل تجميعي (Ramos-Campo 2021، 45 دراسة، ملخص فقط، متوسطة): زادت القوة واللياقة القلبية وكتلة العضلات، وأنقصت الدهون.
+- Grease the Groove وEMOM: ممارسة يتفق عليها مدربون (Pavel Tsatsouline لـ GTG، ومدربو القوة وCrossFit لـ EMOM)، بلا تجارب مقارنة عندنا.
 الأمانة: لا تخترع أرقامًا، واستشهد بالأرقام التي بنيت عليها. إذا كانت البيانات قليلة فقل إن الحكم مبدئي. لا تدّع أن تعديلًا طُبّق؛ اللاعب يوافق بنفسه.`;
 const XF=()=>({beginner:.5,intermediate:.75,advanced:1,returning_advanced:1}[PROFILE.experience]||.75);
 function LIM(ex){const e=EXLIB[ex]||{},hard=/مقلوب|ذراع مستقيمة/.test(e.pat||'')||e.t==='strength',f=XF();return{s:Math.max(1,Math.round((e.t==='bw'&&!hard?4:2)*f)),r:Math.max(1,Math.round((e.t==='bw'&&!hard?3:2)*f)),sec:Math.max(5,Math.round(15*f)),kg:2.5,newSets:Math.max(2,Math.round(4*f))}}
@@ -1084,7 +1101,7 @@ async function analyze(auto){
   if(!sample||busy)return;busy=true;$('#coachSt').textContent=auto?'اكتملت دورة؛ المدرب يراجعها ويخطط للدورة القادمة…':'المدرب يراجع بياناتك…';renderChatBtns();
   const prompt=`${coachText()}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل حصص الدورة الأخيرة في ضوء التاريخ كله بإطار القرار أعلاه، ثم خطط للدورة القادمة كاملة (A وB وC، وD إن لزم): قرر لكل يوم هل يحتاج تعديلًا. وزّع الأساليب على الأيام بحيث لا يتكرر الفشل للعضلة نفسها في يومين متتاليين، ووزّع الحجم على الدورة. التعديل التلقائي في automaticRuleSuggestion يخص الحصة القادمة فقط: وافق عليه أو عدّله أو ارفضه.
 أعد JSON فقط: {"summary":"جملتان أو ثلاث: أهم ما حدث في الدورة والقرار","analysis":"150–300 كلمة بهذا الترتيب: (1) رد على كل ملاحظة كتبها اللاعب في حصص الدورة، سطر لكل ملاحظة؛ (2) مستواه في كل هدف كنطاق مع الحصص التي بنيت عليها وظروفها؛ (3) ما يسير جيدًا وما يقلقك بالأرقام؛ (4) خطة الدورة القادمة: الأسلوب في كل يوم وسببه","days":[{"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}]}
-days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه، ولكل صف أسلوبه m. وللسوبر سيت: أعطِ التمارين المتناوبة الرقم نفسه في g (1–6)، وrin = الراحة بين تمارين الجولة، وrest = الراحة بعد الجولة، واكتب في note غرض الربط وصيغته حسب القاعدة 14. إذا لم يلزم أي تعديل: "days":[].`;
+days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه، ولكل صف أسلوبه m. وللربط (سوبر سيت أو تناوب): أعطِ التمارين المربوطة الرقم نفسه في g (1–6)، وrin = الانتقال إلى التمرين التالي في الجولة ("0 ث" = مباشرة)، وrest = الراحة بعد الجولة، واكتب في note الأسلوب وسببه حسب القاعدة 14. إذا لم يلزم أي تعديل: "days":[].`;
   try{const r=await sample.json(prompt,{modelTier:'complex'});const sum=String(r?.summary||r?.analysis||'لم يصل تحليل.'),det=r?.summary?String(r?.analysis||''):'';
     const days=Array.isArray(r?.days)?r.days:(r?.propose&&Array.isArray(r?.rows)?[{day:r.day,rows:r.rows,why:r.why}]:[]);const got=[];
     for(const x of days.slice(0,4))if(x&&['A','B','C','D'].includes(x.day)&&Array.isArray(x.rows)&&setProp(x.day,x.rows,x.why,'ai'))got.push(x.day);
