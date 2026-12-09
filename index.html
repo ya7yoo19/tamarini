@@ -30,6 +30,7 @@ h1{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.2px}
 h2{font-size:18px;line-height:1.3;margin:0 0 12px}
 h3{font-size:15px;margin:16px 0 8px;color:var(--mute)}
 .top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top .tr{display:flex;gap:8px;align-items:center}.mebtn{min-height:44px;border-radius:99px;font-weight:700;padding:0 14px;background:var(--card);border:1px solid var(--line)}.mehd{margin-bottom:10px}#meBtn[aria-current]{background:var(--acc2);color:var(--acc)}
 .pill{background:var(--acc2);color:var(--acc);font-weight:700;padding:5px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(14px,2.6vw,22px)}
 textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:12px}
@@ -68,6 +69,8 @@ td .hint{display:block;font-size:13px}
 .cta{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:16px}
 .cta .p{min-height:58px;font-size:18px}
 .cta button{min-height:58px;white-space:nowrap;padding:0 12px}
+@media(max-width:360px){.cta button{white-space:normal;line-height:1.25;font-size:15px}}
+#ctaEmpty{grid-template-columns:1fr 1fr}#ctaEmpty .p{grid-column:1/-1}#ctaEmpty .p+button:last-child{grid-column:1/-1}#ctaEmpty button{white-space:normal;line-height:1.3}
 @media(max-width:600px){.hero td .hint{display:none}.hero td{padding:12px 4px}}
 .goal{margin-bottom:22px}
 .goal .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
@@ -87,7 +90,9 @@ td .hint{display:block;font-size:13px}
 .plist{list-style:none;margin:0;padding:0}
 .plist li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plist li:last-child{border:0}
-.plist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gloss{margin:6px 0 0}.gloss dt{font-weight:700;margin-top:8px}.gloss dd{margin:2px 0 0}.tip{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:13.5px;background:var(--acc2);border-radius:10px;padding:8px 10px;margin-top:6px}.tip button{min-height:44px;min-width:44px;padding:0 10px;flex:none}
+.plist li.grp{display:block;padding:10px 0}.plist .gh{font-size:13.5px;font-weight:700;background:var(--raise);border-radius:10px;padding:6px 10px}.plist.in{border-inline-start:3px solid var(--acc);padding-inline-start:10px;margin-top:4px}.plist.in li{padding:9px 0}
+.plist b{font-variant-numeric:tabular-nums;white-space:nowrap}.plist b.kgl{display:block;white-space:normal;font-size:14px}#xIn{max-width:100%}
 .prow{display:grid;grid-template-columns:minmax(120px,1.4fr) 64px minmax(70px,1fr) 74px minmax(64px,.8fr) minmax(90px,1.4fr) 44px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .prow input,.prow select{width:100%;min-height:44px;padding:4px 10px}
 .prow.h{font-size:13px;color:var(--mute);border:0}
@@ -187,7 +192,7 @@ details.more{margin-top:12px}details.more>summary{list-style:none;cursor:pointer
 .resume{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:var(--acc2);color:var(--ink);border:1px solid var(--acc);border-radius:var(--r);padding:12px 16px;min-height:64px;margin-bottom:14px;text-align:start;font-weight:600}
 .resume .hint{display:block;font-weight:400;font-size:13px}.resume .go{color:var(--acc);font-weight:700;white-space:nowrap}
 .hero .hd{align-items:flex-start}.hero .hd .hint{font-size:13px}
-#painBox>.box,#propBox>.box,#alertBox>.box{margin-top:14px}#coachBanner{margin-top:14px}
+#painBox>.box,#propBox>.box,#alertBox>.box,#safeBox>.box{margin-top:14px}#safeBox .row{margin-top:8px}#safeBox button{min-height:44px}.tip a{display:inline-block;padding:10px 4px;margin:-10px 0}#saved details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#coachBanner{margin-top:14px}
 .msg details.why{margin-top:8px;font-size:14px}.msg details.why summary{min-height:auto;color:var(--acc)}
 .sheet{position:fixed;inset:0;z-index:40;background:var(--card);overflow-y:auto;overscroll-behavior:contain}
 .sheetbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -246,20 +251,21 @@ window.__TM_STANDALONE=true;
   <button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg><span>البرنامج</span></button>
 </nav>
 <div class="wrap">
-  <div class="top"><h1>تماريني</h1><span class="pill" id="weekPill">الدورة …</span></div>
-  <div class="box warn xbar" id="xBar" hidden style="margin:0 0 14px"><span id="xBarTxt"></span> <button class="p sm" id="xBarBtn">تصدير</button></div>
+  <div class="top"><h1>تماريني</h1><span class="tr"><span class="pill" id="weekPill">الدورة …</span><button class="sm mebtn" id="meBtn">ملفي</button></span></div>
 
   <div class="view" id="v-train">
   <div class="saved" id="saved"><div id="savedBody"></div><div class="row"><button id="undo">تراجع</button></div></div>
   <button class="resume" id="resumeBar" hidden><span><b id="resumeT">حصة جارية</b><span class="hint" id="resumeS"></span></span><span class="go">متابعة ‹</span></button>
   <section class="card hero" aria-label="الحصة القادمة">
-      <div class="hd"><div><div class="hint" id="nextK">الحصة القادمة</div><h2 id="nextH">الحصة القادمة</h2></div>
+      <div class="hd"><div><div class="hint" id="nextK">الحصة القادمة</div><h2 id="nextH">الحصة القادمة</h2><div class="hint" id="estT"></div></div>
         <div class="seg" id="daySeg" aria-label="اختيار يوم آخر"><button data-d="A">A</button><button data-d="B">B</button><button data-d="C">C</button><button data-d="D">D</button></div></div>
       <ul class="plist" id="plan"></ul>
       <div class="cta" id="cta"><button class="p" id="goLive">ابدأ الحصة</button><button id="goAfter">سجّل بعد الحصة</button></div>
+      <div class="cta" id="ctaEmpty" hidden></div>
   </section>
   <div id="redBox"></div><div id="painBox"></div>
   <div id="alertBox"></div>
+  <div id="safeBox"></div>
   <button class="resume" id="coachBanner" hidden><span><b>اقتراحات المدرب</b><span class="hint" id="coachBannerT"></span></span><span class="go">راجع ‹</span></button>
   <div id="propBox"></div>
   </div>
@@ -295,7 +301,7 @@ window.__TM_STANDALONE=true;
   </div>
 
   <div class="view" id="v-plan">
-  <div class="seg wide tabs" data-tabs="plan" role="tablist"><button data-sub="prog" role="tab">الجدول</button><button data-sub="coach" role="tab">المدرب</button><button data-sub="more" role="tab">المزيد</button></div>
+  <div class="seg wide tabs" data-tabs="plan" role="tablist"><button data-sub="prog" role="tab">الجدول</button><button data-sub="coach" role="tab">المدرب</button></div>
   <div class="sub" data-group="plan" data-sub="prog"><section class="card sec">
     <div class="hd"><h2>جدول البرنامج</h2><button class="sm" id="progEditBtn">تعديل</button></div>
     <div class="hd">
@@ -320,7 +326,8 @@ window.__TM_STANDALONE=true;
       <p><b>حدود يفرضها التطبيق نفسه:</b> يرفض أي تغيير يتجاوز في المرة: العقلة 4 مجموعات أو 3 عدات، وHSPU والمتوازي والجدار مجموعتين أو عدتين، و2.5 كغ، و15 ثانية ثبات، أو رفع الوزن والحجم معًا. حتى لو أخطأ النموذج، لا يصلك اقتراح خارج هذه الحدود.</p>
       <p class="hint">المدرب نموذج ذكاء اصطناعي يعمل بهذه القواعد وبياناتك. لا يغني عن مختص عند الإصابة.</p></details>
   </section></div>
-  <div class="sub" data-group="plan" data-sub="more"><section class="card sec" id="pfCard" aria-label="ملفي وأهدافي">
+  </div>
+  <div class="view" id="v-me"><div class="mehd"><button class="sm" id="meBack" aria-label="رجوع">‹ رجوع</button></div><div><section class="card sec" id="pfCard" aria-label="ملفي وأهدافي">
     <div class="hd"><h2>ملفي وأهدافي</h2><button class="p sm" id="pfSave" disabled>حفظ</button></div>
     <p class="hint" style="margin-top:-6px">المدرب يطبّق معرفته العامة على هذا الملف. ترتيب الأهداف هو ترتيب القياس.</p>
     <h3>الأهداف</h3><div id="pfGoals"></div><div class="row"><button class="sm" id="pfAddGoal">+ هدف</button></div>
@@ -356,6 +363,20 @@ window.__TM_STANDALONE=true;
     <p class="hint" style="margin:8px 0 0">الفاتح أوضح للقراءة. «حسب الهاتف» يتبع إعداد هاتفك تلقائيًا.</p></section>
   <section class="card sec">
     <h2>افهم برنامجك</h2>
+    <details id="gloss"><summary>معاني المصطلحات</summary>
+      <dl class="gloss">
+        <dt>3 × 8</dt><dd>3 مجموعات، في كل مجموعة 8 عدات. و«20 ث» تعني 20 ثانية.</dd>
+        <dt>الراحة</dt><dd>الوقت بين مجموعة والتي بعدها.</dd>
+        <dt>الاحتياط</dt><dd>كم عدة كنت تستطيع بعد آخر عدة. 0 يعني وصلت إلى الفشل.</dd>
+        <dt>سوبر سيت</dt><dd>تمرينان أو أكثر متتاليان بلا راحة أو بوقفة قصيرة، ثم راحة بعد الجولة كلها.</dd>
+        <dt>تناوب</dt><dd>تمرينان تتبادل بينهما، وبعد كل واحد راحة كاملة.</dd>
+        <dt>الانتقال</dt><dd>الوقت بين تمرين وتاليه داخل الجولة. «مباشر» يعني بلا راحة.</dd>
+        <dt>الجولة</dt><dd>مجموعة واحدة من كل تمرين في السوبر سيت أو التناوب.</dd>
+        <dt>مجموعة إضافية</dt><dd>مجموعة فوق ما خُطط لها.</dd>
+        <dt>جهد الحصة</dt><dd>رقم من 0 إلى 10 لصعوبة الحصة كلها بعد انتهائها.</dd>
+        <dt>الدورة</dt><dd>مجموعة حصص البرنامج (A وB وC مثلًا) تؤديها بأي ترتيب.</dd>
+        <dt>الأسلوب</dt><dd>طريقة أداء المجموعات: رقم ثابت لكل المجموعات، أو قرب الفشل، أو دفعات (المجموعة مقسومة إلى أجزاء براحات قصيرة)، أو نزول بطيء، أو قياس لأقصى ما تستطيع.</dd>
+      </dl></details>
     <details><summary>الدورة: كيف يُبنى البرنامج؟</summary>
       <p>البرنامج دورات لا أسابيع. الدورة مجموعة حصص (A وB وC مثلًا) تؤديها بأي ترتيب، والراحة بينها حسب استشفائك. وحين تكتمل الدورة يراجعها المدرب ويقترح تعديل الأيام التي تحتاجه، ولا يتغير شيء إلا بموافقتك.</p>
       <p>لكل يوم دور يحدده المدرب حسب أهدافك، مثل القوة أو الحجم أو التحمل. والقياس عند الحاجة فقط، لا في كل دورة.</p></details>
@@ -553,7 +574,7 @@ function chainOf(ex){for(const[k,c]of Object.entries(CHAINS)){const i=c.steps.in
 const EX={};function syncEX(){for(const k of Object.keys(EX))delete EX[k];for(const[k,v]of Object.entries(EXLIB))EX[k]=v.n}syncEX();
 const SEC=ex=>EXLIB[ex]?.u==='sec';
 const isW=ex=>EXLIB[ex]?.t==='weighted';
-const kgTxt=(ex,kg)=>`${EXLIB[ex]?.add?'+':''}${kg} كغ`;
+const kgTxt=(ex,kg)=>EXLIB[ex]?.add?(+kg<0?`مساعدة ${-kg} كغ`:`${kg} كغ إضافية`):`${kg} كغ`;
 function exOptions(sel,filter){const by={};for(const[k,v]of Object.entries(EXLIB)){if(filter&&!filter(k,v))continue;(by[v.c||'أخرى']=by[v.c||'أخرى']||[]).push(k)}
   return CAT_ORDER.filter(c=>by[c]).concat(Object.keys(by).filter(c=>!CAT_ORDER.includes(c))).map(c=>`<optgroup label="${esc(c)}">${by[c].map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(EX[k])}</option>`).join('')}</optgroup>`).join('')}
 const METHODS={skill:'مهارة',strength:'قوة',fixed:'رقم ثابت',nearfail:'قرب الفشل',volume:'حجم',cluster:'دفعات',ecc:'نزول بطيء',endurance:'تحمل',max:'قياس'};
@@ -651,10 +672,17 @@ function render(){
   sessions.sort(byDate);
   const d=nextDay(),ph=phase(),wk=weekNo();
   $('#weekPill').textContent=`الدورة ${wk} — ${ph[1]}`;
-  $('#nextH').textContent=DAYN[d];$('#nextK').textContent=dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
+  const noProg=['A','B','C','D'].every(k=>!(prog[k]||[]).length),dayEmpty=!(prog[d]||[]).length,welcome=noProg&&!sessions.length;
+  $('#nextH').textContent=welcome?'أهلًا بك في تماريني':DAYN[d];$('#nextK').textContent=welcome?'':dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
+  $('#daySeg').hidden=welcome;$('#cta').hidden=dayEmpty;$('#ctaEmpty').hidden=!dayEmpty;
+  if(dayEmpty){const B=(k,txt,p)=>`<button${p?' class="p"':''} data-em="${k}">${txt}</button>`;
+    $('#ctaEmpty').innerHTML=welcome
+      ?(STANDALONE?B('build','اكتب برنامجك',1)+B('free','حصة حرة')+B('import','استعد نسخة احتياطية'):B('coach','ابنِ برنامجك مع المدرب',1)+B('build','اكتب برنامجك بنفسك')+B('free','حصة حرة'))
+      :B('build','أضف تمارين لهذا اليوم',1)+B('free','حصة حرة')}
   for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
-  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">${linkKind(prog[d],r.g)} ${esc(r.g)}</span>`:''}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g?`${esc(trTxt(r))} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
+  $('#plan').innerHTML=welcome?`<li class="empty" style="display:block">${STANDALONE?'سجّل تمارينك وتابع تقدمك. بياناتك تُحفظ على هذا الهاتف، ولا حساب مطلوب. والمدرب الذكي في نسخة الموقع حاليًا.':'مدرب كاليسثنكس يبني برنامجك من مستواك وهدفك، وأنت تقرر.'}</li>`:dayEmpty?`<li class="empty" style="display:block">لا تمارين في هذا اليوم.</li>`:planListHTML(prog[d]||[])||'<li class="empty">لا تمارين في هذا اليوم.</li>';
+  {const m=!dayEmpty&&!welcome?estMin(prog[d]):0,r5=x=>Math.max(5,Math.round(x/5)*5),lo=r5(m*.85),hi=r5(m*1.2);$('#estT').textContent=m?`نحو ${lo===hi?lo:`${lo}–${hi}`} د (تقدير، بلا إحماء)`:''}
   $('#weekBox').textContent=`الدورة ${wk}: ${ph[2]}`;
   const last=sessions.at(-1);
   const RF=redFlags();$('#redBox').innerHTML=RF.length?`<div class="box warn" role="alert"><b>توقّف المدرب عن اقتراح أي تعديل.</b> كتبت ما قد يكون علامة تستدعي مراجعة طبيب أو مختص: «${esc(RF[0].text)}» (${esc(RF[0].date)}). التطبيق لا يشخّص. إن ظهر ألم في الصدر أو ضيق نفس أو إغماء فتوقف واطلب المساعدة فورًا.<div class="row" style="margin-top:8px"><button class="sm" id="redClear">راجعت مختصًا أو لا ينطبق، أعد تفعيل الاقتراحات</button></div></div>`:'';
@@ -665,11 +693,12 @@ function render(){
      if(P&&Math.round((pd(L.date)-pd(P.date))/864e5)===1){const f=x=>new Set((x.entries||[]).filter(e=>(e.sets||[]).some(z=>z.rir===0)).map(e=>e.ex));const a=f(L),b=f(P),both=[...a].filter(x=>b.has(x));
        if(both.length)al.push(`فشل في ${both.map(x=>EX[x]).join(' و')} في يومين متتاليين. أعطِ هذه العضلات راحة قبل حصة فشل جديدة.`)}}
    $('#alertBox').innerHTML=al.length?`<div class="box warn">${al.map(esc).join('<br>')}</div>`:'';}
+  if(lastSum&&lastId===lastSum.s.id)$('#savedBody').innerHTML=savedSummary(lastSum.s,lastSum.detail);
   const rs=ruleSuggest(d),key=d+'|'+(last?.id||'')+'|'+JSON.stringify(rs.rows);
   let ph2='';
   {const g=guard(d,cleanRows(rs.rows));if(rs.why.length&&ls.get('dismiss')!==key&&!redFlags().length&&JSON.stringify(g.rows)!==JSON.stringify(prog[d]))ph2=propHTML(d,g.rows,[...rs.why,...g.notes],'rule')}
   $('#propBox').innerHTML=ph2;$('#propBox').dataset.key=key;
-  $('#goals').innerHTML=!GOALS.length?`<p class="empty" style="grid-column:1/-1">لا أهداف بعد. أضف أهدافك من البرنامج ← المزيد ← ملفي، ليبني المدرب عليها.</p>`:GOALS.map(g=>{const c=cur(g),pc=Math.min(100,c/g.goal*100);
+  $('#goals').innerHTML=!GOALS.length?`<p class="empty" style="grid-column:1/-1">لا أهداف بعد. أضف أهدافك من «ملفي» أعلى الشاشة، ليبني المدرب عليها.</p>`:GOALS.map(g=>{const c=cur(g),pc=Math.min(100,c/g.goal*100);
     return `<div class="tile goal"><div class="k">${esc(g.label||EX[g.ex])}</div><div class="v">${c}<small> / ${g.goal}${g.u==='ث'?' ث':''}</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="p">سابقًا ${g.prev}</div></div>`}).join('');
   $('#ladder').innerHTML=PHASE.map(p=>`<div class="${p[0]===Math.min(wk,9)?'now':p[0]<wk?'done':''}"><b>${p[0]===9?'9+':p[0]}</b>${esc(p[1])}</div>`).join('');
   $('#ladderNote').textContent='كل دورة = A وB وC بالترتيب والراحة التي تناسب استشفاءك، وD اختيارية. '+ph[2];
@@ -752,6 +781,23 @@ const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
 const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
 const firstOpen=()=>nextOpen(-1);
 const firstUntouched=()=>{const F=flat(),h=new Set((draft.hist||[]).map(p=>p.join(',')));const k=F.findIndex(([i,j])=>!filled(draft.rows[i].vals[j])&&!h.has(i+','+j));return k<0?F.length:k};
+const secTxt=s=>s>=60?(s%60?`${Math.floor(s/60)} د ${s%60} ث`:`${s/60} د`):`${s} ث`;
+// session length estimate: work ~3 s per rep, 30 s for «أقصى» without a number, 60 s between exercises (assumptions, doc 7)
+function estMin(rows){const work=r=>{const u=/ث|د/.test(normNum(r.reps||''))||EXLIB[r.ex]?.u==='sec',n=tgtNum(r.reps);return u?(+n||30):(+n?n*3:30)};
+  let s=0,seen=new Set(),blocks=0;
+  for(const r of rows){if(r.g&&seen.has(r.g))continue;blocks++;
+    if(r.g){seen.add(r.g);const gr=rows.filter(x=>x.g===r.g),rounds=Math.max(...gr.map(x=>x.sets||1)),gRest=Math.max(...gr.map(x=>restSec(x.rest)||0));
+      s+=rounds*gr.reduce((a,x,k)=>a+work(x)+(k<gr.length-1?rinSec(x):0),0)+(rounds-1)*gRest}
+    else s+=(r.sets||1)*work(r)+((r.sets||1)-1)*(restSec(r.rest)||0)}
+  s+=Math.max(0,blocks-1)*60;return s/60}
+function planListHTML(rows){const one=(r,inG)=>`<li><div>${esc(rowName(r))}${r.g&&!inG?`<span class="ssb">${linkKind(rows,r.g)} ${esc(r.g)}</span>`:''}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(`${r.sets} × ${r.reps}`)}</b>${r.kg?`<b class="kgl">${esc(kgTxt(r.ex,r.kg))}</b>`:''}<span class="hint" style="display:block">${r.m?esc(METHODS[r.m]):''}${inG?'':`${r.m?' · ':''}${r.g?`${esc(trTxt(r))} · `:''}راحة ${esc(r.rest||'—')}`}</span></div></li>`;
+  let h='',i=0;
+  while(i<rows.length){const r=rows[i];let j=i+1;if(r.g)while(j<rows.length&&rows[j].g===r.g)j++;
+    if(r.g&&j-i>1){const gr=rows.slice(i,j),gRest=Math.max(...gr.map(x=>restSec(x.rest)||0)),tr=gr.slice(0,-1).map(trTxt);
+      const tip=!ls.get('tip_ss')?`<div class="tip"><span>${linkKind(rows,r.g)==='سوبر'?'سوبر سيت: نفّذ التمارين متتالية، ثم استرح بعد الجولة كلها.':'تناوب: بدّل بين التمارين، وبعد كل واحد راحته.'} <a href="#me" data-gl="1">المصطلحات</a></span><button class="sm" data-tip="tip_ss" aria-label="إغلاق التلميح">✕</button></div>`:'';
+      h+=`<li class="grp">${tip}<div class="gh">${linkKind(rows,r.g)} ${esc(r.g)} · ${esc([...new Set(tr)].join('، '))} · ثم راحة ${esc(secTxt(gRest))}</div><ul class="plist in">${gr.map(x=>one(x,true)).join('')}</ul></li>`}
+    else h+=one(r,false);i=j}
+  return h}
 const linkKind=(rows,g)=>{const gr=rows.filter(x=>x.g===g),round=Math.max(...gr.map(x=>restSec(x.rest)||0)),tr=Math.max(...gr.slice(0,-1).map(x=>rinSec(x)),0);return tr>0&&tr>=round?'تناوب':'سوبر'};
 const trTxt=r=>rinSec(r)>0?`انتقال ${r.rin}`:'انتقال مباشر';
 const ssInfo=r=>{const o=draft.rows.filter(x=>x.g===r.g&&x!==r).map(x=>x.name||EX[x.ex]);return `${linkKind(draft.rows,r.g)} ${esc(r.g)} مع ${esc(o.join(' و'))} · ${esc(trTxt(r))} · بعد الجولة ${esc(mmss(groupRest(r.g)))}`};
@@ -803,6 +849,8 @@ function renderLive(){
   if(!draft.preDone&&!hasVals()&&draft.cur<F.length){b.innerHTML=`<div class="lv"><div class="nm">قبل أن تبدأ</div><p class="hint">أسئلة سريعة تساعد المدرب على قراءة حصتك. اختيارية.</p><div class="pre">${preHTML(draft.pre)}</div><div class="row acts"><button class="p big" data-lv="preok">ابدأ ✓</button></div><div class="row"><button class="sm" data-lv="preok">تخطَّ الأسئلة</button></div></div>`;return}
   const hs=draft.hist||[],lp=hs.at(-1),lr=lp&&draft.rows[lp[0]];
   const back=(lr||draft.cur>0)?`<button class="sm" data-lv="back">↶ رجوع${lr?` (${esc(lr.name||EX[lr.ex])} — المجموعة ${lp[1]+1})`:''}</button>`:'';
+  if(!draft.rows.length){b.innerHTML=`<div class="lv"><div class="nm">حصة حرة</div><p class="hint">اختر أول تمرين من الأسفل واضغط «+ تمرين»، ثم سجّل مجموعاتك.</p></div>`;$('#finish').hidden=false;return}
+  if(draft.cur>=F.length&&draft.rows.every(x=>x.base===0)){b.innerHTML=`<div class="lv"><div class="nm">حصة حرة</div><p class="hint">سُجّلت مجموعاتك. أضف مجموعة لأي تمرين، أو تمرينًا آخر من الأسفل، ثم احفظ.</p><div class="row">${draft.rows.map((x,k)=>`<button class="sm" data-lvx="${k}">+ ${esc(x.name||EX[x.ex])}</button>`).join('')}</div></div>`;$('#finish').hidden=false;return}
   if(draft.cur>=F.length){b.innerHTML=`<div class="lv"><div class="nm">انتهت الحصة 💪</div><p class="hint">قيّم جهد الحصة واحفظها من الأسفل. طاقتك ما زالت عالية؟ أضف مجموعة لأي تمرين، أو أضف تمرينًا من الأسفل. ثم احفظ.</p><div class="row">${draft.rows.map((x,k)=>`<button class="sm" data-lvx="${k}">+ ${esc(x.name||EX[x.ex])}</button>`).join('')}</div><div class="row">${back}</div>${more(dots)}</div>`;$('#finish').hidden=false;return}
   const [i,j]=F[draft.cur],r=draft.rows[i],last=j===r.vals.length-1;
   if(lv.ph==='rest'){const nx=F[draft.cur]?draft.rows[F[draft.cur][0]]:null;
@@ -813,11 +861,13 @@ function renderLive(){
   if(lv.ph==='hold'||lv.ph==='count'){const c=lv.ph==='count';b.innerHTML=`<div class="lv"><div class="hint">${c?'اصعد عند الصفر':'اضغط في أي مكان عند النزول'} — ${esc(EX[r.ex])}، المجموعة ${j+1}</div><div class="clock" id="clk">${c?5:0}</div><button class="huge" data-lv="down">${c?'إلغاء':'نزلت'}</button></div>`;return}
   if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const v=lv.pre!=null&&lv.at===draft.cur?lv.pre:filled(r.vals[j])?r.vals[j]:tgtNum(r.target);
-  b.innerHTML=`<div class="lv"><div class="hint">تمرين ${i+1} من ${draft.rows.length} · المجموعة ${j+1} من ${r.vals.length}${isExtra(r,j)?' · إضافية':''}</div>
-  <div class="nm">${esc(r.name||EX[r.ex])}${r.g?`<span class="ssb">${linkKind(draft.rows,r.g)} ${esc(r.g)}</span>`:''}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · ${r.g?ssInfo(r):`راحة ${esc(r.rest||'')}`}</div>
+  const freeS=draft.rows.every(x=>x.base===0);
+  b.innerHTML=`<div class="lv"><div class="hint">${freeS?'حصة حرة · ':''}تمرين ${i+1} من ${draft.rows.length} · المجموعة ${j+1} من ${r.vals.length}${isExtra(r,j)&&!freeS?' · إضافية':''}</div>
+  <div class="nm">${esc(r.name||EX[r.ex])}${r.g?`<span class="ssb">${linkKind(draft.rows,r.g)} ${esc(r.g)}</span>`:''}</div><div>${r.base===0?(freeS?'سجّل ما نفّذت':'تمرين إضافي لهذه الحصة'):`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · ${r.g?ssInfo(r):`راحة ${esc(r.rest||'')}`}</div>
   ${isW(r.ex)?`<label class="kg">الوزن <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
   <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
   ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:''}
+  ${!isHold(r)&&!ls.get('tip_rir')?`<div class="tip"><span>الاحتياط: كم عدة كنت تستطيع بعد آخر عدة. 0 = وصلت إلى الفشل.</span><button class="sm" data-tip="tip_rir" aria-label="إغلاق التلميح">✕</button></div>`:''}
   ${!isHold(r)?`<div class="rir"><span class="hint">الاحتياط في هذه المجموعة:</span>${[0,1,2,3,4].map(n=>`<button class="chip" data-rir="${i}" data-rj="${j}" data-n="${n}" aria-pressed="${rirAt(r,j)===n}">${n===4?'4+':n}</button>`).join('')}</div>`:''}
   <div class="row acts"><button class="p big" data-lv="done">تم ✓</button></div>
   ${more(`<div class="row">${!isHold(r)?`<button class="sm" data-lv="half">نصف عدة −½</button>`:''}<button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${r.g?`<div class="row"><button class="sm" data-lv="unlink">فكّ ربط سوبر ${esc(r.g)} في هذه الحصة</button></div>`:''}${draft.rows.some(x=>x.g0)?`<div class="row"><button class="sm" data-lv="relink">أعد الربط كما في البرنامج</button></div>`:''}${dots}<div class="row"><button class="sm" data-lv="fin">إنهاء الحصة وحفظها</button></div>`)}</div>`}
@@ -906,6 +956,13 @@ $('#sheetClose').addEventListener('click',()=>{if(draft?.editId)endEdit();closeS
 $('#coachBanner').addEventListener('click',()=>{go('plan');showSub('plan','coach')});
 $('#resumeBar').addEventListener('click',()=>{if(mode==='live')draft.cur=firstOpen();openSheet()});
 $('#goLive').addEventListener('click',()=>startMode('live'));
+document.addEventListener('click',e=>{const tb=e.target.closest('[data-tip]');if(tb){ls.set(tb.dataset.tip,'1');tb.closest('.tip')?.remove();return}
+  if(e.target.closest('[data-gl]')){e.preventDefault();go('me');setTimeout(()=>{const g=$('#gloss');if(g){g.open=true;g.scrollIntoView({block:'start'})}},50)}});
+$('#ctaEmpty').addEventListener('click',e=>{const k=e.target.closest('[data-em]')?.dataset.em;if(!k)return;
+  if(k==='free'){if(!hasVals()){draft=newDraft('free');draft.touched=true;keepDraft()}startMode('live');return}
+  if(k==='coach'){location.hash='#plan';showSub('plan','coach');return}
+  if(k==='import'){go('me');setTimeout(()=>$('#xIn')?.scrollIntoView({block:'center'}),50);return}
+  if(k==='build'){progDay=nextDay();progEdit=true;location.hash='#plan';showSub('plan','prog');render()}});
 $('#goAfter').addEventListener('click',()=>startMode('after'));
 $('#progEditBtn').addEventListener('click',()=>{progEdit=!progEdit;document.activeElement?.blur();if(!progEdit&&saveT)saveProg();renderProg()});
 $('#staleNew').addEventListener('click',()=>{clearInterval(tick);lv={ph:'set'};draft=newDraft(nextDay());keepDraft();render()});
@@ -931,11 +988,29 @@ $('#saveS').addEventListener('click',async()=>{
       $('#savedBody').textContent=`✓ عُدّلت حصة ${s.date}.`;$('#saved').classList.add('show');$('#st').textContent='';endEdit();closeSheet();go('train');return}
     lastEdit=null;
     lastId=id;dayOverride=null;clearInterval(tick);lv={ph:'set'};try{wake?.release();wake=null}catch(e){}
-    $('#st').textContent='';$('#savedBody').textContent=`✓ حُفظت ${DAYN[s.day]} بتاريخ ${s.date}: `+entries.map(e=>(e.name||EX[e.ex])+' '+setsTxt(e)).join(' — ');
-    $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');closeSheet();go('train');render()}
+    $('#st').textContent='';const detail=entries.map(e=>(e.name||EX[e.ex])+' '+setsTxt(e)).join(' — ');
+    $('#saved').classList.add('show');lastDraft=JSON.parse(JSON.stringify(draft));draft=null;ls.set('draft','null');closeSheet();go('train');render();
+    lastSum={s:{...s,id},detail};$('#savedBody').innerHTML=savedSummary(lastSum.s,detail)}
   catch(e){$('#st').textContent=e?.code==='quota_exceeded'?'امتلأت مساحة الحفظ.':'تعذر الحفظ: '+(e?.message||'حاول مرة أخرى')}
   finally{b.disabled=false}});
 
+// after-session summary (doc 7): done vs plan, a real record only, next session; details on request
+var lastSum=null;
+function savedSummary(s,detail){const es=s.entries||[],done=es.reduce((a,e)=>a+(e.sets||[]).filter(x=>!x.extra).length,0),
+    planned=es.reduce((a,e)=>a+(e.plan||[]).reduce((b,q)=>b+(+q.sets||0),0),0),nEx=es.length;
+  const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:n>2&&n<11?`${n} ${few}`:`${n} ${many}`;
+  const l1=planned?`المجموعات المنجزة: ${done} من ${planned} مخططة${done>=planned?'، كما خُطط':''}.`:`سجّلت ${cnt(done,'مجموعة واحدة','مجموعتين','مجموعات','مجموعة')} في ${cnt(nEx,'تمرين واحد','تمرينين','تمارين','تمرينًا')}.`;
+  const prs=sessPRs(s).slice(0,2);
+  return `<b>✓ حُفظت الحصة (${esc(s.date)})</b><div>${esc(l1)}</div>${prs.length?`<div>🏅 رقم قياسي: ${prs.map(esc).join('، ')}</div>`:''}<div>التالية: ${esc(DAYN[nextDay()])}</div><details class="mini"><summary>التفاصيل</summary><div class="hint">${esc(detail)}</div></details>`}
+function sessPRs(s){const prev=sessions.filter(x=>x.id!==s.id);if(!prev.length||prev.some(x=>x.date>s.date))return[];
+  const key=e=>e.ex==='other'?'other:'+(e.name||''):e.ex,out=[];
+  for(const e of s.entries||[]){const k=key(e),old=prev.flatMap(x=>(x.entries||[]).filter(f=>key(f)===k)).flatMap(f=>f.sets||[]);if(!old.length)continue;
+    const nm=e.name||EX[e.ex],sets=e.sets||[];
+    if(isW(e.ex)){const kg=x=>+x.kg||0,mk=Math.max(...old.map(kg)),nk=Math.max(...sets.map(kg));
+      if(nk>mk){const r=Math.max(...sets.filter(x=>kg(x)===nk).map(x=>+x.reps||0));out.push(`${nm} ${kgTxt(e.ex,nk)} × ${r} (سابقًا ${kgTxt(e.ex,mk)})`)}
+      else if(nk===mk){const or=Math.max(...old.filter(x=>kg(x)===mk).map(x=>+x.reps||0)),nr=Math.max(...sets.filter(x=>kg(x)===nk).map(x=>+x.reps||0));if(nr>or)out.push(`${nm} ${kgTxt(e.ex,nk)} × ${nr} (السابق × ${or})`)}}
+    else{const u=SEC(e.ex)?' ث':'',ob=Math.max(...old.map(x=>val(e.ex,x))),nb=Math.max(...sets.map(x=>val(e.ex,x)));if(nb>ob&&ob>0)out.push(`${nm} ${nb}${u} (السابق ${ob}${u})`)}}
+  return out}
 async function del(id){if(draft?.editId===id){draft=null;endEdit()}if(db)await db.collection('sessions').doc(id).delete();else{sessions=sessions.filter(s=>s.id!==id);render()}}
 
 // ---------- coach: framework, metrics, guardrails, chat, change log ----------
@@ -1218,7 +1293,7 @@ function renderChanges(){const l=$('#chg');$('#chgN').textContent=changes.length
 // ---------- progress chart ----------
 let progEx='hspu_floor';
 function series(ex){if(ex==='bw')return[...sessions].sort(byDate).filter(s=>+s.bw>0).map(s=>({d:s.date,v:+s.bw,lab:String(s.bw),test:false}));return[...sessions].sort(byDate).map(s=>{const e=ent(s,ex);if(!e||!e.sets?.length)return null;
-  if(isW(ex)){let k=-1,r=0;for(const x of e.sets){const a=+x.kg||0,b=+x.reps||0;if(a>k||(a===k&&b>r)){k=a;r=b}}return{d:s.date,v:k,lab:`+${k}×${r}`,test:s.day==='test'}}
+  if(isW(ex)){let k=-1,r=0;for(const x of e.sets){const a=+x.kg||0,b=+x.reps||0;if(a>k||(a===k&&b>r)){k=a;r=b}}return{d:s.date,v:k,lab:`${k} كغ × ${r}`,test:s.day==='test'}}
   const v=Math.max(...e.sets.map(x=>val(ex,x)));return{d:s.date,v,lab:String(v),test:s.day==='test'}}).filter(Boolean)}
 function niceStep(m){for(const s of[1,2,5,10,20,25,50,100])if(m/s<=5)return s;return 200}
 function drawChart(){const svg=$('#pSvg'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const ex=progEx,pts=series(ex),g=GOALS.find(x=>x.ex===ex),nar=W<520;
@@ -1242,7 +1317,7 @@ function renderProgress(){const used=new Set(sessions.flatMap(s=>(s.entries||[])
   if(g){const now=cur(g),pct=Math.max(0,Math.min(100,Math.round((now-g.start)/(g.goal-g.start)*100)));
     t=`بدأت من ${g.start} ← الآن ${now} ← الهدف ${g.goal} ${g.u}. قطعت ${pct}% من الطريق${now>=g.prev?'، وتجاوزت مستواك السابق.':`، وباقي ${g.prev-now} للعودة إلى مستواك السابق (${g.prev}).`}`}
   else if(progEx==='bw'){const p=series('bw');t=p.length?`آخر وزن مسجل: ${p.at(-1).v} كغ${p.length>1?` (${(p.at(-1).v-p[0].v>=0?'+':'')}${Math.round((p.at(-1).v-p[0].v)*10)/10} كغ منذ ${p[0].d})`:''}. سجّل وزنك مع الحصة ليظهر هنا.`:'لم تسجل وزن جسمك بعد. أضفه أسفل الحصة عند الحفظ.'}
-  else{const p=series(progEx),bst=p.reduce((a,q)=>!a||q.v>a.v?q:a,null);t=bst?`أفضل مجموعة مسجلة في ${EX[progEx]||''}: ${bst.lab.replace('×',' كغ × ')} عدات.`:'لا بيانات بعد.'}
+  else{const p=series(progEx),bst=p.reduce((a,q)=>!a||q.v>a.v?q:a,null);t=bst?`أفضل مجموعة مسجلة في ${EX[progEx]||''}: ${bst.lab} عدات.`:'لا بيانات بعد.'}
   $('#pSum').textContent=t;drawChart()}
 
 
@@ -1299,7 +1374,10 @@ function exportObj(){return{app:'tamarini',format:1,exportedAt:Date.now(),from:S
 function markExported(t){ls.set('lastExport',String(t));markSynced(sessions);renderTransfer()}
 async function exportFile(){const o=exportObj(),txt=JSON.stringify(o),d=new Date(),name=`tamarini-${today()}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
   try{if(dl)await dl.save({filename:name,data:txt});
-    else if(STANDALONE){const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+    else if(STANDALONE){let shared=false;
+      try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'نسخة احتياطية — تماريني'});shared=true}}
+      catch(e){if(e?.name==='AbortError'){xst('أُلغي الحفظ.');return}}
+      if(!shared){const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
     else{await exportCopy();return}
     markExported(o.exportedAt);xst(`✓ صُدّرت ${o.sessions.length} حصة في الملف ${name}`)}
   catch(e){xst(e?.code==='declined'?'أُلغي حفظ الملف.':'تعذر حفظ الملف هنا. استخدم «نسخ كنص».')}}
@@ -1353,25 +1431,49 @@ async function doImport(){const I=impData;if(!I)return;const b=$('#xDo');b.disab
     impData=null;$('#xPrev').innerHTML='';$('#xTxt').value='';xst(`✓ استُورد ${n} حصة و${I.chg.length} تعديل${pmsg}${fmsg}.`);render()}
   catch(e){xst(`توقف الاستيراد بعد ${n} حصة: ${e?.code==='quota_exceeded'?'الذاكرة ممتلئة':e?.message||'خطأ غير معروف'}. أعد الاستيراد: الحصص التي دخلت لن تتكرر.`);b.disabled=false}}
 function renderTransfer(){const le=lastExport(),u=unexported();
-  $('#xInfo').textContent=(STANDALONE?'نسخة الهاتف: بياناتك محفوظة على هذا الهاتف فقط. صدّرها بعد التمرين، واستوردها في Claude للتحليل. ':'استورد هنا ملف الهاتف، أو صدّر من هنا لنقل جدولك وسجلك إلى الهاتف. ')+
+  $('#xInfo').textContent=(STANDALONE?'نسخة الهاتف: بياناتك محفوظة على هذا الهاتف فقط، وتضيع إن مُسحت بيانات المتصفح أو تغيّر الهاتف. صدّرها بعد التمرين، واستوردها في Claude للتحليل. ':'استورد هنا ملف الهاتف، أو صدّر من هنا لنقل جدولك وسجلك إلى الهاتف. ')+
     (le?`آخر تصدير من هذا الجهاز: ${ymd(new Date(le))}. `:'لم تصدّر من هذا الجهاز بعد. ')+(u?`حصص لم تُصدَّر بعد: ${u}.`:'');
-  const bar=$('#xBar');bar.hidden=!(STANDALONE&&u>0);if(STANDALONE&&u>0)$('#xBarTxt').textContent=`${u} حصة غير مُصدَّرة: احفظ نسخة احتياطية.`}
+  renderSafe()}
+// ---------- data protection on the phone build (doc 7, section 5) ----------
+const BACKUP_EVERY=3; // assumption (doc 7): remind after this many unsaved sessions once a first backup exists
+const isInstalled=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderSafe()});
+const nSess=n=>n>2&&n<11?`${n} حصص`:n===2?'حصتان':n===1?'حصة واحدة':`${n} حصة`;
+function renderSafe(){const box=$('#safeBox');if(!box)return;
+  if(!STANDALONE||!sessions.length){box.innerHTML='';return}
+  if(!ls.get('persistAsked')){ls.set('persistAsked','1');try{navigator.storage?.persist?.()}catch(e){}}
+  const u=unexported(),le=lastExport(),snz=+(ls.get('bkSnooze')||0);
+  const needBk=u>0&&(!le||u>=BACKUP_EVERY)&&sessions.length>snz;
+  const needHome=!isInstalled()&&ls.get('homeHint')!=='off'&&(isIOS||!!installEvt);
+  if(!needBk&&!needHome){box.innerHTML='';return}
+  let h='<div class="box week" role="status">';
+  if(needBk)h+=`<div><b>${le?`${nSess(u)} بلا نسخة احتياطية.`:'احفظ نسخة احتياطية من سجلك.'}</b> سجلك على هذا الهاتف فقط، ويضيع إن مُسحت بيانات المتصفح أو تغيّر الهاتف.</div><div class="row"><button class="p sm" data-sf="bk">احفظ نسخة</button><button class="sm" data-sf="later">لاحقًا</button></div>`;
+  if(needHome)h+=`<div${needBk?' style="margin-top:12px"':''}><b>أضف التطبيق إلى الشاشة الرئيسية.</b> ${installEvt?'يعمل كتطبيق، وتبقى بياناتك محفوظة.':'على iPhone: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». هكذا لا يحذف Safari بياناتك إن غبت أيامًا.'}</div><div class="row">${installEvt?'<button class="p sm" data-sf="install">ثبّت</button>':''}<button class="sm" data-sf="homeoff">${installEvt?'لاحقًا':'فهمت'}</button></div>`;
+  box.innerHTML=h+'</div>'}
+$('#safeBox').addEventListener('click',async e=>{const a=e.target.closest('[data-sf]')?.dataset.sf;if(!a)return;
+  if(a==='bk'){await exportFile();renderSafe()}
+  else if(a==='later'){ls.set('bkSnooze',String(sessions.length));renderSafe()}
+  else if(a==='install'&&installEvt){const ev=installEvt;installEvt=null;try{ev.prompt();await ev.userChoice}catch(x){}renderSafe()}
+  else if(a==='homeoff'){ls.set('homeHint','off');renderSafe()}});
 $('#xFile').addEventListener('click',exportFile);
-$('#xBarBtn').addEventListener('click',exportFile);
 $('#xCopy').addEventListener('click',exportCopy);
 $('#xIn').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>20e6){xst('الملف كبير جدًا.');return}const r=new FileReader();r.onload=()=>previewImport(r.result);r.onerror=()=>xst('تعذرت قراءة الملف.');r.readAsText(f);e.target.value=''});
 $('#xCheck').addEventListener('click',()=>{const t=$('#xTxt').value.trim();if(!t){xst('الصق نص التصدير أولًا، أو اختر ملفًا.');return}previewImport(t)});
 $('#xPrev').addEventListener('click',e=>{if(e.target.id==='xDo')doImport();if(e.target.id==='xCancel'){impData=null;$('#xPrev').innerHTML='';xst('')}});
 
 // ---------- navigation: three views ----------
-const VIEWS=['train','progress','plan'];let view='train';
+const VIEWS=['train','progress','plan','me'];let view='train',prevView='train';
 function setFocus(){const f=(sheetOpen||window.__allviews===1)&&mode==='live'&&!draft?.editId;document.body.classList.toggle('focus',f);themeColor()}
-function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;view=v;
+function showView(v){if(!VIEWS.includes(v))v='train';const ch=v!==view;if(ch&&v==='me')prevView=view;view=v;
+  $('#meBtn').toggleAttribute('aria-current',v==='me');
   for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
   for(const b of document.querySelectorAll('#nav button'))b.toggleAttribute('aria-current',b.dataset.v===v),b.dataset.v===v&&b.setAttribute('aria-current','page');
   setFocus();if(ch)window.scrollTo(0,0)}
 function go(v){if(location.hash!=='#'+v)location.hash=v;else showView(v)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+$('#meBtn').addEventListener('click',()=>go(view==='me'?prevView:'me'));
+$('#meBack').addEventListener('click',()=>go(prevView==='me'?'train':prevView));
 window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
 showView(location.hash.slice(1));
 render();
