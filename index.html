@@ -258,7 +258,7 @@ window.__TM_STANDALONE=true;
       <ul class="plist" id="plan"></ul>
       <div class="cta" id="cta"><button class="p" id="goLive">ابدأ الحصة</button><button id="goAfter">سجّل بعد الحصة</button></div>
   </section>
-  <div id="painBox"></div>
+  <div id="redBox"></div><div id="painBox"></div>
   <div id="alertBox"></div>
   <button class="resume" id="coachBanner" hidden><span><b>اقتراحات المدرب</b><span class="hint" id="coachBannerT"></span></span><span class="go">راجع ‹</span></button>
   <div id="propBox"></div>
@@ -335,6 +335,7 @@ window.__TM_STANDALONE=true;
     <label class="pft">الأساليب التي لا تريدها (سطر لكل أسلوب)<textarea id="pfExcl" rows="2"></textarea></label>
     <label class="pft">قاعدتك مع الألم<textarea id="pfPain" rows="2"></textarea></label>
     <label class="pft">إصابات سابقة أو مناطق حساسة<textarea id="pfInj" rows="2"></textarea></label>
+    <div class="pft"><span>إصابة أو ألم حالي الآن (يمنع المدرب من أي زيادة على هذا المفصل حتى تزيله)</span><div class="row" id="pfInjJ"></div></div>
     <label class="pft">الأدوات المتاحة<textarea id="pfEquip" rows="2"></textarea></label>
     <label class="pft">الوقت المتاح للحصة (مثل «60 د»، أو «غير محدد»). يحدد به المدرب الربط واختصار الراحة<textarea id="pfTime" rows="1"></textarea></label>
     <label class="pft">توقيت القياس<textarea id="pfTest" rows="1"></textarea></label>
@@ -426,7 +427,7 @@ const EXLIB={// n name · t: bw|strength|weighted|skill|hold|other · u: reps|se
  // horizontal pushing
  incline_pushup:{n:'ضغط مائل (يدان مرتفعتان)',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي',j:['صدر','كتف','ترايسبس','رسغ']},
  pushup:{n:'ضغط',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي',j:['صدر','كتف','ترايسبس','رسغ']},
- diamond_pushup:{n:'ضغط ماسي',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي',j:['ترايسبس','صدر','مرفق','رسغ']},
+ diamond_pushup:{n:'ضغط ماسي',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي',j:['كتف','ترايسبس','صدر','مرفق','رسغ']},
  archer_pushup:{n:'Archer Push-up',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي أحادي',j:['صدر','كتف','ترايسبس','رسغ']},
  oa_pushup:{n:'ضغط بيد واحدة',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي أحادي',j:['صدر','كتف','ترايسبس','رسغ','جذع']},
  pp_pushup:{n:'Pseudo Planche Push-up',t:'bw',u:'reps',c:'دفع أفقي',pat:'دفع أفقي مائل للأمام',j:['كتف','رسغ','بايسبس']},
@@ -439,22 +440,22 @@ const EXLIB={// n name · t: bw|strength|weighted|skill|hold|other · u: reps|se
  // vertical pulling
  dead_hang:{n:'تعليق على البار',t:'hold',u:'sec',c:'سحب عمودي',pat:'تعليق',j:['كتف','قبضة']},
  scap_pull:{n:'Scapular Pull-up',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب كتفي',j:['كتف','ظهر']},
- neg_pullup:{n:'عقلة نزول بطيء',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي لا مركزي',j:['ظهر','بايسبس','قبضة']},
- pullup:{n:'عقلة',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي',j:['ظهر','بايسبس','قبضة'],lv:'pullup'},
- chinup:{n:'عقلة بقبضة عكسية (Chin-up)',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي',j:['ظهر','بايسبس','مرفق']},
+ neg_pullup:{n:'عقلة نزول بطيء',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي لا مركزي',j:['كتف','ظهر','بايسبس','قبضة']},
+ pullup:{n:'عقلة',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي',j:['كتف','ظهر','بايسبس','قبضة'],lv:'pullup'},
+ chinup:{n:'عقلة بقبضة عكسية (Chin-up)',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي',j:['كتف','ظهر','بايسبس','مرفق']},
  ctb_pullup:{n:'عقلة حتى الصدر',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي عالٍ',j:['ظهر','بايسبس','كتف']},
- l_pullup:{n:'عقلة بوضعية L',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي مع جذع',j:['ظهر','بايسبس','جذع']},
- archer:{n:'Archer عقلة',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي أحادي',j:['ظهر','بايسبس','مرفق'],lv:'pullup'},
+ l_pullup:{n:'عقلة بوضعية L',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي مع جذع',j:['كتف','ظهر','بايسبس','جذع']},
+ archer:{n:'Archer عقلة',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي أحادي',j:['كتف','ظهر','بايسبس','مرفق'],lv:'pullup'},
  oa_pullup:{n:'عقلة بيد واحدة',t:'bw',u:'reps',c:'سحب عمودي',pat:'سحب عمودي أحادي',j:['ظهر','بايسبس','مرفق','كتف']},
- pullup_w:{n:'عقلة بالأوزان',t:'weighted',add:true,u:'reps',c:'سحب عمودي',pat:'سحب عمودي بحمل',j:['ظهر','بايسبس','مرفق'],lv:'pullup'},
+ pullup_w:{n:'عقلة بالأوزان',t:'weighted',add:true,u:'reps',c:'سحب عمودي',pat:'سحب عمودي بحمل',j:['كتف','ظهر','بايسبس','مرفق'],lv:'pullup'},
  // muscle-up
  mu_bar:{n:'Muscle-up على البار',t:'bw',u:'reps',c:'Muscle-up',pat:'سحب ثم دفع',j:['ظهر','كتف','مرفق','رسغ']},
  mu_ring:{n:'Muscle-up على الحلقات',t:'bw',u:'reps',c:'Muscle-up',pat:'سحب ثم دفع غير ثابت',j:['ظهر','كتف','مرفق','رسغ']},
  // horizontal pulling
- incline_row:{n:'تجديف مائل',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي',j:['ظهر','بايسبس']},
- row:{n:'تجديف أسترالي',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي',j:['ظهر','بايسبس']},
+ incline_row:{n:'تجديف مائل',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي',j:['كتف','ظهر','بايسبس']},
+ row:{n:'تجديف أسترالي',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي',j:['كتف','ظهر','بايسبس']},
  wide_row:{n:'تجديف أسترالي واسع',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي',j:['ظهر','كتف']},
- archer_row:{n:'Archer Row',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي أحادي',j:['ظهر','بايسبس','مرفق']},
+ archer_row:{n:'Archer Row',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي أحادي',j:['كتف','ظهر','بايسبس','مرفق']},
  tfl_row:{n:'Tuck Front Lever Row',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي بوضعية ليفر',j:['ظهر','بايسبس','كتف']},
  atfl_row:{n:'Advanced Tuck Front Lever Row',t:'bw',u:'reps',c:'سحب أفقي',pat:'سحب أفقي بوضعية ليفر',j:['ظهر','بايسبس','كتف']},
  // front lever
@@ -524,10 +525,10 @@ const EXLIB={// n name · t: bw|strength|weighted|skill|hold|other · u: reps|se
  db_press:{n:'Dumbbell Shoulder Press',t:'weighted',u:'reps',c:'جيم — دفع',pat:'دفع عمودي بحمل',j:['كتف','ترايسبس']},
  lateral_raise:{n:'Lateral Raise',t:'weighted',u:'reps',c:'جيم — دفع',pat:'رفع جانبي',j:['كتف']},
  tri_ext:{n:'تمديد الترايسبس',t:'weighted',u:'reps',c:'جيم — دفع',pat:'مد المرفق',j:['ترايسبس','مرفق']},
- barbell_row:{n:'Barbell Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي بحمل',j:['ظهر','بايسبس','أسفل الظهر']},
- db_row:{n:'Dumbbell Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي أحادي بحمل',j:['ظهر','بايسبس']},
- lat_pulldown:{n:'Lat Pulldown',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب عمودي بحمل',j:['ظهر','بايسبس']},
- cable_row:{n:'Seated Cable Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي بحمل',j:['ظهر','بايسبس']},
+ barbell_row:{n:'Barbell Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي بحمل',j:['كتف','ظهر','بايسبس','أسفل الظهر']},
+ db_row:{n:'Dumbbell Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي أحادي بحمل',j:['كتف','ظهر','بايسبس']},
+ lat_pulldown:{n:'Lat Pulldown',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب عمودي بحمل',j:['كتف','ظهر','بايسبس']},
+ cable_row:{n:'Seated Cable Row',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي بحمل',j:['كتف','ظهر','بايسبس']},
  face_pull:{n:'Face Pull',t:'weighted',u:'reps',c:'جيم — سحب',pat:'سحب أفقي عالٍ',j:['كتف']},
  curl:{n:'Biceps Curl',t:'weighted',u:'reps',c:'جيم — سحب',pat:'ثني المرفق',j:['بايسبس','مرفق']},
  other:{n:'تمرين آخر',t:'other',u:'reps',c:'أخرى',pat:'',j:[]}};
@@ -645,7 +646,7 @@ function propHTML(d,rows,why,src,idx){
   <table><thead><tr><th>التمرين</th><th>الحالي</th><th>المقترح</th></tr></thead><tbody>${tr}</tbody></table>
   <div class="row"><button class="p sm" data-ok="${src}"${idx!=null?` data-i="${idx}"`:''}>موافق، عدّل ${esc(d)}</button><button class="sm" data-no="${src}"${idx!=null?` data-i="${idx}"`:''}>لا، اتركه</button></div></div>`}
 
-function hasPain(t){const s=' '+String(t).replace(/[،,.!؟?:;\n]/g,' ')+' ';const re=/\s(?:و|ف)?(?:بال|لل|ب|ل|ال)?(ألم|الم|آلام|ألام|وجع|pain|hurts?|يؤلم\S*|تؤلم\S*|يوجع\S*|توجع\S*|آلمني|ألمني)\s/gi;let m;while((m=re.exec(s))){const before=s.slice(Math.max(0,m.index-20),m.index);if(!/(بدون|بلا|لا|ما في|مافي|من غير|ما فيه|لا يوجد|ما يوجد|ما عندي|ماعندي|ليس هناك|لا أشعر|لم أشعر|ما حسيت|no|without)\s*(أي\s*|اي\s*|any\s*)?$/i.test(before))return true;re.lastIndex=m.index+1}return false}
+function hasPain(t){const s=' '+String(t).replace(/[،,.!؟?:;\n]/g,' ')+' ';const re=/\s(?:و|ف)?(?:بال|لل|ب|ل|ال)?(ألم|الم|آلام|ألام|وجع|pain|hurts?|injur\S*|يؤلم\S*|تؤلم\S*|يوجع\S*|توجع\S*|آلمني|ألمني|يعور\S*|تعور\S*|يعوّر\S*|وجعن\S*|أوجعن\S*|اوجعن\S*|مؤلم\S*|موجع\S*|إصاب\S*|اصاب\S*|التواء\S*|تمزق\S*|خلع|متضايق\S*|نغز\S*|انزعاج|شد|sore\S*|tweak\S*|ach(e|es|ing)|strain\S*)\s/gi;let m;while((m=re.exec(s))){const before=s.slice(Math.max(0,m.index-20),m.index);if(!/(بدون|بلا|لا|ما في|مافي|من غير|ما فيه|لا يوجد|ما يوجد|ما عندي|ماعندي|ليس هناك|لا أشعر|لم أشعر|ما حسيت|no|without)\s*(أي\s*|اي\s*|any\s*)?$/i.test(before))return true;re.lastIndex=m.index+1}return false}
 function render(){
   sessions.sort(byDate);
   const d=nextDay(),ph=phase(),wk=weekNo();
@@ -656,6 +657,7 @@ function render(){
   $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">${linkKind(prog[d],r.g)} ${esc(r.g)}</span>`:''}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g?`${esc(trTxt(r))} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
   $('#weekBox').textContent=`الدورة ${wk}: ${ph[2]}`;
   const last=sessions.at(-1);
+  const RF=redFlags();$('#redBox').innerHTML=RF.length?`<div class="box warn" role="alert"><b>توقّف المدرب عن اقتراح أي تعديل.</b> كتبت ما قد يكون علامة تستدعي مراجعة طبيب أو مختص: «${esc(RF[0].text)}» (${esc(RF[0].date)}). التطبيق لا يشخّص. إن ظهر ألم في الصدر أو ضيق نفس أو إغماء فتوقف واطلب المساعدة فورًا.<div class="row" style="margin-top:8px"><button class="sm" id="redClear">راجعت مختصًا أو لا ينطبق، أعد تفعيل الاقتراحات</button></div></div>`:'';
   $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
   {const al=[],ss=[...sessions].sort(byDate),L=ss.at(-1),P=ss.at(-2);
    if(L){const maxDay=(L.entries||[]).some(e=>(e.plan||[]).some(q=>/أقصى/.test(q.target||'')));
@@ -665,7 +667,7 @@ function render(){
    $('#alertBox').innerHTML=al.length?`<div class="box warn">${al.map(esc).join('<br>')}</div>`:'';}
   const rs=ruleSuggest(d),key=d+'|'+(last?.id||'')+'|'+JSON.stringify(rs.rows);
   let ph2='';
-  if(rs.why.length&&ls.get('dismiss')!==key)ph2=propHTML(d,rs.rows,rs.why,'rule');
+  {const g=guard(d,cleanRows(rs.rows));if(rs.why.length&&ls.get('dismiss')!==key&&!redFlags().length&&JSON.stringify(g.rows)!==JSON.stringify(prog[d]))ph2=propHTML(d,g.rows,[...rs.why,...g.notes],'rule')}
   $('#propBox').innerHTML=ph2;$('#propBox').dataset.key=key;
   $('#goals').innerHTML=!GOALS.length?`<p class="empty" style="grid-column:1/-1">لا أهداف بعد. أضف أهدافك من البرنامج ← المزيد ← ملفي، ليبني المدرب عليها.</p>`:GOALS.map(g=>{const c=cur(g),pc=Math.min(100,c/g.goal*100);
     return `<div class="tile goal"><div class="k">${esc(g.label||EX[g.ex])}</div><div class="v">${c}<small> / ${g.goal}${g.u==='ث'?' ث':''}</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="p">سابقًا ${g.prev}</div></div>`}).join('');
@@ -723,15 +725,19 @@ async function saveProg(){
   try{if(db)await db.doc('program/main').set({...prog,updated:u});$('#progSt').textContent=db?'حُفظ ✓':'محفوظ مؤقتًا في هذه الصفحة فقط.'}
   catch(e){ok=false;$('#progSt').textContent='تعذر حفظ الجدول: '+(e?.message||'تحقق من الاتصال')}
   render();setTimeout(applyRemoteProg,0);return ok}
-const saveSoon=()=>{clearTimeout(saveT);$('#progSt').textContent='…';saveT=setTimeout(saveProg,900)};
+const saveSoon=()=>{clearTimeout(saveT);$('#progSt').textContent='…';saveT=setTimeout(async()=>{const d=progDay;if(await saveProg()){manualBaseline(d);savedProg=JSON.parse(JSON.stringify(prog))}},900)};
 
-function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.ex]||/^c_[a-z0-9]{3,20}$/.test(r?.ex||'')).map(r=>{const o={ex:r.ex,sets:Math.min(20,Math.max(1,Math.round(+r.sets||1))),reps:String(r.reps??'').slice(0,30),rest:String(r.rest??'').slice(0,20),note:String(r.note??'').slice(0,80)};if(r.kg!=null&&r.kg!==''&&isFinite(+r.kg))o.kg=+r.kg;if(r.ex==='other')o.name=String(r.name||'').slice(0,40);if(METHODS[r.m])o.m=r.m;if(/^[1-6]$/.test(String(r.g??'')))o.g=String(r.g);if(o.g&&r.rin)o.rin=String(r.rin).slice(0,20);return o})}
+function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.ex]).map(r=>{const o={ex:r.ex,sets:Math.min(20,Math.max(1,Math.round(+r.sets||1))),reps:String(r.reps??'').slice(0,30),rest:String(r.rest??'').slice(0,20),note:String(r.note??'').slice(0,80)};if(r.kg!=null&&r.kg!==''&&isFinite(+r.kg))o.kg=+r.kg;if(r.ex==='other')o.name=String(r.name||'').slice(0,40);if(METHODS[r.m])o.m=r.m;if(/^[1-6]$/.test(String(r.g??'')))o.g=String(r.g);if(o.g&&r.rin)o.rin=String(r.rin).slice(0,20);return o})}
 
 // ---------- logging: one draft, two views ----------
 let lastEdit=null,lastDraft=null,draft=null,mode=ls.get('mode')==='live'?'live':'after',lv={ph:'set',t0:0,dur:0,from:null},tick=null,ac=null,wake=null;
 const isHold=r=>SEC(r.ex);
-const tgtNum=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/g);return m?Math.max(...m.map(Number)):''};
-const restSec=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/);if(!m)return 120;return /د/.test(t)?Math.round(+m[0]*60):Math.round(+m[0])};
+const normNum=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.');
+const unitNorm=t=>normNum(t).replace(/(\d+):(\d{2})/g,(x,a,b)=>a+' د '+b+' ث').replace(/(\d)\s*′/g,'$1 د ').replace(/(\d)\s*″/g,'$1 ث ').replace(/(\d)\s*(minutes?|mins?|m)(?![a-z])/gi,'$1 د ').replace(/(\d)\s*(seconds?|secs?|s)(?![a-z])/gi,'$1 ث ').replace(/دقائق|دقيقتين|دقيقتان|دقيقة|دقيق/g,'د').replace(/ثوانٍ|ثواني|ثوان|ثانيتين|ثانية/g,'ث');
+const minSec=s=>{let v=null;const re=/(\d+(?:\.\d+)?)\s*د(?![ا-ي])(?:\s*(?:و\s*)?(\d+(?:\.\d+)?)\s*ث)?/g;let m;while((m=re.exec(s)))v=Math.max(v??0,Math.round(+m[1]*60+(+m[2]||0)));return v};
+const tgtNum=t=>{const s=unitNorm(t),mv=minSec(s);if(mv!=null)return mv;const m=s.match(/\d+(?:\.\d+)?/g);if(!m)return'';let v=Math.max(...m.map(Number));for(const g of s.match(/\d+(?:\s*\+\s*\d+)+/g)||[])v=Math.max(v,g.split('+').reduce((a,x)=>a+ +x,0));return v};
+const rinSec=r=>String(r?.rin??'').trim()?(restSec(r.rin)||0):0;
+const restSec=t=>{const s=unitNorm(t),mv=minSec(s);if(mv!=null)return mv;t=s;const m=String(t??'').match(/\d+(?:\.\d+)?/);if(!m)return 120;return /د/.test(t)?Math.round(+m[0]*60):Math.round(+m[0])};
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const filled=v=>v!==''&&v!=null&&isFinite(+v);
 const hasVals=()=>!!draft&&draft.rows.some(r=>r.vals.some(filled));
@@ -746,8 +752,8 @@ const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
 const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
 const firstOpen=()=>nextOpen(-1);
 const firstUntouched=()=>{const F=flat(),h=new Set((draft.hist||[]).map(p=>p.join(',')));const k=F.findIndex(([i,j])=>!filled(draft.rows[i].vals[j])&&!h.has(i+','+j));return k<0?F.length:k};
-const linkKind=(rows,g)=>{const gr=rows.filter(x=>x.g===g),round=Math.max(...gr.map(x=>restSec(x.rest)||0)),tr=Math.max(...gr.map(x=>restSec(x.rin)||0));return tr>0&&tr>=round?'تناوب':'سوبر'};
-const trTxt=r=>(restSec(r.rin)||0)>0?`انتقال ${r.rin}`:'انتقال مباشر';
+const linkKind=(rows,g)=>{const gr=rows.filter(x=>x.g===g),round=Math.max(...gr.map(x=>restSec(x.rest)||0)),tr=Math.max(...gr.slice(0,-1).map(x=>rinSec(x)),0);return tr>0&&tr>=round?'تناوب':'سوبر'};
+const trTxt=r=>rinSec(r)>0?`انتقال ${r.rin}`:'انتقال مباشر';
 const ssInfo=r=>{const o=draft.rows.filter(x=>x.g===r.g&&x!==r).map(x=>x.name||EX[x.ex]);return `${linkKind(draft.rows,r.g)} ${esc(r.g)} مع ${esc(o.join(' و'))} · ${esc(trTxt(r))} · بعد الجولة ${esc(mmss(groupRest(r.g)))}`};
 function addSet(i){const r=draft.rows[i];if(!r||r.vals.length>=25)return false;r.vals.push('');if(r.xf)r.xf.push(true);draft.touched=true;keepDraft();return true}
 const flat=()=>{const f=[],seen=new Set();draft.rows.forEach((r,i)=>{if(!r.g){r.vals.forEach((v,j)=>f.push([i,j]));return}
@@ -851,7 +857,7 @@ $('#logBody').addEventListener('click',e=>{
   if(a==='down'){const t=Math.round((Date.now()-lv.t0)/1000);clearInterval(tick);beep(520,.2);lv={ph:'set'};r.vals[j]=String(t);keepDraft();return renderLive()}
   if(a==='done'&&!filled(inp?.value)){inp?.focus();$('#st').textContent='أدخل الرقم أولًا، أو اضغط «تخطّ».';return}
   if(a==='done'||a==='skip'){$('#st').textContent='';keepAwake();(draft.hist=draft.hist||[]).push([i,j]);if(draft.hist.length>60)draft.hist.shift();if(a==='done'){const v=inp?.value;r.vals[j]=filled(v)?String(+v):''}
-    draft.cur=nextOpen(draft.cur);lv.pre=null;const nxF=flat()[draft.cur],nxR=nxF?draft.rows[nxF[0]]:null;const inRound=r.g&&nxR&&nxR.g===r.g&&nxF[0]!==i&&nxF[1]===j;const restAfter=inRound?(restSec(r.rin)||0):r.g?groupRest(r.g):restSec(r.rest);keepDraft();
+    draft.cur=nextOpen(draft.cur);lv.pre=null;const nxF=flat()[draft.cur],nxR=nxF?draft.rows[nxF[0]]:null;const inRound=r.g&&nxR&&nxR.g===r.g&&nxF[0]!==i&&nxF[1]===j;const restAfter=inRound?rinSec(r):r.g?groupRest(r.g):restSec(r.rest);keepDraft();
     if(a==='done'&&draft.cur<flat().length&&!(inRound&&!restAfter)){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j],undo:Date.now()+8000};startTick()}else{lv={ph:'set'};clearInterval(tick)}
     return renderLive()}
   if(a==='fin'){draft.fin=true;keepDraft();renderLog();setTimeout(()=>$('#finish').scrollIntoView({behavior:'smooth'}),30);return}
@@ -946,7 +952,7 @@ const KNOWLEDGE=`أنت مدرب كاليسثنكس وقوة محترف ودقي
 4) تقدير المستوى: المستوى هو أعلى دليل في آخر 4–8 أسابيع (levelEvidence) بعد وزن ظروفه، لا آخر رقم. الرقم المسجل بعد إرهاق مسبق في الحصة نفسها (doneBefore)، أو بعد حصص متتالية أو جاهزية منخفضة، أو مع فقدان السيطرة أو قبضة تنزلق، حد أدنى للمستوى. المجموعة التدريبية باحتياط تدل على مستوى أعلى منها. لا تخفّض المستوى أو الجدول بسبب حصة واحدة: يلزم تراجع في حصتين بظروف عادية، أو ألم. العدة بعد سقوط ونهوض لا تُحسب من المجموعة. اعرض المستوى كنطاق واذكر الحصص التي بنيت عليها.
 5) قارن ما نُفّذ بخطة الحصة نفسها (exercises.X.plan)، لا بالجدول الحالي، ولا تلم اللاعب على تنفيذ ما طُلب منه.
 6) الملاحظات مدخل أساسي: رد على كل ملاحظة في حصص الدورة بسطر خاص بها. «سهل» أو «قليل» = حاجة لحجم أو شدة أكبر. «صعب والفورم سيئ» إشارة إرهاق. مشكلة أداة (قبضة تنزلق، أرض زلقة) تجعل الرقم أقل من القدرة. اختلال التوازن مع التعب = حد تحمل لا حد مهارة. إذا تناقضت ملاحظة مع رقم فاسأل.
-7) الألم والأمان: اتبع profile.painRule. ألم في مفصل = لا زيادة للتمارين التي تحمّله (حسب exerciseLibrary) حتى يمر أسبوع بلا ألم. إن لم يذكر اللاعب تفاصيل، اسأله عن المكان والشدة من 10؛ أوقف الزيادة إن تجاوزت 3 أو بقي الألم إلى اليوم التالي. ألم حاد أو مستمر = مختص. تجنب تحميل ما في profile.injuries.
+7) الألم والأمان: إذا كانت safety.redFlags غير فارغة فلا تقترح أي تعديل: قل بوضوح إن ما كُتب قد يستدعي مراجعة طبيب أو مختص، ولا تشخّص، ولا ترفض الحديث بصمت. وما في safety.painJoints وsafety.painExercises لا زيادة عليه (الكود يرفضها). اتبع profile.painRule. ألم في مفصل = لا زيادة للتمارين التي تحمّله (حسب exerciseLibrary) حتى يمر أسبوع بلا ألم. إن لم يذكر اللاعب تفاصيل، اسأله عن المكان والشدة من 10؛ أوقف الزيادة إن تجاوزت 3 أو بقي الألم إلى اليوم التالي. ألم حاد أو مستمر = مختص. تجنب تحميل ما في profile.injuries.
 8) القرار: الأصل الرفع ما دامت البيانات والملاحظات تسمح؛ التثبيت والتخفيف يحتاجان سببًا تذكره. ارفع حسب الأسلوب: رقم ثابت أُكمل نظيفًا = الهدف +1؛ حجم باحتياط 3 فأكثر أو «سهل» = مجموعات أو عدات أكثر؛ أوزان بالاحتياط المطلوب = +2.5 كغ وعدة أقل؛ ثبات اكتملت محاولاته = +5 ث. ثبّت: ظروف سيئة أو اختلال الشكل. خفّف: ألم، أو تراجع في حصتين عاديتين، أو جاهزية 1–2 مرتين متتاليتين. الحجم لكل دورة، ويرتفع حتى نحو 25% من دورة لأخرى ما دامت المفاصل سليمة. التخفيف: دورة بنصف المجموعات وبالشدة نفسها وبلا فشل، بعد نحو 4 دورات من الرفع المتواصل أو عند إشارات الإرهاق.
 9) القياس عند الحاجة لا كل دورة: حين تدل المجموعات التدريبية على ارتفاع المستوى، أو بعد التخفيف. ليس بعد حصص متتالية ولا بجاهزية منخفضة. الترتيب حسب profile.testOrder، والمهارة المقلوبة قبل السحب.
 10) الاحتياط مسجل لكل مجموعة (rirPerSet)، وتقديره يخطئ بنحو عدة في المتوسط وأكثر في المجموعات فوق 12 عدة، ويكون أدق في المجموعات المتأخرة وقرب الفشل؛ فلا تبن قرارًا على رقم احتياط واحد، وأعطِ وزنًا أكبر لاحتياط المجموعة الأخيرة.
@@ -1008,6 +1014,7 @@ function renderProfile(force){if(!$('#pfCard'))return;if(!force&&(pfDirty||$('#p
   $('#pfHist').innerHTML=pf.history.length?pf.history.map((x,i)=>`<div class="box week"><b>${esc(x.period||'برنامج سابق')}</b><div class="hint">${esc([x.structure,x.results,x.problems,x.lessons,x.notes].filter(Boolean).join(' · ').slice(0,280))}…</div><div class="row" style="margin-top:6px"><button class="sm" data-hdel="${i}">حذف</button></div></div>`).join(''):'<p class="empty">لا شيء بعد.</p>';
   const used=new Set([...Object.values(prog).flat().map(r=>r.ex),...sessions.flatMap(s=>(s.entries||[]).map(e=>e.ex))]);
   $('#pfCustom').innerHTML=pf.customEx.length?pf.customEx.map((x,i)=>`<span class="chipc">${esc(x.n)}<button data-cdel="${i}" aria-label="حذف ${esc(x.n)}"${used.has(x.id)?' disabled title="مستخدم في جدولك أو سجلك"':''}>✕</button></span>`).join(''):'<p class="empty">لا شيء بعد.</p>';
+  $('#pfInjJ').innerHTML=Object.entries({shoulder:'كتف',elbow:'مرفق',wrist:'رسغ',back:'ظهر',knee:'ركبة',hip:'ورك',ankle:'كاحل',biceps:'بايسبس'}).map(([k,l])=>`<button class="chip" data-ij="${k}" aria-pressed="${(pf.injuryJoints||[]).includes(k)}">${l}</button>`).join('');
   if(!$('#cxJoints').children.length)$('#cxJoints').innerHTML='<span class="hint">المفاصل التي يحمّلها:</span>'+JOINTS.map(j=>`<button class="chip" data-j="${esc(j)}" aria-pressed="false">${esc(j)}</button>`).join('');
   $('#pfSave').disabled=!pfDirty}
 async function pfSave(){const g=pf.goals.filter(x=>EXLIB[x.ex]&&+x.goal>0).map(x=>({ex:x.ex,label:x.label||EX[x.ex],type:x.type||'',goal:+x.goal,start:+x.start||0,prev:+x.prev||0,u:SEC(x.ex)?'ث':'عدة'}));
@@ -1023,6 +1030,7 @@ $('#pfCard').addEventListener('input',e=>{const t=e.target,gi=t.closest('[data-g
   else if(t.id==='pfExp'){pf.experience=t.value;pfMark()}else if(t.id==='pfSpc'){pf.sessionsPerCycle=+t.value;pfMark()}});
 $('#pfCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!pf)pfLoad();
   if(b.id==='pfSave')return pfSave();
+  if(b.dataset.ij){const a=new Set(pf.injuryJoints||[]);a.has(b.dataset.ij)?a.delete(b.dataset.ij):a.add(b.dataset.ij);pf.injuryJoints=[...a];pfMark();return renderProfile(true)}
   if(b.id==='pfAddGoal'){const ex=Object.keys(EXLIB).find(k=>k!=='other'&&!pf.goals.some(g=>g.ex===k))||'pushup';pf.goals.push({ex,label:EX[ex],goal:10,start:0,prev:0});pfMark();return renderProfile(true)}
   const gi=b.closest('[data-gi]');if(gi&&b.dataset.gm){const i=+gi.dataset.gi,G=pf.goals;if(b.dataset.gm==='del'&&G.length>1)G.splice(i,1);else if(b.dataset.gm==='up'&&i>0)[G[i-1],G[i]]=[G[i],G[i-1]];else if(b.dataset.gm==='down'&&i<G.length-1)[G[i+1],G[i]]=[G[i],G[i+1]];pfMark();return renderProfile(true)}
   if(b.dataset.hdel!=null){pf.history.splice(+b.dataset.hdel,1);pfMark();return renderProfile(true)}
@@ -1061,36 +1069,106 @@ function metrics(){const s=[...sessions].sort(byDate),last=s.at(-1),ws=weekStart
     sameDayTrend:trend,painInLast3Sessions:s.slice(-3).some(x=>hasPain(x.note||'')),recentSessions:s.slice(-9).map(sessSummary)}}
 function context(){const used=new Set([...Object.values(prog).flat().map(r=>r.ex),...sessions.flatMap(s=>(s.entries||[]).map(e=>e.ex))]);return JSON.stringify({athlete:{goals:GOALS.map(g=>({exercise:g.ex,type:g.type||'',start:g.start,previousBest:g.prev,goal:g.goal,unit:g.u})),profile:{...PROFILE,goals:undefined}},exerciseLibrary:Object.fromEntries(Object.entries(EXLIB).filter(([k])=>k!=='other').map(([k,v])=>{const c=chainOf(k);return[k,{name:v.n,type:v.t,unit:v.u,group:v.c,joints:v.j,...(c?{chain:`${c.n} ${c.i+1}/${c.len}`,prev:c.prev,next:c.next}:{}),...(used.has(k)?{inUse:true}:{})}]})),methods:METHODS,
   program:{A:prog.A,B:prog.B,C:prog.C,D:prog.D},nextSession:nextDay(),automaticRuleSuggestion:ruleSuggest(nextDay()),metrics:metrics(),
+  safety:(()=>{const P=painInfo();return{redFlags:redFlags(),painJoints:[...P.joints],painExercises:[...P.ex],painSources:P.src,cycleStart:snapProg(),note:'الكود يرفض أي زيادة على ما يحمّل هذه المفاصل، وأي اقتراح عند وجود redFlags، وأي زيادة في الدورة تتجاوز حدود التدرج عن بدايتها.'}})(),
   recentProgramChanges:changes.slice(0,8).map(c=>({date:ymd(new Date(c.ts)),day:c.day,by:SRC[c.src]||c.src,why:c.why,before:c.before,after:c.after,reverted:!!c.reverted}))})}
 const ROWS_SPEC='{"ex":"'+Object.keys(EXLIB).join('|')+'","name":"فقط مع other","sets":3,"reps":"نص قصير مثل 4 أو 20–25 ث","kg":20,"rest":"3 د","m":"skill|strength|fixed|nearfail|volume|cluster|ecc|endurance|max","note":"ملاحظة قصيرة"}';
 function pairRows(old,rows){const used=new Set(),seen={};return rows.map(r=>{const k=r.ex+'|'+(r.ex==='other'?r.name||'':'');seen[k]=(seen[k]||0)+1;let n=0;
   for(let i=0;i<old.length;i++){const o=old[i];if(o.ex+'|'+(o.ex==='other'?o.name||'':'')!==k)continue;n++;if(n===seen[k]&&!used.has(i)){used.add(i);return i}}return -1})}
+// ===== SAFETY RED LINES (code guards; numbers are safety practice, see docs/6 card 6و) =====
+const RED_RE=/صدري\s*(يؤلم|يوجع|يعور|ضاغط|ضايق|ثقيل)\S*|(يؤلم|يوجع|يعور)\S*\s*صدري|(ألم|الم|وجع|ضيق|ثقل|ضغط)\s*(في\s*|ب)?(ال)?صدر|قلبي\s*(يدق|يخفق|ينبض)|نبض\S*\s*(سريع|عالي|غير منتظم)|دقات\s*(ال)?قلب|يغمى|يغمي|كدت\s*(أن\s*)?(أغمى|اغمى|يغمى)|(ذراع|يد)(ي)?\s*(ال)?(يسرى|يسار)|left\s*arm|chest\s*(\S+\s+){0,2}(hurt|tight|pressure|pain)\S*|tight\S*\s*(in\s*)?(my\s*)?chest|light-?headed|short(ness)?\s*of\s*breath|breathless|can'?t\s*breathe|دوخ\S*|دوار|دايخ|إغماء|اغماء|أغمي|اغمي|تنميل|تخدر|تخدّر|خدر|ينمّل|ينمل|(ألم|الم|وجع)\S*\s*ليلي|يوقظني|صحّاني|صحاني|تورّم|تورم|متورم|انتفاخ|منتفخ|خفقان|(ضيق|صعوبة)\s*(في\s*)?(ال)?(تنفس|نفس)|(يمتد|ينتشر|نازل)\s*(إلى|الى|ل|على)\s*(ال)?(ذراع|يد|ساق|رجل)|chest\s*pain|dizz\S*|faint\S*|numb\S*|tingl\S*|swell\S*|palpitat\S*/i;
+const NEG_RE=/(بدون|بلا|لا|ما في|مافي|من غير|ما فيه|لا يوجد|ما عندي|ماعندي|لا أشعر|لم أشعر|ما حسيت|no|without|not)\s*(أي\s*|اي\s*|any\s*)?$/i;
+function redHit(txt){const s=' '+normNum(txt||'')+' ';const re=new RegExp(RED_RE.source,'gi');let m;while((m=re.exec(s))){if(!NEG_RE.test(s.slice(Math.max(0,m.index-20),m.index)))return s.slice(Math.max(0,m.index-30),m.index+40).trim();re.lastIndex=m.index+1}return''}
+function redFlags(){const since=Math.max(Date.now()-14*864e5,+coachState.redClear||0),out=[];
+  for(const s of sessions){const ts=+s.ts||pd(s.date).getTime();if(ts<since)continue;const h=redHit((s.note||'')+' '+(s.raw||''));if(h)out.push({date:s.date,text:h})}
+  for(const m of(typeof chat!=='undefined'?chat:[]))if(m.role==='user'&&(+m.ts||0)>=since){const h=redHit(m.text);if(h)out.push({date:ymd(new Date(m.ts)),text:h})}
+  if((+PROFILE.updated||0)>=(+coachState.redClear||0)){const h=redHit((PROFILE.injuries||'')+' '+(PROFILE.note||''));if(h)out.push({date:'ملفك',text:h})}
+  return out}
+const JW={'كتف':/كتف|أكتاف|اكتاف|shoulder/i,'مرفق':/مرفق|كوع|ساعد|ذراع|forearm|elbow|arm\b/i,'رسغ':/رسغ|معصم|wrist/i,'ركبة':/ركب|knee/i,'أسفل الظهر':/أسفل الظهر|اسفل الظهر|قطن|lower back/i,'ظهر':/ظهر|back/i,'ورك':/ورك|hip/i,'كاحل':/كاحل|ankle/i,'بايسبس':/بايسبس|ذات الرأسين|ذات الراسين|biceps?/i,'ترايسبس':/ترايسبس|triceps?/i,'رقبة':/رقب|neck/i,'قبضة':/أصابع|اصابع|قبضة|finger/i};
+const PRE_J={shoulder:['كتف'],wrist:['رسغ'],elbow:['مرفق'],back:['ظهر','أسفل الظهر'],knee:['ركبة'],hip:['ورك'],ankle:['كاحل'],biceps:['بايسبس']};
+const jointsIn=txt=>Object.keys(JW).filter(j=>JW[j].test(txt||''));
+const soreOnly=txt=>/عضل|تكسير|تيبس|خمول|sore|doms/i.test(txt||'')&&!jointsIn(txt).length&&!/حاد|حادّ|وتر|أوتار|اوتار|tendon|sharp|stabbing/i.test(txt||'')&&!/([5-9]|10)\s*(من|\/|of)\s*10/.test(normNum(txt||''));
+function painInfo(){const P={joints:new Set(),ex:new Set(),all:false,src:[]},since=Date.now()-7*864e5;
+  for(const k of(Array.isArray(PROFILE.injuryJoints)?PROFILE.injuryJoints:[]))for(const j of(PRE_J[k]||[]))P.joints.add(j);
+  if(P.joints.size)P.src.push('إصابة حالية في ملفك');
+  for(const s of sessions){const ts=+s.ts||pd(s.date).getTime();if(ts<since)continue;
+    for(const k of(s.pre?.joint||[])){if(k==='none')continue;if(k==='other'){for(const e of s.entries||[])P.ex.add(e.ex)}else for(const j of(PRE_J[k]||[]))P.joints.add(j);P.src.push(`ألم مفصل قبل حصة ${s.date}`)}
+    const txt=(s.note||'')+' '+(s.raw||'');if(hasPain(txt)&&!soreOnly(txt)){const js=jointsIn(txt);if(js.length)js.forEach(j=>P.joints.add(j));else for(const e of s.entries||[])P.ex.add(e.ex);P.src.push(`ملاحظة ألم في حصة ${s.date}`)}}
+  for(const m of(typeof chat!=='undefined'?chat:[]))if(m.role==='user'&&(+m.ts||0)>=since&&hasPain(m.text)&&!soreOnly(m.text)){const js=jointsIn(m.text);if(js.length)js.forEach(j=>P.joints.add(j));else P.all=true;P.src.push('ألم ذكرته في المحادثة')}
+  return P}
+const painActive=P=>P.all||P.joints.size>0||P.ex.size>0;
+const loadsPain=(ex,P)=>P.all||(ex==='other'&&painActive(P))||P.ex.has(ex)||(EXLIB[ex]?.j||[]).some(j=>P.joints.has(j));
+// cycle snapshot: increases are capped against the program as it was at the start of this cycle
+const snapOk=()=>{const s=coachState.snap;return !!(s&&s.c===weekNo()&&s.p&&Date.now()-(+s.ts||0)<14*864e5)};
+function snapProg(){return snapOk()?coachState.snap.p:prog}
+function ensureSnap(){if(!snapOk()){coachState.snap={c:weekNo(),ts:Date.now(),p:JSON.parse(JSON.stringify(prog))};saveState()}}
+let savedProg=null;// last saved program, to see which rows the athlete edited by hand
+function manualBaseline(d){ensureSnap();const old=(savedProg||prog)[d]||[],nw=prog[d]||[],sn=coachState.snap.p[d]||[],po=pairRows(old,nw),ps=pairRows(sn,nw),out=[],F=['sets','reps','kg','rest'];
+  nw.forEach((r,i)=>{if(po[i]<0){out.push(JSON.parse(JSON.stringify(r)));return}const o=old[po[i]],s=ps[i]>=0?JSON.parse(JSON.stringify(sn[ps[i]])):null;if(!s){const ch=F.some(f=>JSON.stringify(o[f])!==JSON.stringify(r[f]));if(ch)out.push(JSON.parse(JSON.stringify(r)));return}
+    for(const f of F)if(JSON.stringify(o[f])!==JSON.stringify(r[f])){if(r[f]==null)delete s[f];else s[f]=r[f]}out.push(s)});coachState.snap.p[d]=out;saveState()}
+const mvDir=ex=>{const e=EXLIB[ex]||{},s=(e.pat||'')+' '+(e.c||'');return /سحب/.test(s)?'pull':/دفع|ضغط للأسفل|ديبس/.test(s)?'push':null};
+function exclKeys(){const syn=[[/سلالم|سلم|ladder/i,['سلالم','سلم','ladder']],[/هرم|pyramid/i,['هرم','pyramid']],[/سوبر|superset/i,['سوبر','superset']],[/دروب|drop/i,['دروب','drop set']],[/فشل|failure/i,['حتى الفشل','failure']],[/emom/i,['emom']],[/دائر|circuit/i,['دائرة','circuit']]],out=[];
+  for(const x of(Array.isArray(PROFILE.excludedMethods)?PROFILE.excludedMethods:[]))for(const[re,ks]of syn)if(re.test(x))out.push(...ks);return out}
+const rowText=r=>`${r.reps||''} ${r.note||''} ${METHODS[r.m]||''} ${r.name||''}`.toLowerCase();
 function levelOf(ex){const lv=EXLIB[ex]?.lv,g=GOALS.find(x=>x.ex===lv);if(!g){const b=best(ex,56);return b||null}return lv===ex?cur(g):Math.max(best(ex,56),cur(g))}
-function guard(d,rows){const cur0=prog[d]||[],notes=[],pair=pairRows(cur0,rows),limS=ex=>LIM(ex).s,limR=ex=>LIM(ex).r;
-  let out=rows.map((r,i)=>{const sec=/ث/.test(r.reps),b=tgtNum(r.reps),bad=[];
-    if(pair[i]<0){// a row that does not exist today: allow only modest new work
+function guard(d,rows){const cur0=prog[d]||[],snap0=snapProg()[d]||[],notes=[],pair=pairRows(cur0,rows),pairS=pairRows(snap0,rows),limS=ex=>LIM(ex).s,limR=ex=>LIM(ex).r,P=painInfo(),EXK=exclKeys();
+  const isSec=r=>SEC(r.ex)||/ث/.test(normNum(r.reps));
+  const noNumOk=(r,o)=>(o&&o.reps===r.reps)||(/أقصى|قياس/.test(r.reps)&&r.sets<=2)||(/قرب الفشل/.test(r.reps)&&r.sets<=3);
+  const loggedOrPlanned=ex=>best(ex,56)>0||Object.values(prog).flat().some(x=>x.ex===ex);
+  let out=rows.map((r,i)=>{const sec=isSec(r),b=tgtNum(r.reps),bad=[],o=pair[i]>=0?cur0[pair[i]]:null,s0=pairS[i]>=0?snap0[pairS[i]]:null;
+    if(b===''&&!noNumOk(r,o))bad.push('عدات بلا رقم محدد (مثل «حتى الفشل») خارج مجموعات القياس');
+    if(EXK.length&&EXK.some(k=>rowText(r).includes(k.toLowerCase()))&&!(o&&rowText(o)===rowText(r)))bad.push('أسلوب استبعدته في ملفك');
+    if(r.m!=='endurance'&&(String(r.rest||'').trim()?(/\d/.test(normNum(r.rest))?restSec(r.rest)<30:true):false))bad.push('راحة أقل من 30 ث أو بلا رقم');
+    if(EXK.some(k=>/سلم|ladder/.test(k))&&/\d+\s*[-–]\s*\d+\s*[-–]\s*\d+/.test(normNum(r.reps))&&!(o&&o.reps===r.reps))bad.push('عدات على شكل سلّم، وهو أسلوب استبعدته');
+    if(!o){// a row that does not exist today: allow only modest new work
       const lv=levelOf(r.ex),maxKg=Math.max(0,...cur0.filter(x=>x.ex===r.ex).map(x=>+x.kg||0),...sessions.flatMap(s=>(s.entries||[]).filter(e=>e.ex===r.ex).flatMap(e=>(e.sets||[]).map(z=>+z.kg||0))));
+      if(loadsPain(r.ex,P))bad.push('يحمّل مفصلًا سجلت فيه ألمًا أو إصابة');
       if(r.sets>LIM(r.ex).newSets)bad.push(`أكثر من ${LIM(r.ex).newSets} مجموعات لتمرين جديد`);
       if(b!==''&&lv&&!sec&&b>Math.ceil(lv*.5))bad.push(`عدات أكثر من نصف مستواك (${lv})`);
       const capS=r.ex==='hold_wall'?1.25:.6;if(b!==''&&lv&&sec&&b>Math.ceil(lv*capS))bad.push(`ثبات أطول من ${Math.round(capS*100)}% من أفضل ثبات (${lv} ث)`);
-      if(r.kg!=null&&maxKg>0&&r.kg>maxKg)bad.push('وزن أعلى من أعلى وزن سجلته');if(r.kg!=null&&!maxKg&&isW(r.ex))notes.push(`${rowName(r)}: لا يوجد لك سجل بهذا التمرين، فالوزن المقترح تقدير. ابدأ أخف إن شعرت أنه ثقيل.`);
+      const ch=chainOf(r.ex);if(ch){const steps=CHAINS[ch.k].steps,top=Math.max(-1,...steps.map((x,k)=>best(x,56)>0?k:-1)),adv=/advanced/.test(PROFILE.experience||''),allow=top>=0?top+1:(adv?2:1);if(ch.i>allow)bad.push(`أصعب من خطوة واحدة بعد مستواك المسجل في سلسلة ${ch.n}`)}
+      if(r.ex==='other'&&(b===''||(sec?b>120:b>30)))bad.push('تمرين خارج المكتبة بلا رقم أو بأكثر من 30 عدة أو 120 ث');
+      if(r.kg!=null&&r.kg>maxKg&&maxKg>0)bad.push('وزن أعلى من أعلى وزن سجلته');
+      if(r.kg!=null&&r.kg>0&&!maxKg)bad.push('وزن بلا أي سجل سابق لك في هذا التمرين (سجّل اختبارًا أولًا)');
       if(bad.length){notes.push(`${rowName(r)} (جديد): رفض التطبيق إضافته لأنه ${bad.join('، ')}.`);return null}return r}
-    const o=cur0[pair[i]],a=tgtNum(o.reps);
+    const a=tgtNum(o.reps);
     if(r.kg!=null&&o.kg!=null&&r.kg-o.kg>2.5)bad.push('الوزن أكثر من 2.5 كغ');
     if(r.kg!=null&&o.kg==null&&!isW(r.ex))bad.push('إضافة وزن');
     if(r.sets-o.sets>limS(r.ex))bad.push(`زيادة المجموعات بأكثر من ${limS(r.ex)}`);
     if(a!==''&&b!==''&&!sec&&b-a>limR(r.ex))bad.push(`زيادة العدات بأكثر من ${limR(r.ex)}`);
     if(a!==''&&b!==''&&sec&&b-a>LIM(r.ex).sec)bad.push(`الثبات بأكثر من ${LIM(r.ex).sec} ثانية`);
     if(a===''&&b!==''&&/أقصى/.test(o.reps)){const lv=levelOf(r.ex);if(!lv||b>lv)bad.push('تحويل مجموعة القياس إلى رقم أعلى من مستواك')}
-    const loadUp=r.kg!=null&&o.kg!=null&&r.kg>o.kg,volUp=r.sets>o.sets||(a!==''&&b!==''&&!sec&&b>a);
+    const loadUp=r.kg!=null&&o.kg!=null&&r.kg>o.kg,volUp=r.sets>o.sets||(a!==''&&b!==''&&b>a);
     if(loadUp&&volUp)bad.push('الوزن والحجم معًا');
-    if(bad.length){notes.push(`${rowName(r)}: رفض التطبيق تغيير ${bad.join('، ')} لأنه يتجاوز حدود التدرج الآمن، وأبقى القيمة الحالية.`);return o}return r}).filter(Boolean);
-  // whole-exercise check: splitting volume across extra rows must not exceed the per-change limit
-  for(const ex of new Set(out.map(r=>r.ex))){const sum=a=>a.filter(r=>r.ex===ex).reduce((t,r)=>t+(+r.sets||0),0),s0=sum(cur0),s1=sum(out);
-    const cap=s0?s0+limS(ex):LIM(ex).newSets;if(s1>cap){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(s0?`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات من ${s0} إلى ${s1} (الحد ${limS(ex)} في المرة)، وأبقى هذا التمرين كما هو.`:`${EX[ex]}: رفض التطبيق إضافته بـ${s1} مجموعات (الحد ${LIM(ex).newSets} لتمرين جديد).`)}}
+    const effUp=(a!==''&&b==='')||(/قرب الفشل|أقصى/.test(r.reps)&&!/قرب الفشل|أقصى/.test(o.reps))||(restSec(r.rest)<restSec(o.rest));
+    if((loadUp||volUp||effUp)&&loadsPain(r.ex,P))bad.push('أي زيادة على تمرين يحمّل مفصلًا سجلت فيه ألمًا أو إصابة (آخر 7 أيام أو إصابة حالية)');
+    if(!s0&&r.sets>Math.max(o.sets,LIM(r.ex).newSets))bad.push(`أكثر من ${LIM(r.ex).newSets} مجموعات لتمرين أُضيف في هذه الدورة`);
+    if(s0){const as=tgtNum(s0.reps);// cumulative cap for the whole cycle
+      if(r.sets-s0.sets>limS(r.ex))bad.push(`زيادة المجموعات في هذه الدورة بأكثر من ${limS(r.ex)} عن بدايتها (${s0.sets})`);
+      if(as!==''&&b!==''&&!sec&&b-as>limR(r.ex))bad.push(`زيادة العدات في هذه الدورة بأكثر من ${limR(r.ex)} عن بدايتها`);
+      if(as!==''&&b!==''&&sec&&b-as>LIM(r.ex).sec)bad.push(`زيادة الثبات في هذه الدورة بأكثر من ${LIM(r.ex).sec} ث عن بدايتها`);
+      if(r.kg!=null&&s0.kg!=null&&r.kg-s0.kg>2.5)bad.push('زيادة الوزن في هذه الدورة بأكثر من 2.5 كغ عن بدايتها')}
+    if(bad.length){notes.push(`${rowName(r)}: رفض التطبيق ${bad.join('، ')}، وأبقى القيمة الحالية.`);return o}return r}).filter(Boolean);
+  // whole-exercise check vs. now and vs. cycle start: splitting volume across rows must not exceed the limits
+  for(const ex of new Set(out.map(r=>r.ex))){const sum=a=>a.filter(r=>r.ex===ex).reduce((t,r)=>t+(+r.sets||0),0),s0=sum(cur0),s1=sum(out),sS=sum(snap0);
+    const cap=Math.min(s0?s0+limS(ex):LIM(ex).newSets,sS?sS+limS(ex):Math.max(LIM(ex).newSets,s0));if(s1>cap&&s1>s0){out=out.filter(r=>r.ex!==ex);const keep=cur0.filter(r=>r.ex===ex);out.push(...keep);notes.push(`${EX[ex]}: رفض التطبيق رفع مجموع المجموعات إلى ${s1} (الحد في هذه الدورة ${cap})، وأبقى هذا التمرين كما هو.`)}}
+  // session cap: total sets of the day and number of new exercises
+  {const tot=a=>a.reduce((t,r)=>t+(+r.sets||0),0),base=Math.max(tot(cur0),tot(snap0)),empty=!cur0.length&&!snap0.length,capT=empty?20:base+LIM('pullup').newSets,maxNew=empty?6:2,newEx=[...new Set(out.filter(r=>!cur0.some(x=>x.ex===r.ex)).map(r=>r.ex))];
+   if(newEx.length>maxNew){const drop=newEx.slice(maxNew);out=out.filter(r=>!drop.includes(r.ex));notes.push(`رفض التطبيق إضافة أكثر من ${maxNew===2?'تمرينين جديدين':maxNew+' تمارين'} في يوم واحد (${drop.map(x=>EX[x]).join('، ')}).`)}
+   while(tot(out)>capT){const i=out.map((r,k)=>[r,k]).reverse().find(([r])=>!cur0.includes(r));if(!i)break;notes.push(`${rowName(i[0])}: رفض التطبيق إضافته لأن مجموع مجموعات اليوم يتجاوز ${capT}.`);out.splice(i[1],1)}}
+  // links: no superset of two exercises with the same movement direction (push+push / pull+pull) unless it is an endurance row
+  for(const g of new Set(out.filter(r=>r.g).map(r=>r.g))){const gr=out.filter(r=>r.g===g);if(gr.length<2){gr.forEach(r=>{delete r.g;delete r.rin});continue}
+    const round=Math.max(...gr.map(r=>restSec(r.rest)||0)),short=gr.slice(0,-1).some(r=>rinSec(r)<round),dirs=gr.map(r=>mvDir(r.ex)).filter(Boolean),same=dirs.length>1&&new Set(dirs).size<dirs.length;
+    const excl=EXK.some(k=>/سوبر|superset/.test(k));
+    if((same&&!gr.every(r=>r.m==='endurance'))||excl){gr.forEach(r=>{delete r.g;delete r.rin});notes.push(excl?'ربط التمارين أسلوب استبعدته في ملفك، فأزاله التطبيق.':`${gr.map(rowName).join(' + ')}: أزال التطبيق الربط لأنهما يحمّلان الاتجاه نفسه (${dirs[0]==='push'?'دفع':'سحب'}).`)}}
+  {const sp=snapProg(),all=k=>['A','B','C','D'].flatMap(x=>(x===d?out:(prog[x]||[]))).filter(k),allS=k=>['A','B','C','D'].flatMap(x=>sp[x]||[]).filter(k),cur=k=>['A','B','C','D'].flatMap(x=>prog[x]||[]).filter(k),S=a=>a.reduce((t,r)=>t+(+r.sets||0),0);
+   for(const ex of new Set(out.map(r=>r.ex))){const f=r=>r.ex===ex,n=S(all(f)),c0=S(cur(f)),s0=S(allS(f)),cap=s0?s0+LIM(ex).s:Math.max(LIM(ex).newSets,c0);
+     if(n>cap&&n>c0){out=out.filter(r=>r.ex!==ex).concat(cur0.filter(r=>r.ex===ex));notes.push(`${EX[ex]}: رفض التطبيق رفع مجموعاته في كل أيام الدورة إلى ${n} (الحد ${cap} عن بداية الدورة)، وأبقاه كما هو في هذا اليوم.`)}}
+   const J=['A','B','C','D'].every(x=>!(sp[x]||[]).length)?new Set():new Set(out.flatMap(r=>EXLIB[r.ex]?.j||[]));for(const j of J){const f=r=>(EXLIB[r.ex]?.j||[]).includes(j),n=S(all(f)),c0=S(cur(f)),s0=S(allS(f)),cap=s0+((!cur0.length&&!(sp[d]||[]).length)?4:2)*LIM('pullup').newSets;
+     if(s0&&n>cap&&n>c0){const add=out.filter(r=>f(r)&&!cur0.includes(r));if(add.length){out=out.filter(r=>!add.includes(r));for(const r of add){const o=cur0.find(x=>x.ex===r.ex);if(o)out.push(o)}notes.push(`مفصل ${j}: رفض التطبيق زيادة مجموع مجموعاته في الدورة إلى ${n} (الحد ${cap} عن بدايتها).`)}}}}
   return{rows:out,notes}}
-function setProp(d,rows,why,src){if(!['A','B','C','D'].includes(d))d=nextDay();const g=guard(d,cleanRows(rows));
-  if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d]))return false;
+let guardMsgs=[];
+function setProp(d,rows,why,src){if(!['A','B','C','D'].includes(d))d=nextDay();if(redFlags().length){guardMsgs.push('لم أقترح أي تعديل: كتبتَ ما قد يستدعي مراجعة طبيب أو مختص (انظر التنبيه في صفحة التمرين).');return false}const g=guard(d,cleanRows(rows));
+  if(!g.rows.length||JSON.stringify(g.rows)===JSON.stringify(prog[d])){if(g.notes.length)guardMsgs.push(`${DAYN[d]}: رفضت حراسة التطبيق الاقتراح كله. `+g.notes.join(' '));return false}
   aiProps=aiProps.filter(p=>p.d!==d);aiProps.push({d,rows:g.rows,why:(Array.isArray(why)?why:[]).map(String).slice(0,8),notes:g.notes,src});aiProps.sort((a,b)=>a.d.localeCompare(b.d));saveState();return true}
 async function saveState(){coachState.props=aiProps;if(db)try{await db.doc('coach/state').set(JSON.parse(JSON.stringify(coachState)))}catch(e){}}
 function renderCoachBanner(){const b=$('#coachBanner');if(!b)return;b.hidden=!aiProps.length;if(aiProps.length)$('#coachBannerT').textContent=`المدرب يقترح تعديل ${aiProps.map(p=>p.d).join(' و')}. راجع وقرر لكل يوم.`}
@@ -1104,8 +1182,8 @@ async function analyze(auto){
 days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه، ولكل صف أسلوبه m. وللربط (سوبر سيت أو تناوب): أعطِ التمارين المربوطة الرقم نفسه في g (1–6)، وrin = الانتقال إلى التمرين التالي في الجولة ("0 ث" = مباشرة)، وrest = الراحة بعد الجولة، واكتب في note الأسلوب وسببه حسب القاعدة 14. إذا لم يلزم أي تعديل: "days":[].`;
   try{const r=await sample.json(prompt,{modelTier:'complex'});const sum=String(r?.summary||r?.analysis||'لم يصل تحليل.'),det=r?.summary?String(r?.analysis||''):'';
     const days=Array.isArray(r?.days)?r.days:(r?.propose&&Array.isArray(r?.rows)?[{day:r.day,rows:r.rows,why:r.why}]:[]);const got=[];
-    for(const x of days.slice(0,4))if(x&&['A','B','C','D'].includes(x.day)&&Array.isArray(x.rows)&&setProp(x.day,x.rows,x.why,'ai'))got.push(x.day);
-    chat.push({role:'coach',text:sum+(got.length?`\n\n(اقترحت تعديل ${got.join(' و')}؛ تجده أعلى المحادثة، وتقرر لكل يوم على حدة.)`:''),detail:det,auto:!!auto,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
+    guardMsgs=[];for(const x of days.slice(0,4))if(x&&['A','B','C','D'].includes(x.day)&&Array.isArray(x.rows)&&setProp(x.day,x.rows,x.why,'ai'))got.push(x.day);
+    chat.push({role:'coach',text:sum+(got.length?`\n\n(اقترحت تعديل ${got.join(' و')}؛ تجده أعلى المحادثة، وتقرر لكل يوم على حدة.)`:'')+([...new Set(guardMsgs)].length?'\n\n'+[...new Set(guardMsgs)].join('\n'):''),detail:det,auto:!!auto,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
   catch(e){$('#coachSt').textContent=errTxt(e);if(auto){coachState.lastCycle=Math.max(0,(+coachState.lastCycle||1)-1);saveState()}}
   finally{busy=false;render()}}
 async function sendChat(){
@@ -1114,7 +1192,7 @@ async function sendChat(){
   const prompt=`${coachText()}\n\nالبيانات (JSON):\n${context()}\n\n${aiProps.length?`اقتراحات معروضة حاليًا لم يقرر فيها اللاعب بعد: ${JSON.stringify(aiProps)}\n\n`:''}المحادثة حتى الآن:\n${conv}\n\nأجب على رسالة اللاعب الأخيرة بإيجاز (حتى 150 كلمة)، كمدرب يناقش ويشرح ويستمع لرأي اللاعب، ويتمسك بالإطار إذا كان طلب اللاعب يخالفه مع شرح السبب. إذا طلب تعديلًا أو تراجعًا يمكن قبوله، أو استنتجت أن تعديلًا لازم، ضع اقتراحًا؛ وإلا اجعل proposal = null.
 أعد JSON فقط: {"reply":"...","proposal":null أو {"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["..."]}}  (rows = جدول اليوم كاملًا بعد التعديل)`;
   try{const r=await sample.json(prompt,{modelTier:'default'});let t=String(r?.reply||'لم يصل رد.');
-    const p=r?.proposal;if(p&&Array.isArray(p.rows)&&setProp(p.day,p.rows,p.why,'chat'))t+='\n\n(اقترحت تعديلًا على '+DAYN[p.day]+'، تجده أعلى المحادثة.)';
+    guardMsgs=[];const p=r?.proposal;if(p&&Array.isArray(p.rows)&&setProp(p.day,p.rows,p.why,'chat'))t+='\n\n(اقترحت تعديلًا على '+DAYN[p.day]+'، تجده أعلى المحادثة.)';if(guardMsgs.length)t+='\n\n'+[...new Set(guardMsgs)].join('\n');
     chat.push({role:'coach',text:t,ts:Date.now()});$('#coachSt').textContent='';saveChat()}
   catch(e){$('#coachSt').textContent=errTxt(e);chat.pop();inp.value=q}
   finally{busy=false;render()}}
@@ -1122,8 +1200,9 @@ function renderChatBtns(){$('#anaBtn').disabled=busy;$('#chatSend').disabled=bus
 function renderChat(){renderChatBtns();const t=$('#chatT');const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<60;
   t.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'u':'c'}">${m.auto?'<span class="hint" style="display:block">تحليل تلقائي بعد اكتمال دورة</span>':''}${esc(m.text)}${m.detail?`<details class="why"><summary>لماذا؟ التفاصيل</summary>${esc(m.detail)}</details>`:''}</div>`).join(''):'<p class="empty">اضغط «حلّل» ليراجع المدرب حصصك، أو اكتب له سؤالًا. يمكنك مناقشة أي اقتراح قبل الموافقة أو بعدها.</p>';
   if(nearEnd||busy)t.scrollTop=t.scrollHeight}
-async function applyChange(d,rows,src,why){const before=JSON.parse(JSON.stringify(prog[d]||[]));prog[d]=rows;
+async function applyChange(d,rows,src,why){ensureSnap();savedProg=savedProg||JSON.parse(JSON.stringify(prog));const before=JSON.parse(JSON.stringify(prog[d]||[]));prog[d]=rows;
   if(!(await saveProg())){prog[d]=before;render();return false}
+  savedProg=JSON.parse(JSON.stringify(prog));
   const c={ts:Date.now(),day:d,src,before,after:rows,why:why||[]};
   if(db){try{await db.collection('changes').doc('c'+c.ts).set(c)}catch(e){}}else{changes.unshift({...c,id:'c'+c.ts});render()}
   return true}
@@ -1174,11 +1253,14 @@ $('#hist').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]')
 $('#daySeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dayOverride=b.dataset.d===autoDay()?null:b.dataset.d;render()});
 $('#progSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;progDay=b.dataset.d;document.activeElement?.blur();render()});
 $('#anaBtn').addEventListener('click',analyze);
+document.addEventListener('click',e=>{if(e.target.closest('#redClear')){const b=e.target.closest('#redClear');if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد: أعد تفعيل الاقتراحات';return}coachState.redClear=Date.now();saveState();render()}});
 $('#chatSend').addEventListener('click',sendChat);
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
 $('#chatClr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد المسح';return}delete b.dataset.c;b.textContent='مسح المحادثة';chat=[];saveChat();render()});
 $('#aiProp').addEventListener('click',async e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;const i=+(ok||no).dataset.i,p=aiProps[i];if(!p)return;
-  aiProps=aiProps.filter(x=>x!==p);saveState();if(ok){if(!(await applyChange(p.d,p.rows,p.src,[...p.why,...(p.notes||[])]))){aiProps.push(p);saveState();render();return}chat.push({role:'coach',text:`طُبّق التعديل على ${DAYN[p.d]}. إن أردت التراجع أو النقاش فهو في «سجل تعديلات البرنامج»، أو اكتب لي هنا.`,ts:Date.now()});saveChat()}
+  aiProps=aiProps.filter(x=>x!==p);saveState();if(ok&&redFlags().length){chat.push({role:'coach',text:'لم يُطبَّق الاقتراح: سجّلت علامة تستدعي مراجعة طبيب أو مختص أولًا (انظر التنبيه في صفحة التمرين).',ts:Date.now()});saveChat();render();return}
+  if(ok){const g2=guard(p.d,cleanRows(p.rows));if(!g2.rows.length||JSON.stringify(g2.rows)===JSON.stringify(prog[p.d])){chat.push({role:'coach',text:'لم يبقَ في الاقتراح شيء يمكن تطبيقه بعد إعادة فحصه على جدولك الحالي.',ts:Date.now()});saveChat();render();return}p.rows=g2.rows;p.notes=[...new Set([...(p.notes||[]),...g2.notes])]}
+  if(ok){if(!(await applyChange(p.d,p.rows,p.src,[...p.why,...(p.notes||[])]))){aiProps.push(p);saveState();render();return}chat.push({role:'coach',text:`طُبّق التعديل على ${DAYN[p.d]}. إن أردت التراجع أو النقاش فهو في «سجل تعديلات البرنامج»، أو اكتب لي هنا.`,ts:Date.now()});saveChat()}
   else{chat.push({role:'user',text:`لم أوافق على اقتراح ${p.d}.`,ts:Date.now()});saveChat()}render()});
 $('#chg').addEventListener('click',e=>{const r=e.target.closest('[data-rev]'),d=e.target.closest('[data-disc]');
   if(r){if(!r.dataset.c){r.dataset.c='1';r.textContent='تأكيد التراجع';return}revertChange(r.dataset.rev)}
@@ -1191,7 +1273,7 @@ $('#tSave').addEventListener('click',async()=>{const ex=$('#tEx').value,v=+$('#t
   const s={date:today(),day:'test',entries:[{ex,sets:[set]}],note:'اختبار حد أقصى',ts:Date.now()},id='s'+s.ts;
   try{if(db)await db.collection('sessions').doc(id).set(s);else{sessions.push({...s,id});render()}$('#tVal').value='';$('#tSt').textContent='✓ حُفظ الاختبار';if(GOALS.some(g=>g.ex===ex)){progEx=ex;renderProgress()}}catch(e){$('#tSt').textContent='تعذر الحفظ.'}});
 $('#propBox').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');const d=nextDay();
-  if(ok){const rs=ruleSuggest(d);applyChange(d,rs.rows,'rule',rs.why)}
+  if(ok){if(redFlags().length)return;const rs=ruleSuggest(d),g=guard(d,cleanRows(rs.rows));if(JSON.stringify(g.rows)!==JSON.stringify(prog[d]))applyChange(d,g.rows,'rule',[...rs.why,...g.notes])}
   if(no){ls.set('dismiss',$('#propBox').dataset.key);render()}});
 $('#prog').addEventListener('input',e=>{const el=e.target,row=el.closest('.prow');if(!row||!el.dataset.f)return;const r=prog[progDay][+row.dataset.i],f=el.dataset.f;
   if(f==='sets')r.sets=Math.min(20,Math.max(1,Math.round(+el.value||1)));else if(f==='kg'){if(el.value==='')delete r.kg;else r.kg=+el.value}else r[f]=el.value;saveSoon()});
