@@ -140,6 +140,11 @@ ol{padding-inline-start:22px}
 .kg{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:15px}.kg input{width:84px;min-height:44px;text-align:center}
 .rir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .chip{min-height:40px;min-width:46px;padding:0 10px;border-radius:99px;font-size:14px}
+details.more{margin-top:12px}details.more>summary{list-style:none;cursor:pointer;text-align:center;padding:10px;color:var(--mut);font-size:15px}details.more>summary::-webkit-details-marker{display:none}
+.pre{display:grid;gap:10px;text-align:start}.pre .q{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pre .q>span{min-width:110px}
+.rpe .chips{display:flex;flex-wrap:wrap;gap:6px}.rpe .chip{min-width:40px}
+.ssb{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-inline-start:6px}
+.prow .ss{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prow .ss input{width:110px}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff}
 .lv{text-align:center;padding:6px 0}
 .lv .nm{font-size:clamp(26px,6vw,34px);font-weight:700;line-height:1.2;margin:6px 0}
@@ -385,10 +390,11 @@ window.__TM_STANDALONE=true;
       <div class="row" id="addEx"><select id="exSel" aria-label="تمرين إضافي"></select><input id="exName" placeholder="اسم التمرين" hidden style="min-height:44px;padding:0 10px"><button class="sm" id="exAdd">+ تمرين لهذه الحصة فقط</button></div>
       <div class="meta">
         <label class="hint">وزن الجسم <input type="number" id="sBw" step="0.1" min="30" max="200" inputmode="decimal" placeholder="كغ" style="width:90px;min-height:44px;padding:0 8px;text-align:center"> كغ</label>
-        <div class="rir" style="margin:0"><span class="hint">الجاهزية قبل الحصة (نوم وطاقة):</span><button class="chip" data-ready="1" aria-pressed="false">1</button><button class="chip" data-ready="2" aria-pressed="false">2</button><button class="chip" data-ready="3" aria-pressed="false">3</button><button class="chip" data-ready="4" aria-pressed="false">4</button><button class="chip" data-ready="5" aria-pressed="false">5</button></div>
-        <div class="rir" style="margin:0"><span class="hint">صعوبة الحصة:</span><button class="chip" data-hard="1" aria-pressed="false">1</button><button class="chip" data-hard="2" aria-pressed="false">2</button><button class="chip" data-hard="3" aria-pressed="false">3</button><button class="chip" data-hard="4" aria-pressed="false">4</button><button class="chip" data-hard="5" aria-pressed="false">5</button></div>
-      </div>
-      <p class="hint" style="margin:4px 0 0">1 = سيئة جدًا / سهلة جدًا، 5 = ممتازة / صعبة جدًا. كلها اختيارية.</p>
+        </div>
+      <div id="preF" class="pre"></div>
+      <div class="rpe"><span class="hint"><b>جهد الحصة كلها:</b> كيف كانت الحصة؟</span><div class="chips"><button class="chip" data-rpe="0" aria-pressed="false">0</button><button class="chip" data-rpe="1" aria-pressed="false">1</button><button class="chip" data-rpe="2" aria-pressed="false">2</button><button class="chip" data-rpe="3" aria-pressed="false">3</button><button class="chip" data-rpe="4" aria-pressed="false">4</button><button class="chip" data-rpe="5" aria-pressed="false">5</button><button class="chip" data-rpe="6" aria-pressed="false">6</button><button class="chip" data-rpe="7" aria-pressed="false">7</button><button class="chip" data-rpe="8" aria-pressed="false">8</button><button class="chip" data-rpe="9" aria-pressed="false">9</button><button class="chip" data-rpe="10" aria-pressed="false">10</button></div>
+        <p class="hint" id="rpeTxt" style="margin:4px 0 0"></p>
+        <p class="hint" style="margin:2px 0 0">مقياس جهد الحصة (CR-10 المعدّل من Foster). الأفضل أن تقيّمها بعد نحو 30 دقيقة من انتهائها. اختياري.</p></div>
       <textarea id="note" placeholder="ملاحظة اختيارية: توازن، تعب، ألم، أي شيء مختلف عن المعتاد"></textarea>
       <div class="meta">
         <button class="p" id="saveS">حفظ الحصة</button>
@@ -561,6 +567,17 @@ const goalLv=ex=>{const g=GOALS.find(x=>x.ex===ex);return g?cur(g):best(ex,56)};
 const WEEK={hspu_floor:[40,55],hspu_par:[6,12],pullup:[120,160],pullup_w:[12,18],hold:[250,350]};
 const GROW={hspu_floor:5,hspu_par:0,pullup:20,pullup_w:0,hold:20},CAP={hspu_floor:[70,90],hspu_par:[6,12],pullup:[300,360],pullup_w:[12,18],hold:[450,600]};
 function weekTarget(k,w){w=w||weekNo();const ph=PHASE[Math.min(w,9)-1],gw=Math.min(w,6)-1,lo=Math.min(CAP[k][0],WEEK[k][0]+GROW[k]*gw),hi=Math.min(CAP[k][1],WEEK[k][1]+GROW[k]*gw);return[Math.round(lo*ph[3]),Math.round(hi*ph[3])]}
+const RPE_TXT={0:'راحة',1:'سهل جدًا جدًا',2:'سهل',3:'متوسط',4:'صعب نوعًا ما',5:'صعب',7:'صعب جدًا',10:'أقصى جهد'};
+const rpeTxt=n=>n==null?'':RPE_TXT[n]??(n===6?'بين «صعب» و«صعب جدًا»':'بين «صعب جدًا» و«أقصى جهد»');
+const PREQ=[{k:'sleep',q:'نومك البارحة',o:[['good','جيد'],['ok','متوسط'],['poor','سيئ']]},{k:'fatigue',q:'تعبك العام الآن',o:[['low','منخفض'],['mid','متوسط'],['high','مرتفع']]},{k:'sore',q:'ألم عضلي من حصة سابقة',o:[['none','لا'],['mild','خفيف'],['clear','واضح']]},{k:'joint',q:'ألم في مفصل',multi:1,o:[['none','لا'],['shoulder','كتف'],['wrist','رسغ'],['elbow','مرفق'],['back','ظهر'],['knee','ركبة'],['other','غيره']]}];
+const preLabel=p=>{if(!p)return'';const o=[];for(const q of PREQ){const v=p[q.k];if(v==null||(Array.isArray(v)&&!v.length))continue;const lab=x=>(q.o.find(z=>z[0]===x)||[])[1]||x;o.push(q.q+': '+(Array.isArray(v)?v.map(lab).join('، '):lab(v)))}return o.join(' · ')};
+const prePain=p=>(p?.joint||[]).some(x=>x!=='none');
+function preHTML(p){p=p||{};return PREQ.map(q=>`<div class="q"><span class="hint">${q.q}</span>${q.o.map(([v,l])=>`<button class="chip" data-pk="${q.k}" data-pv="${v}" aria-pressed="${q.multi?(p[q.k]||[]).includes(v):p[q.k]===v}">${l}</button>`).join('')}</div>`).join('')}
+function cleanPre(p){const o={};if(!p||typeof p!=='object')return o;for(const q of PREQ){const v=p[q.k],ok=q.o.map(z=>z[0]);if(q.multi){if(Array.isArray(v)){const a=v.filter(x=>ok.includes(x)).slice(0,7);if(a.length)o[q.k]=a}}else if(ok.includes(v))o[q.k]=v}return o}
+function quality(s){const es=s.entries||[];let plan=0,done=0;const drops=[];
+  for(const e of es){const ps=(e.plan||[]).reduce((a,p)=>a+(+p.sets||0),0);plan+=ps;done+=Math.min(ps,(e.sets||[]).filter(z=>!z.extra).length);
+    if(!SEC(e.ex)){const v=(e.sets||[]).filter(z=>!z.extra).map(z=>+z.reps||0);if(v.length>=2&&v[0]>0)drops.push({ex:e.name||e.ex,firstSet:v[0],lowestLater:Math.min(...v.slice(1)),dropPct:Math.round((1-Math.min(...v.slice(1))/v[0])*100)})}}
+  return{completionPct:plan?Math.round(done/plan*100):null,repDrops:drops,pain:hasPain(s.note||'')||prePain(s.pre)}}
 const DAYN={A:'Day A — القوة',B:'Day B — الحجم',C:'Day C — التحمل',D:'Day D — ثبات',test:'اختبار',free:'حرة'};
 const DEF=window.__TEST_DEFAULTS?.program||{A:[],B:[],C:[],D:[]};
 const PHASE=[[1,'بداية','الجدول كما هو. حصة C فيها قياس حقيقي لمستواك.',1],[2,'بناء','العقلة في 3–4 أيام، ويرتفع الحجم تدريجيًا.',1],[3,'بناء','تدرّج حسب الأداء.',1],[4,'تدرج','تدرّج حسب الأداء.',1],[5,'تدرج','تدرّج حسب الأداء.',1],[6,'تدرج','تدرّج حسب الأداء.',1],[7,'تخفيف','خفف الحجم 40–50% مع الحفاظ على الشدة.',.55],[8,'اختبار','اختبر الحد الأقصى في أيام منفصلة وبعد استشفاء.',.4],[9,'مرحلة 2','نعيد تصميم البرنامج بناءً على نتائج الاختبار.',1]];
@@ -635,7 +652,7 @@ function render(){
   $('#nextH').textContent=DAYN[d];$('#nextK').textContent=dayOverride?'حصة مختارة يدويًا':'الحصة القادمة';
   for(const b of document.querySelectorAll('#daySeg button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   for(const b of document.querySelectorAll('#progSeg button'))b.setAttribute('aria-pressed',b.dataset.d===progDay);
-  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
+  $('#plan').innerHTML=(prog[d]||[]).map(r=>`<li><div>${esc(rowName(r))}${r.note?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g&&r.rin?`بين التمرينين ${esc(r.rin)} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')||'<li class="empty">لا تمارين في هذا اليوم.</li>';
   $('#weekBox').textContent=`الدورة ${wk}: ${ph[2]}`;
   const last=sessions.at(-1);
   $('#painBox').innerHTML=last&&hasPain((last.note||'')+' '+(last.raw||''))?`<div class="box warn">سجلت ألمًا في آخر حصة (${esc(last.date)}). خفف التمرين المسبب أو استبدله، ولا تختبر الحد الأقصى حتى يزول.</div>`:'';
@@ -675,15 +692,15 @@ function renderHist(){for(const b of document.querySelectorAll('#hFilter button'
     const rows=ent.map(e=>{const st=e.sets||[];return `<tr><td>${esc(e.name||EX[e.ex]||e.ex)}${(e.plan||[]).length?`<span class="hint">المطلوب: ${esc(e.plan.map(p=>`${p.sets} × ${p.target}${p.kg?` +${p.kg} كغ`:''}`).join(' / '))}</span>`:''}</td>
       <td class="n">${st.map(x=>esc(SEC(e.ex)?(x.sec??0)+'ث':(x.reps??0))+(x.extra?'*':'')).join('، ')}${st[0]?.kg!=null?`<span class="hint">${esc(kgTxt(e.ex,st[0].kg))}</span>`:''}</td>
       <td>${st.some(x=>x.rir!=null)?st.map(x=>x.rir!=null?esc(x.rir):'—').join('، '):'—'}</td><td>${st.some(x=>x.rest!=null)?(()=>{const pr=planRests(e);return st.map((x,j)=>x.rest==null?'':esc(mmss(x.rest))+(pr[j]?`<span class="hint" style="display:inline">/${esc(mmss(pr[j]))}</span>`:'')).filter(Boolean).join('، ')})():'—'}</td></tr>`}).join('');
-    const tags=[s.bw?`وزن ${esc(s.bw)} كغ`:'',s.ready?`جاهزية ${esc(s.ready)}/5`:'',s.hard?`صعوبة ${esc(s.hard)}/5`:'',s.mode==='live'?'سُجلت أثناء الحصة':'',s.edited?'معدّلة':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
-    return `<li><details data-id="${esc(s.id)}"${open.has(s.id)?' open':''}><summary><span class="d">${esc(s.date)}</span> · ${esc(DAYN[s.day]||'حرة')}${hasPain(s.note||'')?' <span class="tag" style="color:var(--goal)">ألم</span>':''}<br><span class="hint" style="display:block">${short}</span></summary>
+    const qq=quality(s);const tags=[s.bw?`وزن ${esc(s.bw)} كغ`:'',s.rpe!=null?`جهد الحصة ${esc(s.rpe)}/10 (${esc(rpeTxt(s.rpe))})`:'',qq.completionPct!=null?`نُفّذ ${qq.completionPct}% من الخطة`:'',s.pre?esc(preLabel(s.pre)):'',s.ready?`جاهزية ${esc(s.ready)}/5`:'',s.hard?`صعوبة ${esc(s.hard)}/5`:'',s.mode==='live'?'سُجلت أثناء الحصة':'',s.edited?'معدّلة':''].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
+    return `<li><details data-id="${esc(s.id)}"${open.has(s.id)?' open':''}><summary><span class="d">${esc(s.date)}</span> · ${esc(DAYN[s.day]||'حرة')}${hasPain(s.note||'')||prePain(s.pre)?' <span class="tag" style="color:var(--goal)">ألم</span>':''}<br><span class="hint" style="display:block">${short}</span></summary>
       <div class="sdet">${tags?`<div>${tags}</div>`:''}<table><thead><tr><th>التمرين</th><th>المجموعات</th><th>احتياط</th><th>الراحة</th></tr></thead><tbody>${rows}</tbody></table>
       ${(s.entries||[]).some(e=>(e.sets||[]).some(x=>x.extra))?'<p class="hint">* مجموعة إضافية</p>':''}${s.note?`<p>${esc(s.note)}</p>`:''}
       <div class="row"><button class="sm" data-edit="${esc(s.id)}">تعديل</button><button class="sm" data-del="${esc(s.id)}">حذف</button></div></div></details></li>`}).join(''):'<li class="empty">لا توجد حصص هنا بعد.</li>'}
 let progEdit=false;
 function renderProg(){
   {const rb=$('#resetDay');if(rb)rb.hidden=!(DEF[progDay]||[]).length;}$('#progEditBtn').textContent=progEdit?'تم':'تعديل';$('#progEditBtn').classList.toggle('p',progEdit);$('#progHead').hidden=!progEdit;$('#progActs').hidden=!progEdit;
-  if(!progEdit){const rows=prog[progDay]||[];$('#prog').innerHTML=rows.length?`<ul class="plist">${rows.map(r=>`<li><div>${esc(rowName(r))}${r.note&&r.ex!=='other'?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')}</ul>`:'<p class="empty">لا تمارين في هذا اليوم. اضغط «تعديل» لإضافة تمرين.</p>';return}
+  if(!progEdit){const rows=prog[progDay]||[];$('#prog').innerHTML=rows.length?`<ul class="plist">${rows.map(r=>`<li><div>${esc(rowName(r))}${r.g?`<span class="ssb">سوبر ${esc(r.g)}</span>`:''}${r.note&&r.ex!=='other'?`<span class="hint" style="display:block">${esc(r.note)}</span>`:''}</div><div style="text-align:end"><b>${esc(rowTxt(r))}</b><span class="hint" style="display:block">${r.m?esc(METHODS[r.m])+' · ':''}${r.g&&r.rin?`بين التمرينين ${esc(r.rin)} · `:''}راحة ${esc(r.rest||'—')}</span></div></li>`).join('')}</ul>`:'<p class="empty">لا تمارين في هذا اليوم. اضغط «تعديل» لإضافة تمرين.</p>';return}
   if(document.activeElement&&$('#prog').contains(document.activeElement))return;
   const opts=k=>exOptions(k);
   $('#prog').innerHTML=(prog[progDay]||[]).map((r,i)=>`<div class="prow" data-i="${i}">
@@ -693,7 +710,8 @@ function renderProg(){
    <input data-f="kg" type="number" step="0.5" inputmode="decimal" value="${esc(r.kg??'')}" placeholder="—" aria-label="وزن إضافي">
    <input data-f="rest" value="${esc(r.rest)}" aria-label="الراحة">
    <input class="note" data-f="${r.ex==='other'?'name':'note'}" value="${esc(r.ex==='other'?(r.name||''):(r.note||''))}" placeholder="${r.ex==='other'?'اسم التمرين':'ملاحظة'}" aria-label="ملاحظة">
-   <button class="del" data-rm="${i}" aria-label="حذف التمرين">✕</button></div>`).join('')||'<p class="empty">لا تمارين. أضف تمرينًا.</p>'}
+   <button class="del" data-rm="${i}" aria-label="حذف التمرين">✕</button>
+   <div class="ss"><select data-f="g" aria-label="سوبر سيت"><option value="">بلا سوبر سيت</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}"${String(r.g||'')===String(n)?' selected':''}>سوبر سيت ${n}</option>`).join('')}</select>${r.g?`<label class="hint">راحة بين التمرينين <input data-f="rin" value="${esc(r.rin||'')}" placeholder="مثل 30 ث" aria-label="الراحة بين تمارين السوبر سيت"></label><span class="hint">والراحة بعد الجولة = أطول «راحة» بين تمارينها.</span>`:''}</div></div>`).join('')||'<p class="empty">لا تمارين. أضف تمرينًا.</p>'}
 
 let deferredProg=null;
 function applyRemoteProg(){const p=deferredProg;if(!p)return;if(saveT||$('#prog').contains(document.activeElement))return;deferredProg=null;progUpdated=+p.updated||0;for(const k of['A','B','C','D'])if(Array.isArray(p[k]))prog[k]=cleanRows(p[k]);render()}
@@ -706,7 +724,7 @@ async function saveProg(){
   render();setTimeout(applyRemoteProg,0);return ok}
 const saveSoon=()=>{clearTimeout(saveT);$('#progSt').textContent='…';saveT=setTimeout(saveProg,900)};
 
-function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.ex]||/^c_[a-z0-9]{3,20}$/.test(r?.ex||'')).map(r=>{const o={ex:r.ex,sets:Math.min(20,Math.max(1,Math.round(+r.sets||1))),reps:String(r.reps??'').slice(0,30),rest:String(r.rest??'').slice(0,20),note:String(r.note??'').slice(0,80)};if(r.kg!=null&&r.kg!==''&&isFinite(+r.kg))o.kg=+r.kg;if(r.ex==='other')o.name=String(r.name||'').slice(0,40);if(METHODS[r.m])o.m=r.m;return o})}
+function cleanRows(a){return(Array.isArray(a)?a:[]).slice(0,12).filter(r=>EX[r?.ex]||/^c_[a-z0-9]{3,20}$/.test(r?.ex||'')).map(r=>{const o={ex:r.ex,sets:Math.min(20,Math.max(1,Math.round(+r.sets||1))),reps:String(r.reps??'').slice(0,30),rest:String(r.rest??'').slice(0,20),note:String(r.note??'').slice(0,80)};if(r.kg!=null&&r.kg!==''&&isFinite(+r.kg))o.kg=+r.kg;if(r.ex==='other')o.name=String(r.name||'').slice(0,40);if(METHODS[r.m])o.m=r.m;if(/^[1-6]$/.test(String(r.g??'')))o.g=String(r.g);if(o.g&&r.rin)o.rin=String(r.rin).slice(0,20);return o})}
 
 // ---------- logging: one draft, two views ----------
 let lastEdit=null,lastDraft=null,draft=null,mode=ls.get('mode')==='live'?'live':'after',lv={ph:'set',t0:0,dur:0,from:null},tick=null,ac=null,wake=null;
@@ -716,7 +734,7 @@ const restSec=t=>{const m=String(t??'').match(/\d+(?:\.\d+)?/);if(!m)return 120;
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const filled=v=>v!==''&&v!=null&&isFinite(+v);
 const hasVals=()=>!!draft&&draft.rows.some(r=>r.vals.some(filled));
-function newDraft(d){return{d,date:today(),note:'',cur:0,created:Date.now(),rows:(prog[d]||[]).map(r=>({ex:r.ex,name:r.name||'',target:r.reps,rest:r.rest,kg:r.kg??'',vals:Array(Math.max(1,Math.min(20,+r.sets||1))).fill(''),base:Math.max(1,Math.min(20,+r.sets||1)),rests:[],rirs:[],rir:null}))}}
+function newDraft(d){return{d,date:today(),note:'',cur:0,created:Date.now(),rows:(prog[d]||[]).map(r=>({ex:r.ex,name:r.name||'',target:r.reps,rest:r.rest,kg:r.kg??'',vals:Array(Math.max(1,Math.min(20,+r.sets||1))).fill(''),base:Math.max(1,Math.min(20,+r.sets||1)),rests:[],rirs:[],rir:null,g:r.g||'',rin:r.rin||''}))}}
 function keepDraft(){ls.set('draft',JSON.stringify(draft))}
 try{const s=JSON.parse(ls.get('draft')||'null');if(s&&Array.isArray(s.rows))draft=s}catch(e){}
 function staleDraft(){if(!draft||draft.editId||draft.keep)return null;const c=draft.created||0;return[...sessions].sort(byDate).reverse().find(s=>s.day===draft.d&&(s.ts||0)>c)||null}
@@ -727,7 +745,10 @@ const isExtra=(r,j)=>r.xf?!!r.xf[j]:r.base!=null&&j>=r.base;
 const nextOpen=from=>{const F=flat();const k=F.findIndex(([i,j],n)=>n>from&&!filled(draft.rows[i].vals[j]));return k<0?F.length:k};
 const firstOpen=()=>nextOpen(-1);
 function addSet(i){const r=draft.rows[i];if(!r||r.vals.length>=25)return false;r.vals.push('');if(r.xf)r.xf.push(true);draft.touched=true;keepDraft();return true}
-const flat=()=>{const f=[];draft.rows.forEach((r,i)=>r.vals.forEach((v,j)=>f.push([i,j])));return f};
+const flat=()=>{const f=[],seen=new Set();draft.rows.forEach((r,i)=>{if(!r.g){r.vals.forEach((v,j)=>f.push([i,j]));return}
+  if(seen.has(r.g))return;seen.add(r.g);const ids=draft.rows.map((x,k)=>x.g===r.g?k:-1).filter(k=>k>=0),n=Math.max(...ids.map(k=>draft.rows[k].vals.length));
+  for(let j=0;j<n;j++)for(const k of ids)if(j<draft.rows[k].vals.length)f.push([k,j])});return f};
+const groupRest=g=>Math.max(...draft.rows.filter(x=>x.g===g).map(x=>restSec(x.rest)||0));
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.18))}catch(e){}}
 async function keepAwake(){try{if(!wake&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -742,10 +763,11 @@ function renderLog(){
   const ed=!!draft.editId;$('#editBar').hidden=!ed;$('#modeSeg').hidden=ed;$('#sDayL').hidden=!ed;$('#saveS').textContent=ed?'حفظ التعديل':'حفظ الحصة';$('#clearS').hidden=ed;
   if(ed){$('#editWhat').textContent=`${draft.date} · ${DAYN[draft.d]||draft.d}`;$('#sDay').value=draft.d;$('#logH').textContent='تعديل حصة'}
   const bwi=$('#sBw');if(document.activeElement!==bwi)bwi.value=draft.bw??'';const lb=lastBw();bwi.placeholder=lb?String(lb):'كغ';
-  for(const k of['ready','hard'])for(const c of document.querySelectorAll(`[data-${k}]`))c.setAttribute('aria-pressed',+c.dataset[k]===draft[k]);
+  for(const c of document.querySelectorAll('[data-rpe]'))c.setAttribute('aria-pressed',draft.rpe!=null&&+c.dataset.rpe===draft.rpe);$('#rpeTxt').textContent=draft.rpe!=null?`${draft.rpe} = ${rpeTxt(draft.rpe)}`:'0 راحة · 3 متوسط · 5 صعب · 7 صعب جدًا · 10 أقصى جهد';
+  {const pf=$('#preF'),showPre=mode==='after'||!!draft.editId;pf.hidden=!showPre;if(showPre)pf.innerHTML=`<span class="hint"><b>قبل الحصة:</b> كيف كنت؟</span>${preHTML(draft.pre)}`}
   if(mode==='after'||ed)renderAfter();else renderLive();$('#finish').hidden=mode==='live'&&!ed&&draft.cur<flat().length&&!draft.fin;setFocus();renderResume()}
 function lastBw(){const s=[...sessions].sort(byDate).filter(x=>+x.bw>0);return s.length?+s.at(-1).bw:null}
-function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
+function fromSession(s){return{d:s.day,date:s.date,dateSet:true,note:s.note||'',bw:s.bw??'',ready:s.ready??null,hard:s.hard??null,rpe:s.rpe??null,pre:s.pre||{},preDone:true,cur:0,touched:true,editId:s.id,editTs:s.ts||Date.now(),editMode:s.mode||'after',
   rows:(s.entries||[]).map(e=>{const st=e.sets||[];return{ex:e.ex,name:e.name||'',target:(e.plan||[]).map(p=>p.target+(p.sets?` (${p.sets})`:'')).join(' / '),rest:'',kg:(st.find(x=>x.kg!=null)||{}).kg??'',vals:st.map(x=>String(val(e.ex,x))),xf:st.map(x=>!!x.extra),rests:st.map(x=>x.rest??null),rirs:st.map(x=>x.rir??null),rir:null,plan:e.plan||null}})}}
 let stash=null;try{stash=JSON.parse(ls.get('stash')||'null')}catch(e){}
 function startEdit(id){const s=sessions.find(x=>x.id===id);if(!s)return;if(!draft?.editId){stash=draft;ls.set('stash',JSON.stringify(stash))}
@@ -765,29 +787,33 @@ function renderAfter(){
 function renderLive(){
   const b=$('#logBody'),F=flat();
   const ci=F[draft.cur]?.[0];
-  const dots=`<div class="dots">${draft.rows.map((x,k)=>`<button class="chip ${k===ci?'c':x.vals.every(filled)?'d':''}" data-jump="${k}">${esc(x.name||EX[x.ex])} ${x.vals.filter(filled).length}/${x.vals.length}</button>`).join('')}</div><p class="hint" style="text-align:center">اضغط أي تمرين للانتقال إليه.</p>`;
+  const dots=`<div class="dots">${draft.rows.map((x,k)=>`<button class="chip ${k===ci?'c':x.vals.every(filled)?'d':''}" data-jump="${k}">${esc(x.name||EX[x.ex])}${x.g?` (س${esc(x.g)})`:''} ${x.vals.filter(filled).length}/${x.vals.length}</button>`).join('')}</div><p class="hint" style="text-align:center">اضغط أي تمرين للانتقال إليه.</p>`;
+  const more=inner=>`<details class="more"><summary>⋯ المزيد</summary>${inner}</details>`;
+  if(!draft.preDone&&!hasVals()&&draft.cur<F.length){b.innerHTML=`<div class="lv"><div class="nm">قبل أن تبدأ</div><p class="hint">أسئلة سريعة تساعد المدرب على قراءة حصتك. اختيارية.</p><div class="pre">${preHTML(draft.pre)}</div><div class="row acts"><button class="p big" data-lv="preok">ابدأ ✓</button></div><div class="row"><button class="sm" data-lv="preok">تخطَّ الأسئلة</button></div></div>`;return}
   const hs=draft.hist||[],lp=hs.at(-1),lr=lp&&draft.rows[lp[0]];
   const back=(lr||draft.cur>0)?`<button class="sm" data-lv="back">↶ رجوع${lr?` (${esc(lr.name||EX[lr.ex])} — المجموعة ${lp[1]+1})`:''}</button>`:'';
-  if(draft.cur>=F.length){b.innerHTML=`<div class="lv"><div class="nm">انتهت الحصة 💪</div><p class="hint">طاقتك ما زالت عالية؟ أضف مجموعة لأي تمرين، أو أضف تمرينًا من الأسفل. ثم احفظ.</p><div class="row">${draft.rows.map((x,k)=>`<button class="sm" data-lvx="${k}">+ ${esc(x.name||EX[x.ex])}</button>`).join('')}</div><div class="row">${back}</div>${dots}</div>`;return}
+  if(draft.cur>=F.length){b.innerHTML=`<div class="lv"><div class="nm">انتهت الحصة 💪</div><p class="hint">قيّم جهد الحصة واحفظها من الأسفل. طاقتك ما زالت عالية؟ أضف مجموعة لأي تمرين، أو أضف تمرينًا من الأسفل. ثم احفظ.</p><div class="row">${draft.rows.map((x,k)=>`<button class="sm" data-lvx="${k}">+ ${esc(x.name||EX[x.ex])}</button>`).join('')}</div><div class="row">${back}</div>${more(dots)}</div>`;$('#finish').hidden=false;return}
   const [i,j]=F[draft.cur],r=draft.rows[i],last=j===r.vals.length-1;
   if(lv.ph==='rest'){const nx=F[draft.cur]?draft.rows[F[draft.cur][0]]:null;
     const pr=lv.from?draft.rows[lv.from[0]]:null,prLast=pr&&nx!==pr;
     b.innerHTML=`<div class="lv"><div class="hint">راحة</div><div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="54"/><circle class="rp" id="rp" cx="60" cy="60" r="54" pathLength="100"/></svg><div class="clock" id="clk">${mmss(lv.dur)}</div></div><div class="hint">التالي: ${esc(nx?(nx.name||EX[nx.ex]):'')} — المجموعة ${F[draft.cur][1]+1}</div>
-    <div class="row"><button class="sm" data-lv="plus">+30 ث</button>${prLast?`<button class="sm" data-lv="extraPrev">+ مجموعة إضافية من ${esc(pr.name||EX[pr.ex])}</button>`:''}<button class="p big" data-lv="endrest">ابدأ المجموعة</button></div><div class="row">${back}</div>${dots}</div>`;return}
+    <div class="row acts"><button class="p big" data-lv="endrest">ابدأ المجموعة</button></div>${back&&lv.undo&&Date.now()<lv.undo?`<div class="row" id="undoRow"><button class="sm" data-lv="back">↶ تراجع عن المجموعة السابقة</button></div>`:''}
+    ${more(`<div class="row"><button class="sm" data-lv="plus">+30 ث</button>${prLast?`<button class="sm" data-lv="extraPrev">+ مجموعة إضافية من ${esc(pr.name||EX[pr.ex])}</button>`:''}</div><div class="row">${back}</div>${dots}`)}</div>`;return}
   if(lv.ph==='hold'||lv.ph==='count'){const c=lv.ph==='count';b.innerHTML=`<div class="lv"><div class="hint">${c?'اصعد عند الصفر':'اضغط في أي مكان عند النزول'} — ${esc(EX[r.ex])}، المجموعة ${j+1}</div><div class="clock" id="clk">${c?5:0}</div><button class="huge" data-lv="down">${c?'إلغاء':'نزلت'}</button></div>`;return}
   if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const v=lv.pre!=null&&lv.at===draft.cur?lv.pre:filled(r.vals[j])?r.vals[j]:tgtNum(r.target);
   b.innerHTML=`<div class="lv"><div class="hint">تمرين ${i+1} من ${draft.rows.length} · المجموعة ${j+1} من ${r.vals.length}${isExtra(r,j)?' · إضافية':''}</div>
-  <div class="nm">${esc(r.name||EX[r.ex])}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · راحة ${esc(r.rest||'')}</div>
+  <div class="nm">${esc(r.name||EX[r.ex])}${r.g?`<span class="ssb">سوبر ${esc(r.g)}</span>`:''}</div><div>${r.base===0?'تمرين إضافي لهذه الحصة':`المطلوب: ${esc(r.target)}${r.kg!==''?` بوزن ${esc(kgTxt(r.ex,r.kg))}`:''}`} · راحة ${esc(r.rest||'')}</div>
   ${isW(r.ex)?`<label class="kg">الوزن <input type="number" step="0.5" inputmode="decimal" data-kg="${i}" value="${esc(r.kg)}"> كغ</label>`:''}
   <div class="step"><button data-lv="dec" aria-label="أقل">−</button><input id="lvVal" type="number" inputmode="decimal" step="${isHold(r)?1:.5}" value="${esc(v)}" aria-label="${isHold(r)?'ثوانٍ':'عدات'}"><button data-lv="inc" aria-label="أكثر">+</button></div>
-  ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:`<div class="row"><button class="sm" data-lv="half">نصف عدة −½</button></div>`}
+  ${isHold(r)?`<div class="row"><button class="big" data-lv="hold">⏱ مؤقت الثبات (عد تنازلي 5)</button></div>`:''}
   ${!isHold(r)?`<div class="rir"><span class="hint">الاحتياط في هذه المجموعة:</span>${[0,1,2,3,4].map(n=>`<button class="chip" data-rir="${i}" data-rj="${j}" data-n="${n}" aria-pressed="${rirAt(r,j)===n}">${n===4?'4+':n}</button>`).join('')}</div>`:''}
-  <div class="row acts"><button class="p big" data-lv="done">تم ✓</button><button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}<div class="row"><button class="sm" data-lv="fin">إنهاء الحصة وحفظها</button></div></div>`}
+  <div class="row acts"><button class="p big" data-lv="done">تم ✓</button></div>
+  ${more(`<div class="row">${!isHold(r)?`<button class="sm" data-lv="half">نصف عدة −½</button>`:''}<button class="sm" data-lv="extra">+ مجموعة إضافية</button><button class="sm" data-lv="skip">تخطّ</button>${back}</div>${dots}<div class="row"><button class="sm" data-lv="fin">إنهاء الحصة وحفظها</button></div>`)}</div>`}
 
 function closeRest(){if(lv.ph==='rest'&&lv.from){const[fi,fj]=lv.from;if(draft?.rows[fi])draft.rows[fi].rests[fj]=Math.round((Date.now()-lv.t0)/1000)}}
 function startTick(){clearInterval(tick);let lastBeep=null;tick=setInterval(()=>{const el=$('#clk');const t=(Date.now()-lv.t0)/1000;
-  if(lv.ph==='rest'){const left=lv.dur-t;if(el){el.textContent=left>=0?mmss(left):'+'+mmss(-left);el.classList.toggle('over',left<0)}const rp=$('#rp');if(rp)rp.style.strokeDashoffset=String(Math.min(100,Math.max(0,100*(1-Math.max(0,left)/Math.max(1,lv.dur)))))
+  if(lv.ph==='rest'){const ur=$('#undoRow');if(ur&&lv.undo&&Date.now()>lv.undo)ur.remove();const left=lv.dur-t;if(el){el.textContent=left>=0?mmss(left):'+'+mmss(-left);el.classList.toggle('over',left<0)}const rp=$('#rp');if(rp)rp.style.strokeDashoffset=String(Math.min(100,Math.max(0,100*(1-Math.max(0,left)/Math.max(1,lv.dur)))))
     const s=Math.ceil(left);if(s<=3&&s>=0&&s!==lastBeep){lastBeep=s;beep(s===0?1320:880,s===0?.5:.15);if(s===0)try{navigator.vibrate?.([300,100,300])}catch(e){}}}
   else if(lv.ph==='count'){const left=5-t;const s=Math.ceil(left);if(s!==lastBeep&&s>=0){lastBeep=s;beep(s===0?1320:660,s===0?.35:.12)}if(el)el.textContent=s>0?s:'0';if(left<=0){lv.ph='hold';lv.t0=Date.now();renderLive()}}
   else if(lv.ph==='hold'){if(el)el.textContent=Math.floor(t)}},200)}
@@ -809,6 +835,7 @@ $('#logBody').addEventListener('click',e=>{
   if(c.dataset.rir!=null){const r=draft.rows[+c.dataset.rir],n=+c.dataset.n,j=+c.dataset.rj;r.rirs=r.rirs||[];const on=rirAt(r,j)===n;r.rirs[j]=on?null:n;if(j===r.vals.length-1)r.rir=null;keepDraft();
     for(const x of c.parentNode.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x===c&&!on);return}
   const a=c.dataset.lv;if(!a)return;const F=flat(),[i,j]=F[draft.cur]||[],r=draft.rows[i],inp=$('#lvVal');
+  if(a==='preok'){draft.preDone=true;keepDraft();return renderLive()}
   if(a==='extra'){addSet(i);return renderLive()}
   if(a==='extraPrev'){closeRest();const fi=lv.from[0];addSet(fi);const k=flat().findIndex(([x,y])=>x===fi&&y===draft.rows[fi].vals.length-1);if(k>=0)draft.cur=k;keepDraft();return renderLive()}
   if(a==='inc'||a==='dec'){inp.value=Math.max(0,(+inp.value||0)+(a==='inc'?1:-1));lv.pre=inp.value;lv.at=draft.cur;return}
@@ -818,8 +845,8 @@ $('#logBody').addEventListener('click',e=>{
   if(a==='down'){const t=Math.round((Date.now()-lv.t0)/1000);clearInterval(tick);beep(520,.2);lv={ph:'set'};r.vals[j]=String(t);keepDraft();return renderLive()}
   if(a==='done'&&!filled(inp?.value)){inp?.focus();$('#st').textContent='أدخل الرقم أولًا، أو اضغط «تخطّ».';return}
   if(a==='done'||a==='skip'){$('#st').textContent='';keepAwake();(draft.hist=draft.hist||[]).push([i,j]);if(draft.hist.length>60)draft.hist.shift();if(a==='done'){const v=inp?.value;r.vals[j]=filled(v)?String(+v):''}
-    const restAfter=restSec(r.rest);draft.cur=nextOpen(draft.cur);lv.pre=null;keepDraft();
-    if(a==='done'&&draft.cur<flat().length){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j]};startTick()}else{lv={ph:'set'};clearInterval(tick)}
+    draft.cur=nextOpen(draft.cur);lv.pre=null;const nxF=flat()[draft.cur],nxR=nxF?draft.rows[nxF[0]]:null;const inRound=r.g&&nxR&&nxR.g===r.g&&nxF[0]!==i&&nxF[1]===j;const restAfter=inRound?(restSec(r.rin)||0):r.g?groupRest(r.g):restSec(r.rest);keepDraft();
+    if(a==='done'&&draft.cur<flat().length){lv={ph:'rest',t0:Date.now(),dur:restAfter,from:[i,j],undo:Date.now()+8000};startTick()}else{lv={ph:'set'};clearInterval(tick)}
     return renderLive()}
   if(a==='fin'){draft.fin=true;keepDraft();renderLog();setTimeout(()=>$('#finish').scrollIntoView({behavior:'smooth'}),30);return}
   if(a==='plus'){lv.dur+=30;return}
@@ -841,7 +868,10 @@ $('#exAdd').addEventListener('click',()=>{const ex=$('#exSel').value,nm=$('#exNa
 $('#note').addEventListener('input',e=>{draft.note=e.target.value;keepDraft()});
 $('#sBw').addEventListener('input',e=>{draft.bw=e.target.value;keepDraft()});
 $('#sDay').addEventListener('change',e=>{draft.d=e.target.value;keepDraft();render()});
-$('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-ready],[data-hard]');if(!c)return;const k=c.dataset.ready!=null?'ready':'hard',n=+c.dataset[k];draft[k]=draft[k]===n?null:n;keepDraft();renderLog()});
+$('#finish').addEventListener('click',e=>{const c=e.target.closest('[data-rpe]');if(!c)return;const n=+c.dataset.rpe;draft.rpe=draft.rpe===n?null:n;keepDraft();renderLog()});
+$('#sheet').addEventListener('click',e=>{const c=e.target.closest('[data-pk]');if(!c)return;const q=PREQ.find(x=>x.k===c.dataset.pk),v=c.dataset.pv;if(!q)return;draft.pre=draft.pre||{};
+  if(q.multi){let a=draft.pre[q.k]||[];if(v==='none')a=a.includes('none')?[]:['none'];else{a=a.filter(x=>x!=='none');a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}draft.pre[q.k]=a}
+  else draft.pre[q.k]=draft.pre[q.k]===v?undefined:v;keepDraft();if(mode==='live'&&!draft.preDone&&!draft.editId)renderLive();else renderLog()});
 $('#editCancel').addEventListener('click',endEdit);
 let sheetOpen=false;const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function themePref(){const t=ls.get('theme');return['light','dark','auto'].includes(t)?t:'light'}
@@ -882,7 +912,7 @@ $('#saveS').addEventListener('click',async()=>{
   const b=$('#saveS');b.disabled=true;
   const ed=draft.editId,bw=+draft.bw;
   const s={date:/^\d{4}-\d{2}-\d{2}$/.test(draft.date)?draft.date:today(),day:draft.d,entries,note:String($('#note').value||'').slice(0,600),mode:ed?draft.editMode:mode,ts:ed?draft.editTs:Date.now()};
-  if(bw>=30&&bw<=200)s.bw=Math.round(bw*10)/10;if(draft.ready)s.ready=draft.ready;if(draft.hard)s.hard=draft.hard;if(ed)s.edited=Date.now();
+  if(bw>=30&&bw<=200)s.bw=Math.round(bw*10)/10;if(draft.ready)s.ready=draft.ready;if(draft.hard)s.hard=draft.hard;if(draft.rpe!=null&&draft.rpe>=0&&draft.rpe<=10)s.rpe=draft.rpe;{const pc=cleanPre(draft.pre);if(Object.keys(pc).length)s.pre=pc}if(ed)s.edited=Date.now();
   const id=ed||'s'+s.ts,prev=ed?sessions.find(x=>x.id===ed):null;
   try{if(db)await db.collection('sessions').doc(id).set(s);else{if(ed)sessions=sessions.filter(x=>x.id!==ed);sessions.push({...s,id})}
     if(ed){lastEdit=prev?{id,doc:Object.fromEntries(Object.entries(prev).filter(([k])=>k!=='id'))}:null;lastId=null;
@@ -978,7 +1008,7 @@ const SRC={rule:'اقتراح تلقائي',ai:'تحليل المدرب',chat:'�
 function sessSummary(s){const all=[...sessions].sort(byDate),i=all.indexOf(s),prev=i>0?all[i-1]:null,gap=prev?Math.round((pd(s.date)-pd(prev.date))/864e5):null;
   const o={date:s.date,day:s.day,note:s.note||'',daysSincePreviousSession:gap,previousSessionDay:prev?prev.day:null,
     dayAfterPreviousSession:gap===1,sessionsInPrevious3Days:all.slice(0,Math.max(i,0)).filter(x=>{const g=(pd(s.date)-pd(x.date))/864e5;return g>0&&g<=3}).length,
-    exerciseOrder:(s.entries||[]).map(e=>e.name||e.ex),pain:hasPain(s.note||''),bodyweightKg:s.bw??null,readiness1to5:s.ready??null,difficulty1to5:s.hard??null,exercises:{}};
+    exerciseOrder:(s.entries||[]).map(e=>e.name||e.ex),pain:hasPain(s.note||''),bodyweightKg:s.bw??null,readiness1to5:s.ready??null,difficulty1to5:s.hard??null,sessionRPE0to10:s.rpe??null,preSession:s.pre||null,quality:quality(s),exercises:{}};
   (s.entries||[]).forEach((e,k)=>{const sets=e.sets||[],v=sets.map(x=>val(e.ex,x)),rests=sets.map(x=>x.rest).filter(x=>x!=null);
     const before=(s.entries||[]).slice(0,k).map(q=>`${q.name||q.ex}: ${(q.sets||[]).map(z=>val(q.ex,z)).join('،')}`);
     o.exercises[e.name||e.ex]={doneAfter:before,rirPerSet:sets.map(x=>x.rir??null),addedKg:sets[0]?.kg??null,plan:e.plan||null,extraSets:sets.filter(x=>x.extra).length,rirLastSet:(sets.at(-1)||{}).rir??null,restPlannedSecPerSet:planRests(e),restActualSecPerSet:sets.map(x=>x.rest??null),partialReps:v.some(x=>x%1),total:Math.round(v.reduce((a,b)=>a+b,0)*10)/10,avgRestSec:rests.length?Math.round(rests.reduce((a,b)=>a+b,0)/rests.length):null}});
@@ -1043,7 +1073,7 @@ async function analyze(auto){
   if(!sample||busy)return;busy=true;$('#coachSt').textContent=auto?'اكتملت دورة؛ المدرب يراجعها ويخطط للدورة القادمة…':'المدرب يراجع بياناتك…';renderChatBtns();
   const prompt=`${coachText()}\n\nالبيانات (JSON):\n${context()}\n\nالمهمة: حلّل حصص الدورة الأخيرة في ضوء التاريخ كله بإطار القرار أعلاه، ثم خطط للدورة القادمة كاملة (A وB وC، وD إن لزم): قرر لكل يوم هل يحتاج تعديلًا. وزّع الأساليب على الأيام بحيث لا يتكرر الفشل للعضلة نفسها في يومين متتاليين، ووزّع الحجم على الدورة. التعديل التلقائي في automaticRuleSuggestion يخص الحصة القادمة فقط: وافق عليه أو عدّله أو ارفضه.
 أعد JSON فقط: {"summary":"جملتان أو ثلاث: أهم ما حدث في الدورة والقرار","analysis":"150–300 كلمة بهذا الترتيب: (1) رد على كل ملاحظة كتبها اللاعب في حصص الدورة، سطر لكل ملاحظة؛ (2) مستواه في كل هدف كنطاق مع الحصص التي بنيت عليها وظروفها؛ (3) ما يسير جيدًا وما يقلقك بالأرقام؛ (4) خطة الدورة القادمة: الأسلوب في كل يوم وسببه","days":[{"day":"A|B|C|D","rows":[${ROWS_SPEC}],"why":["سبب كل تعديل مع الرقم الذي بُني عليه"]}]}
-days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه، ولكل صف أسلوبه m. إذا لم يلزم أي تعديل: "days":[].`;
+days = الأيام التي تحتاج تعديلًا فقط، وكل يوم بجدوله كاملًا بعد التعديل وبالترتيب الذي يجب تنفيذه، ولكل صف أسلوبه m. وللسوبر سيت: أعطِ التمارين المتناوبة الرقم نفسه في g (1–6)، وrin = الراحة بين تمارين الجولة، وrest = الراحة بعد الجولة. إذا لم يلزم أي تعديل: "days":[].`;
   try{const r=await sample.json(prompt,{modelTier:'complex'});const sum=String(r?.summary||r?.analysis||'لم يصل تحليل.'),det=r?.summary?String(r?.analysis||''):'';
     const days=Array.isArray(r?.days)?r.days:(r?.propose&&Array.isArray(r?.rows)?[{day:r.day,rows:r.rows,why:r.why}]:[]);const got=[];
     for(const x of days.slice(0,4))if(x&&['A','B','C','D'].includes(x.day)&&Array.isArray(x.rows)&&setProp(x.day,x.rows,x.why,'ai'))got.push(x.day);
@@ -1137,7 +1167,7 @@ $('#propBox').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'
   if(no){ls.set('dismiss',$('#propBox').dataset.key);render()}});
 $('#prog').addEventListener('input',e=>{const el=e.target,row=el.closest('.prow');if(!row||!el.dataset.f)return;const r=prog[progDay][+row.dataset.i],f=el.dataset.f;
   if(f==='sets')r.sets=Math.min(20,Math.max(1,Math.round(+el.value||1)));else if(f==='kg'){if(el.value==='')delete r.kg;else r.kg=+el.value}else r[f]=el.value;saveSoon()});
-$('#prog').addEventListener('change',e=>{if(e.target.dataset.f==='ex'){e.target.blur();render()}});
+$('#prog').addEventListener('change',e=>{if(e.target.dataset.f==='ex'||e.target.dataset.f==='g'){e.target.blur();render()}});
 $('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;prog[progDay].splice(+b.dataset.rm,1);document.activeElement?.blur();saveProg()});
 $('#addRow').addEventListener('click',()=>{(prog[progDay]=prog[progDay]||[]).push({ex:'pullup',sets:3,reps:'8',rest:'3 د',note:''});saveProg()});
 $('#resetDay').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c='1';b.textContent='تأكيد الاسترجاع';return}delete b.dataset.c;b.textContent='استرجاع الأصل لهذا اليوم';if(!(DEF[progDay]||[]).length)return;applyChange(progDay,JSON.parse(JSON.stringify(DEF[progDay])),'reset',['استرجاع الجدول الأصلي'])});
